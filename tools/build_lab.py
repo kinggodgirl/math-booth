@@ -8,12 +8,20 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab')
 
 APPS = {
   'exterior': dict(repo='polygon-angle-lab', title='외각의 합 실험실',
-    missions=['삼각형에서 <b>자동으로 돌기</b>를 눌러 자동차가 한 바퀴 돌며 꺾은 각을 살펴보세요.',
-              '<b>외각 모으기</b>를 눌러 외각들을 한가운데 모아 보세요. 몇 도가 되나요?',
-              '꼭짓점을 손가락으로 끌어 모양을 바꿔도 외각의 합은 같을까요?',
-              '<b>+</b>를 눌러 사각형, 오각형 … 팔각형도 해 보세요.',
-              '도전! <b>응용</b>에서 별다각형을 골라 보세요. 이번에는 몇 도일까요?'],
-    css='button[onclick="openPpt()"],#btn-board{display:none!important}'),
+    # 미션은 해내면 저절로 ✓ (tools/lab_extra/exterior.js). 순서를 바꾸면 그 파일의 mission(번호)도 같이 고쳐요.
+    missions=['<b>각도 직접 입력</b>으로 코너마다 몇 도 꺾을지 넣어 한 바퀴 돌아 보세요. 내각만큼 돌면 어떻게 될까요?',
+              '<b>외각 모으기</b>: 몇 도가 될지 먼저 예측하고 모아 보세요.',
+              '<b>+</b>를 눌러 다른 다각형으로도 돌거나 모아 보세요. 꼭짓점을 끌어 모양을 바꿔도 돼요. 합이 달라지나요?',
+              '<b>확인 문제</b>를 2개 맞혀 보세요.',
+              '👩‍🏫 선생님과 함께 도전: <b>응용</b>에서 별다각형을 모아 보세요. 꺾은 각의 합은? (교과서 밖 내용)'],
+    open=False, extra='exterior.js',
+    css='button[onclick="openPpt()"],#btn-board{display:none!important}',
+    # 같은 저장소 안의 내각의 합 탐구실: 부스 버튼과 '외각의 합으로' 돌아가기만 붙임
+    sub={'interior/index.html': '<style>#btn-board,button[onclick="toggleFullscreen()"]{display:none!important}'
+         '.bx-back-ext{position:fixed;left:12px;bottom:12px;z-index:9999;font:800 16px "Noto Sans KR",system-ui,sans-serif;background:#059669;color:#fff;'
+         'border-radius:999px;padding:10px 16px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}</style>\n'
+         '<a class="bx-back-ext" href="../index.html">← 외각의 합으로</a>\n'
+         '<script src="../../../booth.js" data-home="../../../index.html#hands" data-pos="side"></script>\n'}),
   'sector': dict(repo='sector', title='부채꼴 학습',
     missions=['1단계: 부채꼴의 호의 길이와 넓이를 먼저 <b>추측</b>해 보세요.',
               '2단계: 중심각이 2배, 3배가 되면 호의 길이와 넓이는 어떻게 될까요?',
@@ -55,11 +63,20 @@ def build(slug, a):
         s = s.replace(f'src="{url}"', f'src="{name}"'); shutil.copy(os.path.join(keep, name), os.path.join(dst, name))
     inject = '\n<!-- 부스용 -->\n'
     if a.get('css'): inject += f'<style>{a["css"]}</style>\n'
-    inject += '<script>window.BOOTH_MISSIONS=' + json.dumps({'title': a['title'] + ' 미션', 'items': a['missions']}, ensure_ascii=False) + ';</script>\n'
+    mis = {'title': a['title'] + ' 미션', 'items': a['missions']}
+    if 'open' in a: mis['open'] = a['open']
+    inject += '<script>window.BOOTH_MISSIONS=' + json.dumps(mis, ensure_ascii=False) + ';</script>\n'
     inject += f'<script src="../../booth.js" data-id="{slug}" data-home="../../index.html#hands" data-pos="side"></script>\n'
+    if a.get('extra'):   # 부스용 보완 스크립트: tools/lab_extra/<파일> → lab/<이름>/booth-<파일>
+        shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lab_extra', a['extra']), os.path.join(dst, 'booth-' + a['extra']))
+        inject += f'<script src="booth-{a["extra"]}"></script>\n'
     i = s.lower().rfind('</body>')
     s = s[:i] + inject + s[i:]
     open(p, 'w', encoding='utf-8').write(s)
+    for rel, sub_inject in a.get('sub', {}).items():
+        q = os.path.join(dst, rel); t = open(q, encoding='utf-8').read()
+        j = t.lower().rfind('</body>'); t = t[:j] + '\n<!-- 부스용 -->\n' + sub_inject + t[j:]
+        open(q, 'w', encoding='utf-8').write(t)
     print('ok', slug)
 
 for slug, a in APPS.items(): build(slug, a)
