@@ -7,14 +7,14 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="booth-head"><span class="ico">🍕</span><h1>부채꼴의 비밀<small>원 조각으로 호의 길이와 넓이를 알아봐요</small></h1></header>
 <div class="container">
-    <header>
-        <h1>🍕 부채꼴의 비밀을 풀어봐요!</h1>
+    <header class="top">
         <nav class="steps" id="steps">
-            <button data-step="1"><b>1</b> 원 채우기</button>
-            <button data-step="2"><b>2</b> <span class="lg">중심</span>각 키우기</button>
-            <button data-step="3"><b>3</b> 계산 도전</button>
-            <button data-step="4"><b>4</b> 정리 카드</button>
+            <button data-step="1"><b>1</b><span>원 채우기</span></button>
+            <button data-step="2"><b>2</b><span><span class="lg">중심</span>각 키우기</span></button>
+            <button data-step="3"><b>3</b><span>계산 도전</span></button>
+            <button data-step="4"><b>4</b><span>정리 카드</span></button>
         </nav>
     </header>
 
@@ -27,7 +27,7 @@
             <p class="sub">눈으로 어림해서 골라 보세요.</p>
             <div class="choices" id="choices-1"></div>
             <div class="feedback" id="fb-1"></div>
-            <button class="next" id="next-1" hidden>다음 →</button>
+            <button class="booth-btn primary next" id="next-1" hidden>다음 →</button>
         </div>
     </section>
 
@@ -39,7 +39,7 @@
                 <label for="angle">중심각 <b id="angle-val">60°</b></label>
                 <input type="range" id="angle" min="5" max="360" step="5" value="60">
                 <div class="quick">
-                    <button data-a="60">60°</button><button data-a="120">120°</button><button data-a="180">180°</button><button data-a="240">240°</button>
+                    <button class="booth-btn ghost" data-a="60">60°</button><button class="booth-btn ghost" data-a="120">120°</button><button class="booth-btn ghost" data-a="180">180°</button><button class="booth-btn ghost" data-a="240">240°</button>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
             <div class="mission" id="mission-2"></div>
             <div class="choices" id="choices-2"></div>
             <div class="feedback" id="fb-2"></div>
-            <button class="next" id="next-2" hidden>다음 단계 →</button>
+            <button class="booth-btn primary next" id="next-2" hidden>다음 단계 →</button>
         </div>
     </section>
 
@@ -72,7 +72,7 @@
             <div class="q3" id="q3-area" hidden><p><b>③</b> 넓이는?</p><div class="choices" data-k="area"></div></div>
             <div class="feedback" id="fb-3"></div>
             <div class="work" id="work-3" hidden></div>
-            <button class="next" id="next-3" hidden>다음 →</button>
+            <button class="booth-btn primary next" id="next-3" hidden>다음 →</button>
         </div>
     </section>
 
@@ -83,7 +83,7 @@
             <p class="sub">빈칸 <span class="blank">?</span> 을 눌러 알맞은 것을 골라 완성하세요.</p>
             <ol id="card-lines"></ol>
             <div class="feedback" id="fb-4"></div>
-            <button class="next" id="restart" hidden>처음부터 다시 하기</button>
+            <button class="booth-btn primary next" id="restart" hidden>처음부터 다시 하기</button>
         </div>
     </section>
 </div>

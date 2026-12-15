@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
     const NS = 'http://www.w3.org/2000/svg';
     const C = 120, R = 95;                       // 그림 중심, 반지름(px)
-    const COLORS = ['#6fa8dc', '#ffb6c8'];
+    const COLORS = ['#5bb592', '#ffd98a'];
+    const snd = n => { if (window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
 
     // ---------- 공용 ----------
     function el(tag, attrs, parent) {
@@ -80,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const opts = shuffle([n, ...shuffle(near).slice(0, 3)]).sort((a, b) => a - b);
         const box = $('#choices-1'); box.innerHTML = '';
         opts.forEach(v => {
-            const b = document.createElement('button'); b.textContent = `${v}개`;
+            const b = document.createElement('button'); b.className = 'booth-btn'; b.textContent = `${v}개`;
             b.onclick = () => answer1(v, b);
             box.appendChild(b);
         });
@@ -88,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function answer1(v, btn) {
         const n = S1.n, ang = 360 / n;
         $$('#choices-1 button').forEach(b => b.disabled = true);
-        btn.classList.add(v === n ? 'right' : 'wrong');
+        btn.classList.add(v === n ? 'right' : 'wrong'); snd(v === n ? 'ok' : 'no');
         if (v !== n) $$('#choices-1 button').find(b => b.textContent === `${n}개`).classList.add('right');
         // 한 조각씩 놓아 보기
         const svg = $('#svg-1 svg');
@@ -126,8 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
     function draw2(a) {
         const svg = newSvg($('#svg-2'));
-        el('path', { d: sectorPath(R, 0, BASE), fill: 'none', stroke: '#3d7fbf', 'stroke-width': 2, 'stroke-dasharray': '4 4' }, svg);
-        el('path', { d: sectorPath(R, 0, a), fill: 'rgba(111,168,220,.55)', stroke: 'none' }, svg);
+        el('path', { d: sectorPath(R, 0, BASE), fill: 'none', stroke: '#2a7f62', 'stroke-width': 2, 'stroke-dasharray': '4 4' }, svg);
+        el('path', { d: sectorPath(R, 0, a), fill: 'rgba(91,181,146,.5)', stroke: 'none' }, svg);
         el('path', { d: arcPath(R, 0, a), fill: 'none', stroke: '#f39c12', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
         if (a < 360) {
             const s = pt(R, 0), e = pt(R, a);
@@ -138,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         el('line', { x1: C, y1: C, x2: s.x, y2: s.y, stroke: '#333', 'stroke-width': 2 }, svg);
         el('text', { x: C - 14, y: C - R / 2, 'font-size': 13, 'font-weight': 700, fill: '#333' }, svg).textContent = '6';
         // 범례
-        const lg = [['#f39c12', '호'], ['#6fa8dc', '넓이'], ['#e04848', '현']];
+        const lg = [['#f39c12', '호'], ['#5bb592', '넓이'], ['#e04848', '현']];
         lg.forEach(([c, t], i) => {
             el('rect', { x: 6 + i * 62, y: 226, width: 14, height: 10, fill: c, rx: 2 }, svg);
             el('text', { x: 24 + i * 62, y: 235, 'font-size': 12, fill: '#333' }, svg).textContent = t;
@@ -183,14 +184,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // opts: [{t, right, why}]
         const box = $(boxSel); box.innerHTML = '';
         opts.forEach(o => {
-            const b = document.createElement('button'); b.textContent = o.t;
+            const b = document.createElement('button'); b.className = 'booth-btn'; b.textContent = o.t;
             b.onclick = () => {
                 if (o.right) {
                     $$('button', box).forEach(x => x.disabled = true);
-                    b.classList.add('right');
+                    b.classList.add('right'); snd('ok');
                     onRight();
                 } else {
-                    b.classList.add('wrong'); b.disabled = true;
+                    b.classList.add('wrong'); b.disabled = true; snd('no');
                     $(fbSel).innerHTML = `<span class="no">다시 생각해 봐요.</span> ${o.why || ''}`;
                     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
                 }
@@ -253,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const svg = newSvg($('#svg-3'));
         const rp = 45 + p.r * 8;                         // 반지름에 따라 크기도 달라지게
         el('circle', { cx: C, cy: C, r: rp, fill: 'none', stroke: '#b5c3d3', 'stroke-width': 1.5 }, svg);
-        el('path', { d: sectorPath(rp, 0, p.a), fill: 'rgba(144,238,144,.75)', stroke: '#2e8b57', 'stroke-width': 2 }, svg);
+        el('path', { d: sectorPath(rp, 0, p.a), fill: 'rgba(255,210,63,.65)', stroke: '#b58900', 'stroke-width': 2 }, svg);
         el('path', { d: arcPath(18, 0, p.a), fill: 'none', stroke: '#222', 'stroke-width': 1.8 }, svg);
         const t = pt(34, p.a / 2);
         el('text', { x: t.x, y: t.y + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#222' }, svg).textContent = `${p.a}°`;
@@ -328,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     $('#next-3').onclick = () => {
         S3.i++;
-        if (S3.i < S3.rounds) round3(); else { finish(3); go(4); }
+        if (S3.i < S3.rounds) round3(); else { finish(3); go(4); snd('win'); }
     };
 
     // ---------- 4단계: 정리 카드 ----------
@@ -348,13 +349,13 @@ document.addEventListener('DOMContentLoaded', () => {
             li.innerHTML = `${c.pre} <span class="blank">?</span> ${c.post}<div class="opts" hidden></div>`;
             const blank = $('.blank', li), opts = $('.opts', li);
             shuffle([...c.opts]).forEach(t => {
-                const b = document.createElement('button'); b.textContent = t;
+                const b = document.createElement('button'); b.className = 'booth-btn ghost'; b.textContent = t;
                 b.onclick = () => {
                     if (t === c.right) {
-                        blank.textContent = t; blank.classList.add('filled'); opts.hidden = true;
+                        blank.textContent = t; blank.classList.add('filled'); opts.hidden = true; snd('ok');
                         checkCard();
                     } else {
-                        b.classList.add('wrong'); b.disabled = true;
+                        b.classList.add('wrong'); b.disabled = true; snd('no');
                         $('#fb-4').innerHTML = `<span class="no">힌트:</span> ${c.why}`;
                         li.classList.remove('shake'); void li.offsetWidth; li.classList.add('shake');
                     }
@@ -376,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#fb-4').innerHTML = '<span class="ok">🎉 공식 정리 카드 완성! 부채꼴 박사가 되었어요.</span>';
         $('#restart').hidden = false;
         reveal('#restart');
-        celebrate(false);
+        celebrate(false); snd('win');
         finish(4);
     }
     $('#restart').onclick = () => { done.clear(); go(1); };
