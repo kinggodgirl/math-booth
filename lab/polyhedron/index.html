@@ -290,6 +290,38 @@ button.pick.wrong { opacity: .45; }
   #next, #done, #a1next, #a2next { min-height: 50px; font-size: 20px; }
   .rgrid { gap: 6px; }
 }
+
+/* 버튼 크기 공통 규칙: 누르는 것 패드 48px·폰 44px 이상, 글자 패드 16px·폰 15px 이상, 주 행동 단추 64/56px */
+.steps li .ss { display: none; }
+#acts, .steps, .row, #a1choices, #a2choices, #pchoices, #bar, #a1bar, #a2bar { gap: 8px; }
+#acts .tab { min-height: 48px; font-size: 16px; padding: 6px 16px; }
+.steps li { min-height: 48px; font-size: 16px; padding: 4px 14px 4px 6px; }
+.steps li::before { width: 30px; height: 30px; font-size: 15px; }
+.steps.nums li { padding: 4px; min-width: 48px; justify-content: center; }
+.steps.nums li::before { width: 38px; height: 38px; font-size: 16px; }
+.steps.nums li.rule { padding: 4px 14px 4px 4px; gap: 6px; }
+button { min-height: 56px; font-size: clamp(19px, 2.6vw, 26px); }
+button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
+#next, #done, #a1next, #a2next { min-height: 64px; font-size: clamp(22px, 2.8vw, 28px); }
+#a1ball { min-height: 48px; font-size: 17px; }
+#a2ctrl input[type=range] { height: 48px; }
+#result summary { padding: 12px 0; min-height: 48px; box-sizing: border-box; }
+@media (max-width: 600px) {
+  #acts .tab { min-height: 44px; font-size: 15px; padding: 4px 4px; }
+  .steps li, .steps li:not(.on) { min-height: 44px; font-size: 15px; padding: 3px 10px 3px 4px; gap: 4px; }
+  .steps li::before, .steps li:not(.on)::before { width: 26px; height: 26px; font-size: 14px; }
+  .steps li .sl { display: none; } .steps li .ss { display: inline; }
+  .steps.nums li, .steps.nums li:not(.on) { padding: 3px; min-width: 44px; justify-content: center; }
+  .steps.nums li::before, .steps.nums li:not(.on)::before { width: 36px; height: 36px; font-size: 15px; }
+  .steps.nums li.rule { padding: 3px 12px 3px 3px; gap: 4px; }
+  button { min-height: 48px; font-size: 17px; }
+  button.pick.mini { min-height: 48px; font-size: 17px; }
+  #next, #done, #a1next, #a2next { min-height: 56px; font-size: 20px; }
+  #a1ball { min-height: 44px; font-size: 15px; }
+  #a2ctrl input[type=range] { height: 44px; }
+  #a1choices.why button { font-size: 15px; }
+  #result summary { min-height: 44px; padding: 10px 0; }
+}
 </style>
 
 <div id="brand">입체도형 탐구 <small>중1 입체도형의 성질 · 다면체 · 각뿔대 · 정다면체</small></div>
@@ -573,7 +605,7 @@ window.__booth = {
   function stepsNav() {
     $('pbar3').style.width = Math.round((Math.min(st.si, PRED) * 4 + (st.si >= PRED ? 1 : st.step)) / (SOLIDS.length * 4 + 1) * 100) + '%';
     $('steps3').innerHTML = SOLIDS.map(function (x, k) { var r = st.results[k] || {}; return '<li role="button" tabindex="0" title="누르면 ' + (k + 1) + '번 도형으로 가요" data-k="' + k + '" class="' + (k === st.si ? 'on' : r.vertex ? 'done' : '') + '"></li>'; }).join('') +
-      '<li role="button" tabindex="0" title="누르면 규칙 찾기로 가요" data-k="' + PRED + '" class="' + (st.si === PRED ? 'on' : st.predOk ? 'done' : '') + '"></li>';
+      '<li role="button" tabindex="0" title="누르면 규칙 찾기로 가요" data-k="' + PRED + '" class="rule ' + (st.si === PRED ? 'on' : st.predOk ? 'done' : '') + '">규칙</li>';
   }
   function euler(r) { return (r && r.face && r.edge && r.vertex) ? r.vertex - r.edge + r.face : ''; }
   // ---------- 규칙 찾기: 세 도형의 표를 보고 정팔면체의 모서리 수를 맞힌다 ----------
@@ -1115,10 +1147,10 @@ window.__booth = {
     }
   }
   function steps() {
-    var L = ['살펴보기', '맞혀 보기', '뜻 만들기', '분류하기'], ph = A.phase;
+    var L = ['살펴보기', '맞혀 보기', '뜻 만들기', '분류하기'], LS = ['보기', '맞히기', '뜻', '분류'], ph = A.phase;
     var cur = { look: 0, guess: 1, define: 2, defined: 2, sort: 3, done: 4 }[ph];
     var frac = ph === 'guess' ? A.i / GUESS.length : ph === 'define' ? A.i / DEFINE.length : ph === 'sort' ? A.i / A.order.length : ph === 'look' ? 0 : 1;
-    $('a1steps').innerHTML = L.map(function (t, k) { return '<li role="button" tabindex="0" title="누르면 이 단계로 가요" data-k="' + k + '" class="' + (k < cur ? 'done' : k === cur ? 'on' : '') + '">' + t + '</li>'; }).join('');
+    $('a1steps').innerHTML = L.map(function (t, k) { return '<li role="button" tabindex="0" title="누르면 이 단계로 가요" data-k="' + k + '" class="' + (k < cur ? 'done' : k === cur ? 'on' : '') + '"><span class="sl">' + t + '</span><span class="ss">' + LS[k] + '</span></li>'; }).join('');
     $('a1pbar').style.width = Math.round(Math.min(1, (Math.min(cur, 3) + frac) / 4) * 100) + '%';
   }
   // 단계 표시를 눌러 원하는 단계로 바로 간다
@@ -1445,10 +1477,10 @@ window.__booth = {
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function steps() {
-    var L = ['자르기', '윗면 바꾸기', '네 칸 분류'], ph = B.phase;
+    var L = ['자르기', '윗면 바꾸기', '네 칸 분류'], LS = ['자르기', '윗면', '분류'], ph = B.phase;
     var cur = { cut: 0, slant: 0, slider: 1, sort: 2, done: 3 }[ph];
     var frac = ph === 'slant' ? 0.5 : ph === 'sort' ? B.i / B.order.length : ph === 'done' ? 1 : 0;
-    $('a2steps').innerHTML = L.map(function (t, k) { return '<li role="button" tabindex="0" title="누르면 이 단계로 가요" data-k="' + k + '" class="' + (k < cur ? 'done' : k === cur ? 'on' : '') + '">' + t + '</li>'; }).join('');
+    $('a2steps').innerHTML = L.map(function (t, k) { return '<li role="button" tabindex="0" title="누르면 이 단계로 가요" data-k="' + k + '" class="' + (k < cur ? 'done' : k === cur ? 'on' : '') + '"><span class="sl">' + t + '</span><span class="ss">' + LS[k] + '</span></li>'; }).join('');
     $('a2pbar').style.width = Math.round(Math.min(1, (Math.min(cur, 2) + frac) / 3) * 100) + '%';
   }
   function jump2(k) {
