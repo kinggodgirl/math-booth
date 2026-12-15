@@ -142,6 +142,11 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   .ov.side .big{font-size:24px}
   #ruleOpts button{min-height:52px;padding:8px;font-size:15px}
 }
+/* 주사위 굴리기 효과 */
+@keyframes tumble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-9px) rotate(-100deg)}50%{transform:translate(4px,0) rotate(-200deg)}75%{transform:translate(-3px,-6px) rotate(-290deg)}100%{transform:translate(0,0) rotate(-360deg)}}
+@keyframes land{0%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}
+.die.rolling{animation:tumble .32s linear infinite;background:#fffaf0}
+.die.land{animation:land .45s ease-out;background:#ffd23f}
 </style>
 </head>
 <body>
@@ -337,15 +342,31 @@ function startTurn() {
         const m = cpuPick(G.board, G.n, 'B', G.zone, G.lv);
         if (!m) return endTurn();
         startCall(m.x, m.y);
-      }, G.luck === 'dice' ? 900 : 0);
+      }, G.luck === 'dice' ? 1700 : 0);
     }, 700);
   }
 }
+/* 주사위: 약 1초 동안 굴러가며 눈이 바뀌다가 멈춰요 */
 function roll() {
-  G.die = 1 + Math.floor(Math.random() * 6);
-  let z = ZONES[G.die - 1], full = false;
-  if (!zoneHasEmpty(z)) { z = 'free'; full = true; }
-  G.zone = z; G.dieFull = full; render();
+  if (G.rolling) return;
+  const final = 1 + Math.floor(Math.random() * 6), id = G.id;
+  G.rolling = true; render();
+  let face = final, delay = 45;
+  const tick = () => {
+    if (!G || G.id !== id) return;
+    if (delay > 190) {
+      G.rolling = false; G.die = final;
+      let z = ZONES[G.die - 1], full = false;
+      if (!zoneHasEmpty(z)) { z = 'free'; full = true; }
+      G.zone = z; G.dieFull = full; render();
+      const d = $('#luckBox .die'); if (d) d.classList.add('land');
+      return;
+    }
+    let f; do { f = 1 + Math.floor(Math.random() * 6); } while (f === face); face = f;
+    const d = $('#luckBox .die'); if (d) d.textContent = f;
+    delay *= 1.22; setTimeout(tick, delay);
+  };
+  setTimeout(tick, delay);
 }
 function put(t, x, y) {
   G.board[K(x, y)] = t; G.last = { x, y }; G.log.push({ t, x, y, ok: true });
@@ -433,9 +454,10 @@ function render() {
   const lb = $('#luckBox');
   if (G.luck === 'dice') {
     lb.classList.remove('hidden');
-    lb.innerHTML = G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
+    lb.innerHTML = G.rolling ? `<div class="zoneline"><div class="die rolling">${1 + Math.floor(Math.random() * 6)}</div><div>🎲 데구르르… 어느 구역이 나올까?</div></div>`
+      : G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
       : `<button class="btn acc full" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
-    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die) roll(); };
+    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die && !G.rolling) roll(); };
   } else lb.classList.add('hidden');
   // 안내
   const pad = $('#pad'), ok = $('#okBtn');
