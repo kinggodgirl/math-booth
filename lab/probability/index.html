@@ -24,6 +24,7 @@
   button.big:disabled{background:#c9ced8;box-shadow:none;cursor:not-allowed}
   button.ghost{background:#fff;color:var(--ink);border:2px solid #cfd4de;box-shadow:none}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row.top{justify-content:space-between;flex-wrap:nowrap}
   .seg{display:inline-flex;background:#e8ebf2;border-radius:14px;padding:4px}
   .seg button{font-weight:800;font-size:17px;font-family:inherit;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;color:#555;min-height:46px}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -80,7 +81,7 @@
   .chip.p0{background:var(--red)} .chip.p1{background:var(--blue)}
   .chip.used{opacity:.35;outline:2px dashed #666;outline-offset:-2px}
   .chip.secret{background:#9aa3b5}
-  .exp{position:absolute;left:4px;right:4px;bottom:0;background:rgba(46,139,87,.18);border-top:3px solid var(--green);border-radius:4px;display:none}
+  .exp{position:absolute;left:4px;right:4px;bottom:0;background:rgba(46,139,87,.18);border-top:3px solid var(--green);border-radius:4px;display:none;height:calc(var(--e) * 21px)}
   .showexp .exp{display:block}
   .adj{display:flex;flex-direction:column;gap:4px;margin-top:6px}
   .adj button{width:100%;max-width:44px;height:40px;border-radius:10px;border:0;font-weight:900;font-size:22px;font-family:inherit;color:#fff;cursor:pointer}
@@ -107,6 +108,55 @@
     .board{gap:3px}
     .col .num{font-size:17px}
   }
+  /* ===== 폰 (세로 600px 이하) ===== */
+  @media (max-width:600px){
+    body{font-size:16px}
+    header{padding:10px 12px}
+    header h1{font-size:21px} header p{font-size:14px}
+    nav,main{padding-left:10px;padding-right:10px}
+    nav{margin-top:10px;gap:6px}
+    nav button{font-size:17px;padding:12px 6px}
+    nav .lg{display:none}
+    .panel{padding:14px 12px 18px}
+    .seg button{padding:8px 12px;font-size:16px;min-height:44px}
+    button.big{font-size:16px;min-height:48px;padding:8px 12px}
+    .card{padding:12px}
+    .card h3{font-size:18px}
+    #predVal{font-size:30px;min-width:56px}
+    .throws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .throws button.big{padding:8px 4px;font-size:15px;line-height:1.25}
+    #strip{gap:4px;min-height:34px;flex-wrap:nowrap}
+    #strip .hint{display:none}
+    .tok{width:30px;height:30px;font-size:14px;flex:none}
+    .tok.dice{border-radius:7px}
+    .stats{grid-template-columns:repeat(2,1fr);gap:6px}
+    .stat{padding:6px 4px}
+    .stat small{font-size:13px}
+    .stat b{font-size:22px}
+    .gap .stat b{font-size:18px}
+    .chartbox{height:230px}
+    .q .ox button{width:64px;height:50px}
+    details summary{font-size:17px}
+
+    /* 주사위 합 게임: 판을 가로줄로 */
+    .who .pl{font-size:15px;padding:5px 10px}
+    .score{font-size:19px}
+    #msg{font-size:17px}
+    .board{grid-template-columns:1fr;gap:5px;padding-right:44px}  /* 오른쪽 아래 🎯 단추와 +단추가 겹치지 않게 */
+    .col{flex-direction:row;padding:4px 6px;gap:8px;min-height:52px}
+    .col .num{order:-2;width:30px;text-align:center;font-size:20px;flex:none}
+    .ways{order:-1;width:34px;flex:none;font-size:12px;margin:0;display:none}
+    .showexp .ways{display:block}
+    .chips{order:0;flex:1;height:30px;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px}
+    .chip{width:22px;height:22px;border-radius:50%}
+    .exp{top:2px;bottom:2px;left:0;right:auto;height:auto;width:calc(var(--e) * 26px);border-top:0;border-right:3px solid var(--green)}
+    .adj{order:1;flex-direction:row-reverse;margin:0;gap:6px}
+    .adj button{width:44px;max-width:none;height:44px}
+    .dicebox img{width:58px;height:58px}
+    .grid36{grid-template-columns:repeat(7,minmax(0,1fr));max-width:300px;margin:8px auto}
+    .grid36 div{height:30px;font-size:14px}
+
+  }
 </style>
 </head>
 <body>
@@ -115,13 +165,13 @@
   <p>많이 던질수록 결과는 어떻게 될까요?</p>
 </header>
 <nav>
-  <button class="on" data-tab="toss">🪙 동전·주사위 던지기</button>
-  <button data-tab="sum">🎲 주사위 합 게임</button>
+  <button class="on" data-tab="toss">🪙 <span class="lg">동전·주사위 </span>던지기</button>
+  <button data-tab="sum">🎲 <span class="lg">주사위 </span>합 게임</button>
 </nav>
 <main>
 <!-- ============ 1. 던지기 ============ -->
 <section id="toss" class="panel on">
-  <div class="row" style="justify-content:space-between">
+  <div class="row top">
     <div class="seg" id="model">
       <button class="on" data-m="coin">🪙 동전</button>
       <button data-m="dice">🎲 주사위</button>
@@ -143,7 +193,7 @@
   </div>
   <div class="banner" id="predShow" style="display:none"></div>
 
-  <div class="row" style="justify-content:center;margin-top:14px">
+  <div class="row throws" style="justify-content:center;margin-top:14px">
     <button class="big" data-n="10" disabled>10번 던지기</button>
     <button class="big" data-n="100" disabled>100번 던지기</button>
     <button class="big" data-n="1000" disabled>1000번 던지기</button>
@@ -188,7 +238,7 @@
 
 <!-- ============ 2. 주사위 합 게임 ============ -->
 <section id="sum" class="panel">
-  <div class="row" style="justify-content:space-between">
+  <div class="row top">
     <div class="seg" id="mode">
       <button class="on" data-mode="2p">👥 친구와</button>
       <button data-mode="cpu">🤖 컴퓨터와</button>
@@ -241,8 +291,8 @@
       plugins: { legend: { display: false }, tooltip: { enabled: false } },
       scales: {
         x: { type: 'logarithmic', min: 1, max: 1000, title: { display: true, text: '던진 횟수 (1 → 10 → 100 → 1000 …)' },
-             ticks: { callback: v => [1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : '' } },
-        y: { min: 0, max: 100, title: { display: true, text: '상대도수 (%)' }, ticks: { callback: v => v + '%' } } } }
+             ticks: { maxRotation: 0, callback: v => [1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : '' } },
+        y: { min: 0, max: 100, title: { display: true, text: '상대도수 (%)' }, ticks: { stepSize: 25, callback: v => v + '%' } } } }
   });
 
   function reset(model) {
@@ -353,7 +403,7 @@
   board.innerHTML = Array.from({ length: 11 }, (_, i) => {
     const s = i + 2;
     return `<div class="col" data-s="${s}">
-      <div class="chips"><div class="exp" style="height:${(ROLLS * WAYS[s] / 36) * 21}px"></div></div>
+      <div class="chips"><div class="exp" style="--e:${ROLLS * WAYS[s] / 36}"></div></div>
       <div class="num">${s}</div><div class="ways">${WAYS[s]}/36</div>
       <div class="adj"><button data-a="1">+</button><button data-a="-1">−</button></div></div>`;
   }).join('');

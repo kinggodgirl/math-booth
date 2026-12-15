@@ -43,6 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const pick = a => a[Math.floor(Math.random() * a.length)];
 
+    // 폰에서 새로 나온 질문·버튼이 화면 밖이면 보이게 굴리기
+    function reveal(sel) { setTimeout(() => { const e = $(sel); if (e && !e.hidden) e.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 60); }
     function celebrate(small) { if (window.BOOTH) BOOTH.confetti(small ? 50 : 140); }
     function missionDone(i) {                       // 부스 미션 카드에 ✓, 2개 이상이면 도장
         const li = $$('.booth-mis li')[i];
@@ -102,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 $('#fb-1').innerHTML = `${head}<span class="tip">원 한 바퀴는 <b>360°</b>.<br>그래서 이 부채꼴의 중심각은 <b>360° ÷ ${n} = ${num(ang)}°</b>이고, 원의 <b>1/${n}</b>이에요.</span>`;
                 $('#next-1').hidden = false;
                 $('#next-1').textContent = S1.i + 1 < S1.rounds ? '다음 문제 →' : '2단계로 →';
+                reveal('#next-1');
                 if (v === n) celebrate(true);
                 return;
             }
@@ -197,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function reached2() {
         const st = S2.stage;
+        reveal('#choices-2');
         if (st === 0) {
             $('#mission-2').innerHTML = '👀 중심각이 2배가 되니 <b style="color:#f39c12">호</b>와 <b>넓이</b>도 2배! 그럼 <b style="color:#e04848">현의 길이</b>도 2배가 됐을까요?';
             ask('#choices-2', '#fb-2', [
@@ -220,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 celebrate(true);
                 finish(2);
                 $('#next-2').hidden = false;
+                reveal('#next-2');
             });
         }
     }
@@ -273,6 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('#fb-3').innerHTML = `<span class="ok">맞아요! ${p.a}° ÷ 360° = ${fracT}</span>`;
             $('#q3-arc').hidden = false;
             askArc();
+            reveal('#q3-arc');
         });
     }
     // 오답 보기: 흔한 실수마다 다른 설명
@@ -294,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('#fb-3').innerHTML = `<span class="ok">정답! 호의 길이 = 2π × ${p.r} × ${FRACS[p.a].join('/')} = ${piStr(right)} cm</span>`;
             $('#q3-area').hidden = false;
             askArea();
+            reveal('#q3-area');
         });
     }
     function askArea() {
@@ -316,6 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             celebrate(true);
             $('#next-3').hidden = false;
             $('#next-3').textContent = S3.i + 1 < S3.rounds ? '다음 문제 →' : '정리 카드로 →';
+            reveal('#next-3');
         });
     }
     $('#next-3').onclick = () => {
@@ -363,10 +371,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const blanks = $$('#card-lines .blank');
         const next = blanks.find(b => !b.classList.contains('filled'));
         $('#fb-4').innerHTML = '';
-        if (next) { next.parentElement.querySelector('.opts').hidden = false; return; }
+        if (next) { next.parentElement.querySelector('.opts').hidden = false; next.parentElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
         $('#card').classList.add('complete');
         $('#fb-4').innerHTML = '<span class="ok">🎉 공식 정리 카드 완성! 부채꼴 박사가 되었어요.</span>';
         $('#restart').hidden = false;
+        reveal('#restart');
         celebrate(false);
         finish(4);
     }
