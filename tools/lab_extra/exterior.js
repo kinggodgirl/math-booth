@@ -276,7 +276,7 @@
   W.submitManualAngle = function(){
     origSubmit();
     if (state.carStage === 'TURNING'){
-      if (!state.isTargetAngleCorrect){ wrongs[cornerKey()] = (wrongs[cornerKey()] || 0) + 1; BOOTH.sound('no'); }
+      if (!state.isTargetAngleCorrect){ wrongs[cornerKey()] = (wrongs[cornerKey()] || 0) + 1; BOOTH.sound('no'); BOOTH.mistake && BOOTH.mistake('코너에서 꺾을 각(외각) 입력'); }
       else BOOTH.sound('ok');
     }
   };
@@ -322,7 +322,7 @@
   W.answerQuiz = function(i){
     const before = quiz.score, was = quiz.answered;
     origAnswer(i);
-    if (!was) BOOTH.sound(quiz.score > before ? 'ok' : 'no');
+    if (!was){ BOOTH.sound(quiz.score > before ? 'ok' : 'no'); if (quiz.score <= before && BOOTH.mistake) BOOTH.mistake('확인 문제: 외각의 합'); }
     if (quiz.score >= 2) setTimeout(() => mission(3), 600);
   };
 

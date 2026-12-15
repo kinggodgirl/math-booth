@@ -135,6 +135,67 @@
         ".read": true,
         ".write": true
       }
+    },
+    "boothlog": {
+      "v1": {
+        ".read": true,
+        "guests": {
+          "$day": {
+            ".validate": "$day.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+            "$k": {
+              ".write": "!data.exists()",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        },
+        "plays": {
+          "$day": {
+            ".validate": "$day.matches(/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/)",
+            "$k": {
+              ".write": "!data.exists()",
+              ".validate": "newData.hasChildren(['g','n','a','d','t'])",
+              "g": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 30"
+              },
+              "a": {
+                ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,20}$/)"
+              },
+              "d": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7200"
+              },
+              "ok": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+              },
+              "no": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+              },
+              "win": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+              },
+              "st": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+              },
+              "r": {
+                ".validate": "newData.isString() && newData.val().matches(/^(win|lose|draw)$/)"
+              },
+              "m": {
+                "$i": {
+                  ".validate": "newData.isString() && newData.val().length <= 40"
+                }
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

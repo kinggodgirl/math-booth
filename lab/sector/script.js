@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const C = 120, R = 95;                       // 그림 중심, 반지름(px)
     const COLORS = ['#5bb592', '#ffd98a'];
     const snd = n => { if (window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
+    const miss = t => { if (window.BOOTH && BOOTH.mistake) BOOTH.mistake(t); };   // 선생님 통계(guest.js): 자주 틀리는 곳
+    const MISS_AT = { '#q3-frac .choices': '원의 몇 분의 몇인지', '#q3-arc .choices': '호의 길이 계산', '#q3-area .choices': '부채꼴 넓이 계산' };
 
     // ---------- 공용 ----------
     function el(tag, attrs, parent) {
@@ -89,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function answer1(v, btn) {
         const n = S1.n, ang = 360 / n;
         $$('#choices-1 button').forEach(b => b.disabled = true);
-        btn.classList.add(v === n ? 'right' : 'wrong'); snd(v === n ? 'ok' : 'no');
+        btn.classList.add(v === n ? 'right' : 'wrong'); snd(v === n ? 'ok' : 'no'); if (v !== n) miss('원을 채우는 조각 수 (360 ÷ 중심각)');
         if (v !== n) $$('#choices-1 button').find(b => b.textContent === `${n}개`).classList.add('right');
         // 한 조각씩 놓아 보기
         const svg = $('#svg-1 svg');
@@ -192,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     onRight();
                 } else {
                     b.classList.add('wrong'); b.disabled = true; snd('no');
+                    miss(MISS_AT[boxSel] || (S2.stage === 0 ? '현의 길이도 정비례라고 생각' : '중심각과 넓이의 정비례'));
                     $(fbSel).innerHTML = `<span class="no">다시 생각해 봐요.</span> ${o.why || ''}`;
                     box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
                 }
@@ -355,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         blank.textContent = t; blank.classList.add('filled'); opts.hidden = true; snd('ok');
                         checkCard();
                     } else {
-                        b.classList.add('wrong'); b.disabled = true; snd('no');
+                        b.classList.add('wrong'); b.disabled = true; snd('no'); miss('공식 정리 카드 빈칸');
                         $('#fb-4').innerHTML = `<span class="no">힌트:</span> ${c.why}`;
                         li.classList.remove('shake'); void li.offsetWidth; li.classList.add('shake');
                     }

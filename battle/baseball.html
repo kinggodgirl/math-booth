@@ -565,6 +565,7 @@ function endGame(w){
   }
   $('turnbar').textContent=title;
   const humanWon = G.mode==='solo' ? w===0 : w===ME();
+  window.BOOTH && BOOTH.result && BOOTH.result(humanWon ? 'win' : w==='draw' ? 'draw' : 'lose');   // 선생님 통계(guest.js)
   BOOTH_SND(humanWon ? 'win' : 'no');
   if(window.BOOTH){ if(humanWon) BOOTH.confetti(); setTimeout(()=>BOOTH.stamp('baseball','숫자 야구 대전'),2600); }
   const secrets = G.mode==='solo' ? `<div style="margin:14px 0"><div class="pname p1" style="font-weight:700">컴퓨터의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[1],null,lv)}</div></div>`

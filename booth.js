@@ -64,6 +64,8 @@ window.BOOTH = (function(){
 
 (function(){
   const s = document.currentScript;
+  // 손님 닉네임(수학자 이름) + 익명 체험 기록: guest.js (booth.js 옆)
+  if (s && s.src && !window.BoothGuest){ const g = document.createElement('script'); g.src = new URL('guest.js', s.src).href; document.head.appendChild(g); }
   const home = (s && s.dataset.home) || '../index.html';
   const side = s && s.dataset.pos === 'side';
   const appId = s && s.dataset.id;   // 도장판에 쓰는 이름   // 원래 앱 위에 얹을 때: 화면 왼쪽·오른쪽 가장자리 탭

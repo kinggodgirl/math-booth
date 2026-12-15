@@ -303,7 +303,7 @@ function apply(m) {
     if (G.lv.where && m.w !== whereOf(m.x, m.y)) {
       G.shots[m.p].push({ x: m.x, y: m.y, res: 'wrong', w: m.w, rnd: G.round });
       G.phase = 'wait'; G.note = { p: m.p, x: m.x, y: m.y, w: m.w };
-      if (m.p === G.me) snd('no');
+      if (m.p === G.me){ snd('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('좌표: 사분면·축 고르기'); }
       render(); wait(() => step(m.p, false), 3200); return;
     }
     const def = other(m.p);
@@ -319,7 +319,7 @@ function apply(m) {
     if (m.x === c.x && m.y === c.y) { G.finds[f][0]++; return resolve(G.turn, c.x, c.y, m); }
     G.misses.push({ f, said: c, got: { x: m.x, y: m.y } });
     G.hint = { r: c, w: inR(m.x, m.y) ? { x: m.x, y: m.y } : null, f, got: { x: m.x, y: m.y } };
-    G.phase = 'wait'; if (f === G.me) snd('no'); render();
+    G.phase = 'wait'; if (f === G.me){ snd('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('좌표: ' + MISS[missType(c, { x: m.x, y: m.y })].name); } render();
     wait(() => { G.hint = null; resolve(G.turn, c.x, c.y, m); }, 3400);
     return;
   }
@@ -567,6 +567,7 @@ function showEnd() {
       ${tr ? `<br>부른 점 찾기: <b>${ok}/${tr}번</b> 맞힘.` : ''} ${top ? `가장 많이 한 실수: <b>${MISS[top].name}</b> — ${MISS[top].tip}` : tr ? '좌표 실수가 하나도 없었어요! 👏' : ''}</div>
     <div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="again()">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="toStart()">처음으로</button></div>`;
   endBoards(); $('#ov').classList.add('on'); $('#ovBox').scrollTop = 0;
+  if (window.BOOTH && BOOTH.result) BOOTH.result(iWin ? 'win' : w === 'draw' ? 'draw' : 'lose');   // 선생님 통계(guest.js)
   if (iWin) { snd('win'); if (window.BOOTH) BOOTH.confetti(); } else if (w !== 'draw') snd('no');
   if (window.BOOTH) setTimeout(() => BOOTH.stamp('sea', '좌표평면 해전'), 2600);
   $('#ruleOpts').onclick = e => {
