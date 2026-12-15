@@ -46,7 +46,8 @@ function setPred(p) {
   pred = p;
   $('#predChip').textContent = '내 예상: ' + PRED_TXT[p];
   $('#predModal').classList.remove('on');
-  setTimeout(() => { const m = document.querySelector('.booth-mis'); if (m) m.classList.add('on'); }, 300);
+  // 폰에서는 미션 창을 닫아 둔다 (부스 공통 규칙)
+  if (!matchMedia('(max-width:600px)').matches) setTimeout(() => { const m = document.querySelector('.booth-mis'); if (m) m.classList.add('on'); }, 300);
 }
 $$('.pred-btns button').forEach((b) => b.addEventListener('click', () => setPred(b.dataset.pred)));
 $('#predChip').addEventListener('click', () => $('#predModal').classList.add('on'));
@@ -296,7 +297,7 @@ function runSim(total) {
     $('#simSwTxt').textContent = `${c.sw}/${c.n} · ${pct(c.sw, c.n).toFixed(1)}%`;
     $('#simStTxt').textContent = `${c.st}/${c.n} · ${pct(c.st, c.n).toFixed(1)}%`;
     $('#simVoid').textContent = c.void ? `무효(사회자가 자동차를 연 판) ${c.void}판은 빼고 계산했어요.` : '';
-    drawChart(c.n);
+    simHist.n = c.n; drawChart(c.n);
     if (c.done < total) { requestAnimationFrame(tick); return; }
     // 끝: 이론값 표시와 정리
     [['#simSwTh', t.sw, t.swF], ['#simStTh', t.st, t.stF]].forEach(([s, v, f]) => { const e = $(s); e.style.left = (v * 100) + '%'; e.dataset.l = '이론 ' + f; e.style.display = 'block'; });
@@ -322,8 +323,12 @@ $$('.sim-btns button').forEach((b) => b.addEventListener('click', () => runSim(+
 
 // 누적 승률 그래프
 function drawChart(nMax) {
+  // 화면 폭에 맞춰 캔버스 크기를 정한다 (폰에서 글자가 작아지지 않게)
   const cv = $('#chart'), g = cv.getContext('2d');
-  const W = cv.width, H = cv.height, L = 46, R = 14, T = 14, B = 30;
+  const W = Math.max(280, Math.round(cv.clientWidth || 760)), H = W < 500 ? 190 : 260, L = W < 500 ? 38 : 46, R = 10, T = 14, B = 28;
+  const dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
   g.font = '13px "Noto Sans KR", system-ui, sans-serif'; g.fillStyle = '#556'; g.strokeStyle = '#dde3ea'; g.lineWidth = 1;
   const y = (v) => T + (1 - v) * (H - T - B);
@@ -331,9 +336,14 @@ function drawChart(nMax) {
     g.beginPath(); g.moveTo(L, y(v)); g.lineTo(W - R, y(v)); g.stroke();
     g.fillText(Math.round(v * 100) + '%', 6, y(v) + 4);
   }
-  const last = nMax || (simHist.sw.length ? simHist.sw[simHist.sw.length - 1][0] : 0);
+  const last = nMax || simHist.n || 0;
   g.fillText('판 수 →', W - R - 52, H - 8);
-  if (!last) { g.fillStyle = '#889'; g.fillText('위 단추를 눌러 시작해요. 바꿈(빨강)과 그대로(파랑)의 승률이 어떻게 변하는지 보세요.', L + 8, H / 2); return; }
+  if (!last) {
+    g.fillStyle = '#889';
+    const tip = ['위 단추를 눌러 시작해요.', '바꿈(빨강)과 그대로(파랑)의 승률이 어떻게 변하는지 보세요.'];
+    if (W >= 640) g.fillText(tip.join(' '), L + 8, H / 2); else tip.forEach((t, i) => g.fillText(t, L + 8, H / 2 - 8 + i * 18));
+    return;
+  }
   g.fillText(String(last), W - R - 52 - g.measureText(String(last)).width - 10, H - 8);
   const x = (n) => L + (n / last) * (W - L - R);
   const t = theory();
@@ -351,9 +361,11 @@ function drawChart(nMax) {
   [[simHist.sw, '#e4572e', '바꿈'], [simHist.st, '#3a86ff', '그대로']].forEach(([pts, col, name]) => {
     if (!pts.length) return;
     const [n, v] = pts[pts.length - 1];
-    g.fillStyle = col; g.fillText(name, Math.min(x(n) - 50, W - R - 54), y(v) + (v > 0.5 ? -8 : 18));
+    g.fillStyle = col; g.fillText(name, W - R - g.measureText(name).width - 4, y(v) + (v > 0.5 ? -8 : 18));
   });
 }
+
+addEventListener('resize', () => { if ($('#tab-sim').classList.contains('on')) drawChart(); });
 
 // ---------- 시작 ----------
 syncCarsOptions();
