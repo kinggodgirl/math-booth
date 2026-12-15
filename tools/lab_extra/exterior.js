@@ -40,6 +40,33 @@
   .bx-sum p{font:600 20px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0 0 12px;word-break:keep-all}
   .bx-sum b{font-weight:900}
   .bx-sum .big{font-size:26px;font-weight:900;background:#fff8dc;border:2px solid #f0c94a;border-radius:14px;padding:12px 16px;text-align:center}
+  /* ---------- 버튼 크기 (부스 공통 규칙: 폰 600px 이하 / 패드) ----------
+     누르는 것 최소 44/48px·글자 15/16px, 일반 버튼 48/56px·17/19px, 주 행동 버튼 56/64px·19/22px, 버튼 사이 8px */
+  #btn-drive-corner,#btn-turn-wheel{min-height:64px!important;font-size:22px!important}
+  header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,header button[onclick="openHelp()"],header button[onclick="openQuiz()"],
+  #btn-extension,aside button[onclick="resetCarSimulation()"],#btn-offtrack,button[onclick="snapToCorrectAngle()"],#btn-gather-quick,
+  .bx-guide .acts a,.bx-guide .acts button,.bx-hint button{min-height:56px!important;font-size:19px!important}
+  #btn-sides-minus,#btn-sides-plus{width:48px!important;height:48px!important;font-size:24px!important}
+  #mode-manual-btn,#mode-auto-btn,.bx-guide .hd button{min-height:48px!important;font-size:16px!important}
+  .bx-guide .hd button{padding:4px 14px}
+  #modal-backdrop button[onclick="closeModal()"]{min-width:48px;min-height:48px}
+  .bx-guide .acts a{display:inline-flex;align-items:center}
+  button[onclick^="adjustAngleInput"],#btn-preset-interior,.bx-chips button{min-height:48px!important;font-size:16px!important;border-radius:10px!important}
+  #btn-preset-interior{padding:4px 2px!important;line-height:1.15;word-break:keep-all}
+  .bx-chips,.bx-adj{gap:8px!important}
+  #wrong-action-buttons{gap:8px!important}
+  #btn-turn-wheel{padding-left:14px!important;padding-right:14px!important}
+  #gatherSlider{height:48px!important;background:linear-gradient(#E2E8F0,#E2E8F0) center/100% 8px no-repeat!important;cursor:pointer}
+  #gatherSlider::-webkit-slider-thumb{width:32px!important;height:32px!important}
+  @media (max-width: 600px){
+    #btn-drive-corner,#btn-turn-wheel{min-height:56px!important;font-size:19px!important}
+    header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,header button[onclick="openHelp()"],header button[onclick="openQuiz()"],
+    #btn-extension,aside button[onclick="resetCarSimulation()"],#btn-offtrack,button[onclick="snapToCorrectAngle()"],#btn-gather-quick,
+    .bx-guide .acts a,.bx-guide .acts button,.bx-hint button{min-height:48px!important;font-size:17px!important}
+    #btn-sides-minus,#btn-sides-plus{width:44px!important;height:44px!important}
+    #mode-manual-btn,#mode-auto-btn,.bx-guide .hd button{min-height:44px!important;font-size:15px!important}
+    button[onclick^="adjustAngleInput"],#btn-preset-interior,.bx-chips button{min-height:44px!important;font-size:15px!important}
+  }
   /* ---------- 폰 (좁은 화면) ---------- */
   @media (max-width: 600px){
     #app{width:100%!important;padding-bottom:24px}   /* 🏠·🎯 단추는 booth.js 가 아래 모서리에 둠 */
@@ -48,7 +75,7 @@
     /* 그림은 위에 붙여 두고, 아래 조작판만 스크롤 → 각도를 넣는 동안에도 자동차가 보여요 */
     main > section{position:sticky!important;top:0;z-index:15;height:46svh!important;min-height:0!important;padding:8px!important;border-bottom:2px solid #e2e8f0}
     #gather-panel{padding:6px 10px!important;gap:8px!important}
-    #gather-panel button{padding:8px 10px!important;font-size:14px!important}
+    #gather-panel button{padding:8px 12px!important}
     aside{padding:12px!important}
     .bx-guide{width:100%;border-width:2px;padding:10px 12px;font-size:15px}
     .bx-chips{gap:5px}
@@ -190,7 +217,7 @@
     const chips = document.createElement('div'); chips.className = 'bx-chips';
     chips.innerHTML = [30, 45, 60, 72, 90, 108, 120, 135, 144].map(v => `<button type="button" data-v="${v}">${v}°</button>`).join('') +
       '<button type="button" class="sg" data-v="sign">±<span class="w"> 부호</span></button>';
-    adjRow.after(chips);
+    adjRow.classList.add('bx-adj'); adjRow.after(chips);
     chips.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (!['WAITING_INPUT', 'TURN_WRONG', 'OFF_TRACK_STOP'].includes(state.carStage)){ BOOTH.toast('먼저 ▶ 코너로 이동해요', 1500); return; }
