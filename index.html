@@ -21,7 +21,7 @@
   .page.on{display:block}
 
   /* 처음 화면 */
-  #home{display:none;flex-direction:column;justify-content:center;min-height:100vh}
+  #home{display:none;flex-direction:column;justify-content:center;min-height:100vh;padding-top:24px;padding-bottom:24px}
   #home.on{display:flex}
   .eyebrow{font-weight:700;letter-spacing:.08em;color:var(--muted);font-size:18px;margin:0 0 8px}
   h1{font-size:clamp(40px,6vw,64px);font-weight:900;margin:0 0 12px;line-height:1.15}
@@ -55,6 +55,20 @@
 
   /* 앱 보기 */
 
+  .stampbar{background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px 20px;margin:0 0 24px}
+  .sb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:20px}
+  .newguest{font-size:15px;color:var(--muted);padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:#faf9f6}
+  .stampbar .slots{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+  .stampbar .slot{width:52px;height:52px;border-radius:50%;border:3px dashed #d6d1c4;display:grid;place-items:center;font-size:26px;color:#c8c2b3}
+  .stampbar .slot.on{border:3px solid #e0a800;background:#fff6d6;animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .stampbar .goal{font-size:17px;color:#55555a}
+  .stampbar.small{padding:10px 16px;margin-bottom:18px}
+  .stampbar.small .slots{margin:8px 0 4px}.stampbar.small .slot{width:40px;height:40px;font-size:20px}
+  .stampbar.small .goal{display:none}
+  .app .got{margin-left:auto;font-size:30px}
+  .app .meta{font-size:15px;color:var(--muted);font-weight:700}
+  #home .doors .door{min-height:240px}
   @media (max-width:860px){
     .doors{grid-template-columns:1fr}
     .door{min-height:220px}
@@ -68,7 +82,8 @@
 <section id="home" class="page on">
   <p class="eyebrow">수학 체험 부스</p>
   <h1>손으로 해 보는 수학</h1>
-  <p class="lead">하고 싶은 체험을 골라 보세요.</p>
+  <p class="lead">하고 싶은 체험을 골라 보세요. 체험마다 🏅 도장을 받아요!</p>
+  <div class="stampbar"></div>
   <div class="doors">
     <button class="door battle" data-go="battle">
       <div class="emoji">⚔️</div>
@@ -91,6 +106,7 @@
     <button class="back" data-go="home">← 처음으로</button>
     <div><h2>⚔️ 대결 체험</h2><p class="sub">두 사람이 함께 하면 더 재미있어요.</p></div>
   </div>
+  <div class="stampbar small"></div>
   <div class="grid" data-list="battle"></div>
 </section>
 
@@ -100,6 +116,7 @@
     <button class="back" data-go="home">← 처음으로</button>
     <div><h2>✋ 직접 조작 학습</h2><p class="sub">끌고, 바꾸고, 굴려 보며 규칙을 찾아보세요.</p></div>
   </div>
+  <div class="stampbar small"></div>
   <div class="grid" data-list="hands"></div>
 </section>
 
@@ -108,33 +125,33 @@
 /* ===== 체험 목록: 여기만 고치면 됩니다 ===== */
 const APPS = {
   battle: [
-    { url:'battle/baseball.html', icon:'⚾', title:'숫자 야구 대전',
+    { id:'baseball', who:'👥 2명 · 🤖 혼자', time:'5~10분', url:'battle/baseball.html', icon:'⚾', title:'숫자 야구 대전',
       desc:'서로의 비밀 숫자를 힌트(○△×)로 추리해서 먼저 맞히면 승리!',
       tags:['2명 또는 컴퓨터','경우의 수'] },
-    { url:'battle/omok.html', icon:'⚫', title:'좌표평면 오목',
+    { id:'omok', who:'👥 2명 · 🤖 혼자', time:'5~10분', url:'battle/omok.html', icon:'⚫', title:'좌표평면 오목',
       desc:'점의 좌표를 정확히 읽어야 돌을 놓을 수 있어요. 먼저 한 줄을 만들면 승리!',
       tags:['2명 또는 컴퓨터','좌표평면'] },
-    { url:'battle/dice.html', icon:'🎲', title:'주사위 눈·합 대결',
+    { id:'dice', who:'👥 2명 · 🤖 혼자', time:'3~5분', url:'battle/dice.html', icon:'🎲', title:'주사위 눈·합 대결',
       desc:'어떤 수가 많이 나올지 칩을 놓고 겨뤄요. 합 7이 왜 유리할까?',
       tags:['2명 또는 컴퓨터','확률'] },
   ],
   hands: [
-    { url:'lab/exterior/', icon:'📐', title:'외각의 합 실험실',
+    { id:'exterior', who:'🙋 1~2명', time:'5분', url:'lab/exterior/', icon:'📐', title:'외각의 합 실험실',
       desc:'자동차가 다각형 둘레를 돌며 꺾은 각을 모으면? 꼭짓점을 끌어 직접 확인해요.',
       tags:['직접 조작','다각형'] },
-    { url:'lab/sector/', icon:'🍕', title:'부채꼴 학습',
+    { id:'sector', who:'🙋 1~2명', time:'5분', url:'lab/sector/', icon:'🍕', title:'부채꼴 학습',
       desc:'중심각을 바꾸며 호의 길이와 넓이가 어떻게 변하는지 살펴봐요.',
       tags:['직접 조작','원과 부채꼴'] },
-    { url:'lab/polyhedron/', icon:'🧊', title:'입체도형 탐구',
+    { id:'polyhedron', who:'🙋 1~2명', time:'5~10분', url:'lab/polyhedron/', icon:'🧊', title:'입체도형 탐구',
       desc:'입체도형을 손가락으로 돌려 보고 면·모서리·꼭짓점을 세어 봐요.',
       tags:['직접 조작','입체도형'] },
-    { url:'lab/scale/', icon:'⚖️', title:'양팔저울 방정식',
+    { id:'scale', who:'🙋 1~2명', time:'5분', url:'lab/scale/', icon:'⚖️', title:'양팔저울 방정식',
       desc:'저울이 기울지 않게 양쪽에서 똑같이 덜어 내며 x를 찾아요.',
       tags:['직접 조작','일차방정식'] },
-    { url:'lab/monty/', icon:'🚪', title:'몬티홀 문제',
+    { id:'monty', who:'🙋 1~2명', time:'3분', url:'lab/monty/', icon:'🚪', title:'몬티홀 문제',
       desc:'문을 바꿀까, 그대로 둘까? 여러 번 해 보며 확률을 확인해요.',
       tags:['시뮬레이션','확률'] },
-    { url:'lab/probability/', icon:'🪙', title:'확률 체험',
+    { id:'probability', who:'🙋 1~2명', time:'5분', url:'lab/probability/', icon:'🪙', title:'확률 체험',
       desc:'많이 던질수록 결과는 어떻게 될까요? 주사위 예측 대결도 있어요.',
       tags:['시뮬레이션','확률'] },
   ],
@@ -143,15 +160,28 @@ const APPS = {
 
 const $ = s => document.querySelector(s);
 
+const GOAL = 3;   // 도장 몇 개면 선물? (부스 상황에 맞게 바꾸세요)
+let stamps = {};
+function loadStamps(){ try { stamps = JSON.parse(localStorage.getItem('mathBoothStamps') || '{}'); } catch(e){ stamps = {}; } }
+function renderStamps(){
+  const all = [...APPS.battle, ...APPS.hands], n = all.filter(a => stamps[a.id]).length;
+  document.querySelectorAll('.stampbar').forEach(box => {
+    box.innerHTML = `<div class="sb-top"><b>🏅 내 체험 도장 ${n} / ${all.length}</b><button class="newguest" type="button">🔄 새 손님</button></div>
+      <div class="slots">${all.map(a => `<span class="slot ${stamps[a.id] ? 'on' : ''}" title="${a.title}">${stamps[a.id] ? a.icon : '·'}</span>`).join('')}</div>
+      <div class="goal">${n >= GOAL ? `🎉 도장 ${GOAL}개 달성! 부스 선생님께 이 화면을 보여 주세요.` : `체험을 끝내면 도장을 받아요. <b>${GOAL}개</b>를 모아 보세요!`}</div>`;
+    box.querySelector('.newguest').onclick = () => { if (confirm('도장판을 비우고 새 손님으로 시작할까요?')) { localStorage.removeItem('mathBoothStamps'); loadStamps(); render(); } };
+  });
+}
 function render(){
+  loadStamps(); renderStamps();
   for (const [key, list] of Object.entries(APPS)){
     const box = document.querySelector(`[data-list="${key}"]`);
     box.innerHTML = '';
     list.forEach(a => {
       const b = document.createElement('a');
       b.className = 'app'; b.href = a.url;
-      b.innerHTML = `<div class="head"><div class="ico">${a.icon}</div><h3></h3></div>
-        <p class="desc"></p><div class="tags"></div>`;
+      b.innerHTML = `<div class="head"><div class="ico">${a.icon}</div><h3></h3>${stamps[a.id]?'<span class="got">🏅</span>':''}</div>
+        <p class="desc"></p><div class="meta">${a.who} · ⏱ ${a.time}</div><div class="tags"></div>`;
       b.querySelector('h3').textContent = a.title;
       b.querySelector('.desc').textContent = a.desc;
       const tg = b.querySelector('.tags');
@@ -179,6 +209,7 @@ document.addEventListener('click', e => {
 render();
 const h = location.hash.slice(1);
 if (h === 'battle' || h === 'hands') show(h);
+addEventListener('pageshow', render);
 addEventListener('hashchange', () => { const k = location.hash.slice(1); show(k === 'battle' || k === 'hands' ? k : 'home'); });
 </script>
 </body>

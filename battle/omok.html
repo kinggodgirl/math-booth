@@ -63,7 +63,7 @@ h1{font-size:44px;font-weight:900;text-align:center;margin:0 0 6px}
 .log .bad{color:var(--accent)}
 .ov{position:fixed;inset:0;background:rgba(20,20,20,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
 .ov.on{display:flex}
-.ov .box{max-width:520px;width:100%;text-align:center}
+.ov .box{max-height:92vh;overflow:auto;max-width:560px;width:100%;text-align:center}
 .big{font-size:40px;font-weight:900;margin:6px 0}
 </style>
 </head>
@@ -351,8 +351,14 @@ function showEnd() {
       <div id="ruleFb" style="margin-top:10px"></div>`;
     G.rule = r;
   }
+  const bad = G.log.filter(l => !l.ok), mt = {};
+  bad.forEach(l => { const k = missType({ x: l.x, y: l.y }, { x: l.tx, y: l.ty }); mt[k] = (mt[k] || 0) + 1; });
+  const top = Object.keys(mt).sort((a, b) => mt[b] - mt[a])[0];
+  html += `<div class="booth-learn"><b class="t">💡 오늘의 수학 · 좌표</b>점의 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서로 써요. 원점 O에서 오른쪽·위쪽은 양수, 왼쪽·아래쪽은 음수예요.
+    ${top ? `<br>이번 판에 가장 많이 한 실수: <b>${MISS[top].name}</b> (${mt[top]}번) — ${MISS[top].tip}` : '<br>이번 판에는 좌표 실수가 하나도 없었어요! 👏'}</div>`;
   html += `<div style="display:flex;gap:10px;margin-top:14px"><button class="btn full" onclick="hideOv();show('scr-setup')">처음으로</button><button class="btn pri full" onclick="hideOv();startGame(true)">한 판 더</button></div>`;
   $('#ovBox').innerHTML = html; $('#ov').classList.add('on');
+  if (window.BOOTH) { if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
   const ro = $('#ruleOpts');
   if (ro) ro.onclick = e => { const b = e.target.closest('button'); if (!b) return; const ok = +b.dataset.i === G.rule.ans; [...ro.children].forEach(x => x.classList.toggle('sel', x === b)); $('#ruleFb').innerHTML = `<div class="msg ${ok ? 'ok' : 'bad'}">${ok ? '✓ 맞아요! ' : '다시 생각해 볼까요? '}${ok ? G.rule.why : ''}</div>`; };
 }

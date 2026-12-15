@@ -161,16 +161,29 @@ function renderRoll(anim){
     return `<div class="card"><h3><span class="who p${p}">${G.names[p]}</span> · ✔ ${s}개</h3>${DC.tableHTML(st,G.R,G.c[p],h,{small:st===2,last, miss:over?DC.misses(st,G.c[p],G.list):null})}</div>`;
   }).join('');
 }
+function manyRolls(k){
+  const st=G.st, o=DC.outs(st), c=o.map(()=>0);
+  for(let i=0;i<k;i++){ const v = st===2 ? 2+Math.floor(Math.random()*6)+Math.floor(Math.random()*6) : 1+Math.floor(Math.random()*6); c[o.indexOf(v)]++; }
+  $('manyBox').innerHTML=`<div style="--bh:110px">${DC.boardHTML(st,null,c,{max:Math.max(...c),theory:k})}</div>
+    <p class="muted" style="margin-top:6px">${k.toLocaleString()}번 중 가장 많이 나온 수: <b>${o[c.indexOf(Math.max(...c))]}</b> · 막대가 점선(이론값)에 아주 가까워졌나요?</p>`;
+}
 function endGame(){
   const st=G.st, h=[0,1].map(p=>DC.sum(DC.hits(st,G.c[p],G.list)));
   const w = h[0]>h[1]?0:h[1]>h[0]?1:null;
   const cnt=DC.counts(st,G.list);
   renderRoll();
+  if(window.BOOTH){ if(w!==null && !(G.who==='cpu' && w===1)) BOOTH.confetti(); setTimeout(()=>BOOTH.stamp('dice','주사위 대결'),2600); }
   $('endBox').innerHTML=`<div class="card">
     <div class="result">${w===null?'🤝 비겼어요':`🎉 ${G.names[w]} 승리!`} <span style="color:var(--muted);font-size:26px">${h[0]} : ${h[1]}</span></div>
     ${G.bot?`<p class="muted" style="text-align:center">컴퓨터의 전략: ${G.bot.name}</p>`:''}
     <div style="text-align:center;font-size:16px"><span>✔ 맞힌 주사위</span> · <span style="color:var(--x)">✖ 놓친 주사위 (그 칸에 칩이 모자랐어요)</span></div>
-    <div class="rollsum"><b>실제로 나온 횟수</b><div style="--bh:110px">${DC.boardHTML(st,null,cnt,{max:Math.max(3,...cnt)})}</div></div>
+    <div class="rollsum"><b>실제로 나온 횟수</b> <span class="muted">(점선: 이론상 기대 횟수 = ${G.n} × 확률)</span><div style="--bh:110px">${DC.boardHTML(st,null,cnt,{max:Math.max(3,...cnt),theory:G.n})}</div></div>
+    <div class="booth-learn"><b class="t">💡 오늘의 수학 · 확률</b>${st===2
+      ? '두 주사위의 합이 7이 되는 경우는 (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)의 <b>6가지</b>로 가장 많아요. 그래서 확률이 6/36로 가장 커요. 합 2와 12는 1가지뿐이고, 합 1은 일어나지 않아요.'
+      : '주사위의 각 눈이 나올 확률은 모두 <b>1/6</b>로 같아요. 그래서 칩을 고르게 놓는 것이 유리해요. 하지만 12번은 적은 횟수라 운도 크게 작용해요.'}</div>
+    <div class="card" style="margin-top:12px;background:#f7f9fc"><b>🔬 아주 많이 굴리면?</b> <span class="muted">한 판은 운이지만, 많이 굴리면 확률이 보여요.</span>
+      <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">${[100,1000,10000].map(k=>`<button class="ghost" onclick="manyRolls(${k})">${k.toLocaleString()}번 굴리기</button>`).join('')}</div>
+      <div id="manyBox"></div></div>
     <div class="think">🤔 ${st===2?'많이 나온 합은 무엇인가요? 왜 그 합이 많이 나올까요? (합이 7이 되는 경우를 세어 보세요)':'두 사람의 칩 모양을 비교해 보세요. 한 칸에 많이 몰아 놓으면 어떻게 될까요?'}</div>
     <div style="display:flex;gap:10px;margin-top:14px"><button class="ghost full" onclick="show('sSetup')">처음으로</button><button class="acc full" onclick="startGame()">🔁 한 판 더</button></div></div>`;
   $('endBox').scrollIntoView({behavior:'smooth'});
