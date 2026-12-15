@@ -41,13 +41,15 @@ function hostChoose(cars, chosen) {
 
 // ---------- 예상 ----------
 const PRED_TXT = { switch: '🔄 바꾸는 게 유리', stay: '✋ 그대로가 유리', same: '⚖️ 똑같다' };
+const PRED_ICO = { switch: '🔄', stay: '✋', same: '⚖️' };
 let pred = null;
 function setPred(p) {
   pred = p;
-  $('#predChip').textContent = '내 예상: ' + PRED_TXT[p];
+  $('#predChip').innerHTML = `${PRED_ICO[p]}<span class="long"> 내 예상: ${PRED_TXT[p].slice(PRED_ICO[p].length + 1)}</span>`;
   $('#predModal').classList.remove('on');
-  // 폰에서는 미션 창을 닫아 둔다 (부스 공통 규칙)
-  if (!matchMedia('(max-width:600px)').matches) setTimeout(() => { const m = document.querySelector('.booth-mis'); if (m) m.classList.add('on'); }, 300);
+  // 미션 창은 내용을 가리지 않게 닫아 두고, 머리띠의 🎯 단추만 살짝 흔들어 알려 준다
+  const mb = document.querySelector('.booth-mis-btn');
+  if (mb && mb.animate) mb.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3 });
 }
 $$('.pred-btns button').forEach((b) => b.addEventListener('click', () => setPred(b.dataset.pred)));
 $('#predChip').addEventListener('click', () => $('#predModal').classList.add('on'));
@@ -106,6 +108,7 @@ function onDoor(i) {
   if (G.opened.has(i)) return;
   if (G.phase === 'pick') {
     G.first = G.chosen = i; G.phase = 'host';
+    if (window.BOOTH) BOOTH.sound('tap');
     mark();
     $('#msg').textContent = '사회자가 🐐 문을 열고 있어요…';
     setTimeout(hostOpen, 650);
@@ -119,6 +122,7 @@ function hostOpen() {
   opens.forEach((i) => { G.opened.add(i); doorEls[i].classList.add('open'); });
   if (opens.some((i) => G.cars.has(i))) {           // 모르는 사회자가 자동차를 열어 버림 → 무효
     stats.void++;
+    if (window.BOOTH) BOOTH.sound('no');
     G.phase = 'done'; mark(); updateScore();
     $('#msg').innerHTML = '😱 사회자가 모르고 <b>자동차 문</b>을 열어 버렸어요! 이 판은 <b>무효</b>예요.';
     $('#whatif').textContent = '무효 판은 기록에 넣지 않아요. 염소가 나온 판만 비교해야 공정해요.';
@@ -130,12 +134,12 @@ function hostOpen() {
   const who = S.knows ? '답을 아는 사회자가' : '아무것도 모르는 사회자가 우연히';
   $('#msg').innerHTML = `${who} 🐐 문 ${opens.length}개를 열었어요. <b>바꿀까요?</b>`;
   const a = $('#actions'); a.innerHTML = '';
-  const bs = document.createElement('button'); bs.type = 'button'; bs.className = 'big sw';
-  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big st';
-  bt.textContent = `✋ 그대로 (${G.first + 1}번)`;
+  const bs = document.createElement('button'); bs.type = 'button'; bs.className = 'booth-btn primary sw';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'booth-btn primary st';
+  bt.innerHTML = `✋ 그대로<span class="long"> (${G.first + 1}번)</span>`;
   bt.addEventListener('click', () => finish(G.first));
   if (rest.length === 1) {
-    bs.textContent = `🔄 바꾼다 (${rest[0] + 1}번으로)`;
+    bs.innerHTML = `🔄 바꾼다<span class="long"> (${rest[0] + 1}번으로)</span>`;
     bs.addEventListener('click', () => finish(rest[0]));
   } else {
     bs.textContent = '🔄 바꾼다';
@@ -169,14 +173,14 @@ function finish(final) {
     const k = rest.filter((i) => G.cars.has(i)).length;
     $('#whatif').innerHTML = `만약 <b>바꿨다면</b> → 닫힌 다른 문 ${rest.length}개 중 🚗가 ${k}개 있었어요`;
   }
-  if (win && window.BOOTH) BOOTH.confetti(50);
+  if (window.BOOTH) { BOOTH.sound(win ? 'win' : 'no'); if (win) BOOTH.confetti(50); }
   nextButton();
   maybeLearn();
 }
 
 function nextButton() {
   const a = $('#actions'); a.innerHTML = '';
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'big next'; b.textContent = '다음 판 ▶';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn primary next'; b.textContent = '다음 판 ▶';
   b.addEventListener('click', newRound);
   a.append(b);
 }
@@ -196,7 +200,7 @@ function maybeLearn() {
     const a = Math.round(pct(stats.sw.w, stats.sw.n)), b = Math.round(pct(stats.st.w, stats.st.n));
     box.innerHTML = `📊 지금까지 <b>바꿨을 때 ${a}%</b>, <b>그대로일 때 ${b}%</b> 이겼어요.` +
       (pred ? `<br>내 예상은 <b>${PRED_TXT[pred]}</b>. 몇 판만으로는 우연이 클 수 있어요.` : '') +
-      '<div class="go"><button type="button" class="big ghost" id="goSim">② 1000번 돌려서 확인하기 ▶</button></div>';
+      '<div class="go"><button type="button" class="booth-btn ghost" id="goSim">② 1000번 돌려서 확인하기 ▶</button></div>';
     box.classList.remove('hidden');
     $('#goSim').addEventListener('click', () => showTab('sim'));
   } else if (stats.sw.n + stats.st.n >= 2) {
@@ -311,7 +315,7 @@ function runSim(total) {
     }
     $('#simLearn').innerHTML = `${head}<br>이론값: 바꿈 <b>${t.swF}</b>, 그대로 <b>${t.stF}</b>. 많이 반복할수록 그래프가 점선(이론값)에 가까워져요.` +
       (pred ? `<br>${predLine()}` : '') +
-      '<div class="go"><button type="button" class="big ghost" id="goWhy">③ 왜 그럴까? ▶</button></div>';
+      '<div class="go"><button type="button" class="booth-btn ghost" id="goWhy">③ 왜 그럴까? ▶</button></div>';
     $('#simLearn').classList.remove('hidden');
     $('#goWhy').addEventListener('click', () => showTab('why'));
     if (pred === best && window.BOOTH) BOOTH.confetti(90);
@@ -330,7 +334,7 @@ function drawChart(nMax) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
-  g.font = '13px "Noto Sans KR", system-ui, sans-serif'; g.fillStyle = '#556'; g.strokeStyle = '#dde3ea'; g.lineWidth = 1;
+  g.font = '13px "Noto Sans KR", system-ui, sans-serif'; g.fillStyle = '#4f4f55'; g.strokeStyle = '#dde3ea'; g.lineWidth = 1;
   const y = (v) => T + (1 - v) * (H - T - B);
   for (let v = 0; v <= 1.0001; v += 0.25) {
     g.beginPath(); g.moveTo(L, y(v)); g.lineTo(W - R, y(v)); g.stroke();
@@ -339,7 +343,7 @@ function drawChart(nMax) {
   const last = nMax || simHist.n || 0;
   g.fillText('판 수 →', W - R - 52, H - 8);
   if (!last) {
-    g.fillStyle = '#889';
+    g.fillStyle = '#4f4f55';
     const tip = ['위 단추를 눌러 시작해요.', '바꿈(빨강)과 그대로(파랑)의 승률이 어떻게 변하는지 보세요.'];
     if (W >= 640) g.fillText(tip.join(' '), L + 8, H / 2); else tip.forEach((t, i) => g.fillText(t, L + 8, H / 2 - 8 + i * 18));
     return;
