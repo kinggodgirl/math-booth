@@ -205,7 +205,7 @@ button{touch-action:manipulation}
       <h2>누구와 할까요?</h2>
       <div class="choice three" id="modeBox">
         <button data-mode="cpu" class="sel"><span class="em">🤖</span><span><b>컴퓨터와</b><small>누가 먼저 맞히나 대결</small></span></button>
-        <button data-mode="pvp"><span class="em">👥</span><span><b>두 사람</b><small>패드 하나로 번갈아</small></span></button>
+        <button data-mode="net"><span class="em">👥</span><span><b>친구와</b><small>각자 패드로 · 방 만들기</small></span></button>
         <button data-mode="solo"><span class="em">🧩</span><span><b>혼자 퍼즐</b><small>몇 번 만에 맞힐까?</small></span></button>
       </div>
       <div class="cpu-lv on" id="cpuLvWrap">
@@ -268,7 +268,6 @@ const LEVELS = {
 // 똑똑한 컴퓨터(힌트를 모두 기억)가 맞히는 데 걸린 평균 횟수: 단계마다 2,000판 모의 실행
 const CPU_AVG = {easy:3.3, mid:4.3, mh:3.7, hard:5.2};
 const CPU_MISTAKE = 0.6;   // 연습 컴퓨터가 힌트를 무시하고 아무 숫자나 고를 확률
-const HANDOFF_MS = 700;
 const $ = id => document.getElementById(id);
 const BOOTH_SND = n => { if(window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
 const SYM = {
@@ -363,39 +362,66 @@ renderLegend();
 
 /* ---------- 게임 상태 ---------- */
 let G=null;
-const NAMES = {pvp:['🔴 빨강','🔵 파랑'], cpu:['🙂 나','🤖 컴퓨터'], solo:['🙂 나','🤖 컴퓨터']};
+const NAMES = {cpu:['🙂 나','🤖 컴퓨터'], solo:['🙂 나','🤖 컴퓨터']};
+let ROOM=null;   // 친구와: 각자 패드로 (room.js). 방을 만든 사람이 🔴 빨강(먼저), 들어온 사람이 🔵 파랑
+const netNames = me => me===0 ? ['🔴 나','🔵 친구'] : ['🔴 친구','🔵 나'];
 function randomSecret(lv){ const d=digitsOf(lv); const out=[]; while(out.length<lv.len){ const x=d[Math.floor(Math.random()*d.length)]; if(!out.includes(x)) out.push(x); } return out; }
-const human = p => G.mode==='pvp' || p===0;
-const memoOwner = () => G.mode==='pvp' ? G.turn : 0;
+const ME = () => G.mode==='net' ? ROOM.me : 0;     // 이 패드의 사람
+const human = p => p===ME();
+const memoOwner = () => ME();
+const myTurn = () => !G.over && G.turn===ME();
 
-function startSecrets(){
-  G={lv:LV, mode:MODE, cpuLv:CPU, names:NAMES[MODE], secret:[null,null], logs:[[],[]], turn:0, round:1, cand:[{},{}], memo:[{},{}], over:false};
+async function startSecrets(){
+  if(MODE==='net' && !ROOM){
+    const r = await BoothRoom.lobby({game:'baseball', title:'숫자 야구 대전', desc:'난이도 '+LV.name, settings:{lv:LV.key}});
+    if(!r) return;
+    ROOM=r; LV=LEVELS[r.settings.lv]||LEVELS.easy; netWire(r); G=null;
+  }
+  newGame();
+}
+function newGame(no){
+  G={no: no || (G ? G.no+1 : 1), lv:LV, mode:MODE, cpuLv:CPU, names:MODE==='net'?netNames(ROOM.me):NAMES[MODE], secret:[null,null], ready:[false,false], logs:[[],[]], turn:0, round:1, cand:[{},{}], memo:[{},{}], over:false};
   document.body.classList.toggle('solo', MODE==='solo');
-  if(MODE!=='pvp'){ G.secret[1]=randomSecret(LV); G.cpuPool=allCodes(LV); }
-  if(MODE==='solo') startPlay(); else askSecret(0);
+  if(MODE!=='net'){ G.secret[1]=randomSecret(LV); G.cpuPool=allCodes(LV); }
+  if(MODE==='solo') startPlay(); else askSecret(ME());
 }
 function askSecret(p){
   $('secTitle').innerHTML=`<span class="pname p${p}">${G.names[p]}</span>의 비밀 숫자`;
-  $('secSub').innerHTML= G.mode==='pvp' ? `상대가 보지 못하게 고르세요. (${G.lv.desc}, 같은 숫자는 한 번만)` : `컴퓨터가 맞힐 숫자를 골라 주세요. (${G.lv.desc})`;
+  $('secSub').innerHTML= G.mode==='net' ? `친구가 보지 못하게 고르세요. (${G.lv.desc}, 같은 숫자는 한 번만)` : `컴퓨터가 맞힐 숫자를 골라 주세요. (${G.lv.desc})`;
   show('sSecret');
-  makeKeypad($('secretPad'), G.lv, {okText:'이 숫자로 정하기', mask:G.mode==='pvp', onSubmit:v=>{
+  makeKeypad($('secretPad'), G.lv, {okText:'이 숫자로 정하기', mask:G.mode==='net', onSubmit:v=>{
     G.secret[p]=v;
-    if(G.mode==='pvp' && p===0){ handoff(1, ()=>askSecret(1), '비밀 숫자를 정할 차례예요'); }
-    else if(G.mode==='pvp') handoff(0, startPlay, '이제 먼저 추측할 차례예요');
+    if(G.mode==='net'){ G.ready[p]=true; ROOM.send({t:'ready', no:G.no}); netMaybeStart(); }
     else startPlay();
     return true;
   }});
 }
-function handoff(p, next, what){
-  overlay(`<div class="handoff">🔄</div><h2>패드를 <span class="pname p${p}">${G.names[p]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${what}</p><button class="booth-btn primary btn-full" id="hoBtn">${G.names[p]} 준비 완료</button>`);
-  $('hoBtn').onclick=()=>{ hideOv(); next(); };
+
+/* ---------- 친구와: 방으로 주고받기 ----------
+   비밀 숫자는 보내지 않는다. 추측(guess)을 받으면 내 비밀로 판정해서 결과(res)만 돌려준다. 끝나면 비밀을 서로 공개(secret). */
+function netWire(r){
+  r.on('msg', m=>{
+    if(m.t==='again'){ if(G && m.no<=G.no) return; hideOv(); $('againBtn')&&$('againBtn').remove(); LV=LEVELS[m.lv]||LV; newGame(m.no); return; }
+    if(!G || (m.no && m.no!==G.no)) return;
+    const opp=1-ROOM.me;
+    if(m.t==='ready'){ G.ready[opp]=true; netMaybeStart(); }
+    else if(m.t==='guess'){ const h=judge(G.secret[ROOM.me], m.v, G.lv); ROOM.send({t:'res', v:m.v, h}); doGuess(opp, m.v, h); }
+    else if(m.t==='res'){ G.waiting=false; doGuess(ROOM.me, m.v, m.h); }
+    else if(m.t==='secret'){ G.secret[opp]=m.s; if(G.onSecret) G.onSecret(); }
+  });
+  r.on('left', ()=>{ if(ROOM!==r) return; ROOM=null; hideOv(); BoothRoom.leftNotice(()=>show('sSetup')); });
 }
+function netMaybeStart(){
+  if(G.ready[0] && G.ready[1]){ hideOv(); startPlay(); }
+  else if(G.ready[ROOM.me]) overlay(`<div class="handoff">⏳</div><h2>친구가 비밀 숫자를 정하는 중…</h2><p class="muted">정하면 바로 시작해요. <span class="pname p0">🔴 빨강</span>이 먼저 추측해요.</p>`);
+}
+function leaveRoom(){ if(ROOM){ ROOM.leave(); ROOM=null; } }
 
 /* ---------- 숫자 메모판 ---------- */
 function renderMemo(){
   const box=$('memo'); if(!G||G.over){ box.innerHTML=''; return; }
   const p=memoOwner(), st=G.memo[p], ds=digitsOf(G.lv);
-  box.innerHTML=`<div class="memo-t">🗒️ ${G.mode==='pvp'?`<span class="pname p${p}">${G.names[p]}</span>의 `:''}숫자 메모 · 누르면 <b>✕ 없음</b> → <b>○ 있음</b> → 지움</div>
+  box.innerHTML=`<div class="memo-t">🗒️ 숫자 메모 · 누르면 <b>✕ 없음</b> → <b>○ 있음</b> → 지움</div>
     <div class="memo-keys${ds.length>6?' many':''}" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d=>`<button data-d="${d}" class="${['','x','o'][st[d]||0]}">${d}</button>`).join('')}</div>`;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; st[d]=((st[d]||0)+1)%3; b.className=['','x','o'][st[d]]; if(pad) pad.refresh(); });
 }
@@ -409,7 +435,11 @@ function startPlay(){
   show('sPlay'); newPad(); renderPlay();
 }
 function newPad(){
-  pad=makeKeypad($('guessPad'), G.lv, {okText:'이 숫자로 추측!', memo:()=>G.memo[memoOwner()], onSubmit:v=>{ doGuess(G.turn, v); return true; }});
+  pad=makeKeypad($('guessPad'), G.lv, {okText:'이 숫자로 추측!', memo:()=>G.memo[memoOwner()], onSubmit:v=>{
+    if(!myTurn() || G.waiting) return false;
+    if(G.mode==='net'){ G.waiting=true; pad.setDisabled(true); ROOM.send({t:'guess', v}); return true; }
+    doGuess(G.turn, v); return true; }});
+  pad.setDisabled(!myTurn());
 }
 function bestIndex(L){
   let bi=-1, br=1;
@@ -430,14 +460,14 @@ function renderPlay(){
     $('turnbar').textContent = '🧩 혼자 퍼즐';
     $('roundInfo').textContent = G.over ? `${n}번 추측했어요` : `${n+1}번째 추측 / 최대 ${maxR}번 · 컴퓨터의 숫자를 맞혀 보세요`;
   } else {
-    $('turnbar').textContent = `${G.names[p]} 차례`;
+    $('turnbar').textContent = G.mode==='net' ? (p===ME() ? `${G.names[p]}의 차례 · 추측하세요!` : `${G.names[p]} 차례 · 기다려요…`) : `${G.names[p]} 차례`;
     $('roundInfo').textContent = G.over ? `${G.round}회에서 끝났어요` : `${G.round}회 / ${maxR}회 · ${G.names[opp]}의 숫자를 맞혀 보세요`;
   }
   renderMemo();
 }
-function doGuess(p, v){
+function doGuess(p, v, h){
   const lv=G.lv, L=G.logs[p];
-  const h=judge(G.secret[1-p], v, lv);
+  if(!h) h=judge(G.secret[1-p], v, lv);
   const before = L.length ? L.at(-1).left : totalWays(lv);
   const conf = L.findIndex(x=>!same(judge(v,x.g,lv), x.h));   // v와 맞지 않는 첫 힌트
   const entry={g:v, h, before, ok:conf<0, conf, win:isWin(h,lv)};
@@ -456,6 +486,7 @@ function doGuess(p, v){
     }
   }
   if(human(p) && !entry.win) BOOTH_SND(entry.ok && !note.includes('이미 추측') ? 'ok' : 'no');
+  if(G.mode==='net' && !human(p)) BOOTH_SND('tap');
   const last=$('lastCard'); last.style.display='block';
   last.innerHTML=`<p class="center muted">${G.names[p]}의 ${L.length}회 추측</p><div class="center" style="margin:10px 0">${tilesHTML(v,h,lv,'lg')}</div><p class="center" style="font-weight:700">${hintWords(h,lv)}</p><p class="center muted" style="font-size:16px;margin-top:4px">가능한 숫자 <b>${before}가지</b> → <b style="color:var(--yellow)">${entry.left}가지</b></p>${note}`;
   afterGuess();
@@ -471,16 +502,15 @@ function afterGuess(){
   if(G.turn===0){
     G.turn=1;
     renderPlay();
-    if(G.mode==='cpu'){ pad.setDisabled(true); setTimeout(cpuMove, 900); }
-    else { pad.setDisabled(true); setTimeout(()=>handoff(1, ()=>{ pad.setDisabled(false); }, '내 차례에 상대 숫자를 추측해요'), HANDOFF_MS); }
+    pad.setDisabled(!myTurn());
+    if(G.mode==='cpu') setTimeout(cpuMove, 900);
     return;
   }
   // 한 회 끝: 판정
   const w0=G.logs[0].at(-1).win, w1=G.logs[1].at(-1).win;
   if(w0||w1||G.round>=maxR){ return endGame(w0&&w1?'draw':w0?0:w1?1:'draw'); }
   G.round++; G.turn=0; renderPlay();
-  if(G.mode==='cpu') pad.setDisabled(false);
-  else { pad.setDisabled(true); setTimeout(()=>handoff(0, ()=>{ pad.setDisabled(false); }, '내 차례에 상대 숫자를 추측해요'), HANDOFF_MS); }
+  pad.setDisabled(!myTurn());
 }
 function cpuMove(){
   const tried=G.logs[1].map(x=>JSON.stringify(x.g));
@@ -490,7 +520,6 @@ function cpuMove(){
   if(!pool.length) pool=allCodes(G.lv);
   const v=pool[Math.floor(Math.random()*pool.length)];
   doGuess(1, v);
-  if(!G.over) pad.setDisabled(false);
 }
 
 /* ---------- 끝: 오늘의 수학 ---------- */
@@ -502,19 +531,25 @@ function learnHTML(){
     차례로 이어지는 경우의 수는 곱해서 <b>${waysExpr(lv)}</b>가지 (중2 <b>곱의 법칙</b>). 고등학교에서는 이것을 순열 <b><sub>${n}</sub>P<sub>${lv.len}</sub></b>로 써요.</div>`;
   const ps=[0,1].filter(human), items=[];
   for(const p of ps){
-    const L=G.logs[p], bi=bestIndex(L), who=G.mode==='pvp'?`<span class="pname p${p}">${G.names[p]}</span>의 `:'';
+    const L=G.logs[p], bi=bestIndex(L), who='';
     if(bi>=0){ const x=L[bi]; items.push(`⭐ ${who}${bi+1}회 추측 <b>${x.g.join('')}</b>(${hintShort(x.h,lv)}): 후보 ${x.before} → ${x.left}가지로 가장 크게 줄었어요.`); }
     const ok=L.filter(x=>x.ok).length;
     if(L.length>1) items.push(`🧠 ${who}힌트를 모두 만족한 추측: <b>${ok}/${L.length}번</b>${ok===L.length?' · 완벽해요!':' · ⚠ 표시가 힌트와 맞지 않았던 추측이에요.'}`);
   }
   let outLine='';
-  for(const p of ps){ const L=G.logs[p], i=L.findIndex(x=>isOut(x.h,lv)); if(i>=0){ const x=L[i]; outLine=`🙅 아무것도 안 맞은 '아웃'도 좋은 힌트예요. ${G.mode==='pvp'?G.names[p]+'의 ':''}${i+1}회 <b>${x.g.join('')}</b> 덕분에 숫자 ${lv.len}개를 한꺼번에 지워서 후보가 ${x.before} → ${x.left}가지가 됐어요.`; break; } }
+  for(const p of ps){ const L=G.logs[p], i=L.findIndex(x=>isOut(x.h,lv)); if(i>=0){ const x=L[i]; outLine=`🙅 아무것도 안 맞은 '아웃'도 좋은 힌트예요. ${i+1}회 <b>${x.g.join('')}</b> 덕분에 숫자 ${lv.len}개를 한꺼번에 지워서 후보가 ${x.before} → ${x.left}가지가 됐어요.`; break; } }
   if(!outLine) outLine=`💭 생각거리: 아무것도 안 맞는 '아웃'이 나오면 숫자 ${lv.len}개를 한꺼번에 지울 수 있어요. 아웃이 오히려 좋은 힌트일 때도 있답니다!`;
   items.push(outLine);
   html+=`<div class="booth-learn"><b class="t">🔍 내 추리 돌아보기</b>${items.join('<br>')}</div>`;
   return html;
 }
 function endGame(w){
+  if(G.mode==='net' && !G.secret[1-ROOM.me] && !G.revealWait){   // 친구의 비밀 숫자를 받은 뒤 끝 화면
+    G.revealWait=true; G.over=true; pad.setDisabled(true); ROOM.send({t:'secret', s:G.secret[ROOM.me]});
+    const go=()=>{ G.onSecret=null; clearTimeout(G.revealT); G.over=false; endGame(w); };
+    G.onSecret=go; G.revealT=setTimeout(go, 4000); return;
+  }
+  if(G.mode==='net' && !G.revealWait) ROOM.send({t:'secret', s:G.secret[ROOM.me]});
   G.over=true; renderPlay(); pad.setDisabled(true);
   $('turnbar').className='turnbar'; $('turnbar').style.background='var(--yellow)'; $('turnbar').style.color='var(--board)';
   const lv=G.lv, maxR=lv.rounds, avg=CPU_AVG[lv.key];
@@ -524,30 +559,32 @@ function endGame(w){
     if(w===0){ title=`${n}번 만에 맞혔어요! 🎉`; why=`🦉 똑똑한 컴퓨터는 평균 <b>${avg}번</b> 걸려요. ${n<=avg?'컴퓨터보다 빨라요!':n<=avg+2?'컴퓨터와 거의 비슷해요!':'다음엔 메모판을 써서 더 줄여 봐요.'}`; }
     else { title='아쉬워요!'; why=`${maxR}번 안에 못 맞혔어요. 비밀 숫자는 <b>${G.secret[1].join('')}</b>였어요.`; }
   } else {
-    title = w==='draw' ? '무승부!' : `${G.names[w]} 승리! 🎉`;
+    title = w==='draw' ? '무승부!' : G.mode==='net' ? (w===ME() ? '내가 이겼어요! 🎉' : '친구가 이겼어요!') : `${G.names[w]} 승리! 🎉`;
     why = w==='draw' ? (!G.logs[0].at(-1).win ? `${maxR}회 안에 아무도 못 맞혔어요.` : '같은 회에 둘 다 맞혔어요.') : `${G.round}회 만에 맞혔어요.`;
     if(G.mode==='cpu' && w===1) why+=' 다음엔 숫자 메모판으로 지운 숫자를 표시해 보세요!';
   }
   $('turnbar').textContent=title;
-  const humanWon = G.mode==='solo' ? w===0 : (w!=='draw' && !(G.mode==='cpu' && w===1));
+  const humanWon = G.mode==='solo' ? w===0 : w===ME();
   BOOTH_SND(humanWon ? 'win' : 'no');
   if(window.BOOTH){ if(humanWon) BOOTH.confetti(); setTimeout(()=>BOOTH.stamp('baseball','숫자 야구 대전'),2600); }
   const secrets = G.mode==='solo' ? `<div style="margin:14px 0"><div class="pname p1" style="font-weight:700">컴퓨터의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[1],null,lv)}</div></div>`
-    : `<div class="row" style="margin:16px 0">${[0,1].map(p=>`<div><div class="pname p${p}" style="font-weight:700">${G.names[p]}의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[p],null,lv)}</div></div>`).join('')}</div>`;
+    : `<div class="row" style="margin:16px 0">${[0,1].map(p=>`<div><div class="pname p${p}" style="font-weight:700">${G.names[p]}의 비밀</div><div style="margin-top:6px">${G.secret[p]?tilesHTML(G.secret[p],null,lv):'?'}</div></div>`).join('')}</div>`;
   setTimeout(()=>{
     overlay(`<div class="big">${title}</div><p>${why}</p>${secrets}${learnHTML()}
-      <div class="ov-actions"><div class="row"><button class="booth-btn ghost" onclick="hideOv()">기록 보기</button><button class="booth-btn primary" onclick="hideOv();startSecrets()">한 판 더</button></div>
-      <button class="booth-btn ghost btn-full" style="margin-top:8px" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
+      <div class="ov-actions"><div class="row"><button class="booth-btn ghost" onclick="hideOv()">기록 보기</button><button class="booth-btn primary" onclick="hideOv();again()">한 판 더</button></div>
+      <button class="booth-btn ghost btn-full" style="margin-top:8px" onclick="hideOv();toSetup()">처음으로</button></div>`);
   }, 700);
   $('padCard').style.display='none';
   $('candBtn').style.display='none';
-  const again=document.createElement('button'); again.className='booth-btn primary btn-full'; again.textContent='한 판 더'; again.id='againBtn'; again.onclick=()=>{ again.remove(); startSecrets(); };
+  const again=document.createElement('button'); again.className='booth-btn primary btn-full'; again.textContent='한 판 더'; again.id='againBtn'; again.onclick=()=>{ again.remove(); window.again(); };
   if(!$('againBtn')) $('lastCard').after(again);
 }
+function again(){ if(G.mode==='net'){ if(!ROOM) return toSetup(); newGame(); ROOM.send({t:'again', no:G.no, lv:G.lv.key}); } else startSecrets(); }
+function toSetup(){ leaveRoom(); show('sSetup'); }
 const _startPlay=startPlay;
 startPlay=function(){ $('padCard').style.display=''; $('lastCard').style.display='none'; $('turnbar').removeAttribute('style'); const a=$('againBtn'); if(a) a.remove(); _startPlay(); };
 function confirmQuit(){
-  overlay(`<h2>그만할까요?</h2><p class="muted">이번 판 기록이 지워져요.</p><div class="row" style="margin-top:14px"><button class="booth-btn ghost" onclick="hideOv()">계속하기</button><button class="booth-btn primary" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
+  overlay(`<h2>그만할까요?</h2><p class="muted">이번 판 기록이 지워져요.</p><div class="row" style="margin-top:14px"><button class="booth-btn ghost" onclick="hideOv()">계속하기</button><button class="booth-btn primary" onclick="hideOv();toSetup()">처음으로</button></div>`);
 }
 
 /* ---------- 후보 표 (하 단계, 차례인 사람용) ---------- */
@@ -562,6 +599,7 @@ function openCand(){
   upd();
 }
 </script>
+<script src="room.js"></script>
 <script src="../booth.js" data-home="../index.html#battle"></script>
 </body>
 </html>
