@@ -82,6 +82,8 @@ window.BOOTH = (function(){
   .booth-head .booth-snd{background:rgba(255,255,255,.18);color:#fff;padding:0;font-size:20px}
   .booth-head .booth-mis-btn{background:var(--booth-yellow);color:var(--booth-ink)}
   .booth-head ~ .booth-mis, body.booth-has-head .booth-mis{top:76px;right:12px;transform:none}
+  .booth-nudge{animation:boothNudge 1s ease-in-out 1s 4}
+  @keyframes boothNudge{0%,100%{transform:none}20%{transform:rotate(-12deg) scale(1.12)}40%{transform:rotate(10deg) scale(1.12)}60%{transform:rotate(-6deg)}}
   .booth-btn{font:800 19px var(--booth-font);min-height:56px;padding:0 22px;border-radius:16px;border:2px solid var(--booth-ink);background:#fff;color:var(--booth-ink);
     cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box}
   .booth-btn.primary{background:var(--booth-accent);border-color:var(--booth-accent);color:#fff;font-size:22px;min-height:64px;width:100%;box-shadow:0 4px 0 rgba(0,0,0,.18)}
@@ -182,7 +184,9 @@ window.BOOTH = (function(){
     btn.addEventListener('click',()=>box.classList.toggle('on'));
     if (phone){ const x=document.createElement('button'); x.textContent='닫기 ✕'; x.style.cssText='position:sticky;top:0;float:right;border:0;background:#eee;border-radius:999px;padding:0 14px;min-height:44px;font:700 15px inherit;font-family:inherit'; x.onclick=()=>box.classList.remove('on'); box.prepend(x); }
     document.body.appendChild(box);
-    if (M.open !== false && !phone) setTimeout(()=>box.classList.add('on'), 600);
+    // 머리띠가 있으면 미션 창을 저절로 열지 않고(내용을 가림) 🎯 단추를 몇 번 흔들어 알림
+    if (document.body.classList.contains('booth-has-head')) btn.classList.add('booth-nudge');
+    else if (M.open !== false && !phone) setTimeout(()=>box.classList.add('on'), 600);
     return box;
   }
   function adopt(head, a){
