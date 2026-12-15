@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>수학 체험 부스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ee; --ink:#1d1d1f; --muted:#6b6b70; --card:#fff; --line:#e4e0d6;
+    --battle:#e4572e; --battle-soft:#fde8e1;
+    --hands:#2a7f62; --hands-soft:#dff1e9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;background:var(--bg);color:var(--ink);-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  .page{display:none;min-height:100%;padding:40px 32px 48px;max-width:1180px;margin:0 auto}
+  .page.on{display:block}
+
+  /* 처음 화면 */
+  #home{display:none;flex-direction:column;justify-content:center;min-height:100vh}
+  #home.on{display:flex}
+  .eyebrow{font-weight:700;letter-spacing:.08em;color:var(--muted);font-size:18px;margin:0 0 8px}
+  h1{font-size:clamp(40px,6vw,64px);font-weight:900;margin:0 0 12px;line-height:1.15}
+  .lead{font-size:22px;color:var(--muted);margin:0 0 40px}
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .door{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:36px 32px;border-radius:28px;min-height:300px;transition:transform .12s}
+  .door:active{transform:scale(.98)}
+  .door .emoji{font-size:64px;line-height:1;margin-bottom:20px}
+  .door h2{font-size:36px;font-weight:900;margin:0 0 10px}
+  .door p{font-size:20px;margin:0;line-height:1.5;opacity:.85}
+  .door .go{margin-top:auto;padding-top:24px;font-weight:700;font-size:20px}
+  .door.battle{background:var(--battle);color:#fff}
+  .door.hands{background:var(--hands);color:#fff}
+
+  /* 목록 화면 */
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:28px}
+  .back{font-size:20px;font-weight:700;padding:14px 22px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+  .top h2{font-size:36px;font-weight:900;margin:0}
+  .top .sub{font-size:19px;color:var(--muted);margin:4px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+  .app{color:inherit;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:26px 24px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:220px;transition:transform .12s}
+  .app:active{transform:scale(.98)}
+  .app .head{display:flex;align-items:center;gap:14px}
+  .app .ico{font-size:44px;line-height:1;width:64px;height:64px;display:grid;place-items:center;border-radius:18px;flex:none}
+  .app h3{font-size:26px;font-weight:900;margin:0;line-height:1.25}
+  .app .desc{font-size:18px;line-height:1.55;color:#3b3b40;margin:0}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .tag{font-size:15px;font-weight:700;padding:5px 12px;border-radius:999px;background:#f0eee8;color:#55555a}
+  #battle .app .ico{background:var(--battle-soft)} #battle .tag.k{background:var(--battle-soft);color:#a83a17}
+  #hands .app .ico{background:var(--hands-soft)} #hands .tag.k{background:var(--hands-soft);color:#1d5c46}
+
+  /* 앱 보기 */
+
+  @media (max-width:860px){
+    .doors{grid-template-columns:1fr}
+    .door{min-height:220px}
+    .page{padding:28px 20px 40px}
+  }
+</style>
+</head>
+<body>
+
+<!-- 처음 화면 -->
+<section id="home" class="page on">
+  <p class="eyebrow">수학 체험 부스</p>
+  <h1>손으로 해 보는 수학</h1>
+  <p class="lead">하고 싶은 체험을 골라 보세요.</p>
+  <div class="doors">
+    <button class="door battle" data-go="battle">
+      <div class="emoji">⚔️</div>
+      <h2>대결 체험</h2>
+      <p>친구와 1 : 1로 겨루며 수학으로 이겨 보세요.<br>혼자 왔다면 컴퓨터와!</p>
+      <span class="go">대결하러 가기 →</span>
+    </button>
+    <button class="door hands" data-go="hands">
+      <div class="emoji">✋</div>
+      <h2>직접 조작 학습</h2>
+      <p>도형을 움직이고 실험하며<br>원리를 스스로 찾아보세요.</p>
+      <span class="go">실험하러 가기 →</span>
+    </button>
+  </div>
+</section>
+
+<!-- 대결 체험 -->
+<section id="battle" class="page">
+  <div class="top">
+    <button class="back" data-go="home">← 처음으로</button>
+    <div><h2>⚔️ 대결 체험</h2><p class="sub">두 사람이 함께 하면 더 재미있어요.</p></div>
+  </div>
+  <div class="grid" data-list="battle"></div>
+</section>
+
+<!-- 직접 조작 학습 -->
+<section id="hands" class="page">
+  <div class="top">
+    <button class="back" data-go="home">← 처음으로</button>
+    <div><h2>✋ 직접 조작 학습</h2><p class="sub">끌고, 바꾸고, 굴려 보며 규칙을 찾아보세요.</p></div>
+  </div>
+  <div class="grid" data-list="hands"></div>
+</section>
+
+
+<script>
+/* ===== 체험 목록: 여기만 고치면 됩니다 ===== */
+const APPS = {
+  battle: [
+    { url:'battle/baseball.html', icon:'⚾', title:'숫자 야구 대전',
+      desc:'서로의 비밀 숫자를 힌트(○△×)로 추리해서 먼저 맞히면 승리!',
+      tags:['2명 또는 컴퓨터','경우의 수'] },
+    { url:'battle/omok.html', icon:'⚫', title:'좌표평면 오목',
+      desc:'점의 좌표를 정확히 읽어야 돌을 놓을 수 있어요. 먼저 한 줄을 만들면 승리!',
+      tags:['2명 또는 컴퓨터','좌표평면'] },
+    { url:'battle/dice.html', icon:'🎲', title:'주사위 눈·합 대결',
+      desc:'어떤 수가 많이 나올지 칩을 놓고 겨뤄요. 합 7이 왜 유리할까?',
+      tags:['2명 또는 컴퓨터','확률'] },
+  ],
+  hands: [
+    { url:'lab/exterior/', icon:'📐', title:'외각의 합 실험실',
+      desc:'자동차가 다각형 둘레를 돌며 꺾은 각을 모으면? 꼭짓점을 끌어 직접 확인해요.',
+      tags:['직접 조작','다각형'] },
+    { url:'lab/sector/', icon:'🍕', title:'부채꼴 학습',
+      desc:'중심각을 바꾸며 호의 길이와 넓이가 어떻게 변하는지 살펴봐요.',
+      tags:['직접 조작','원과 부채꼴'] },
+    { url:'lab/polyhedron/', icon:'🧊', title:'입체도형 탐구',
+      desc:'입체도형을 손가락으로 돌려 보고 면·모서리·꼭짓점을 세어 봐요.',
+      tags:['직접 조작','입체도형'] },
+    { url:'lab/scale/', icon:'⚖️', title:'양팔저울 방정식',
+      desc:'저울이 기울지 않게 양쪽에서 똑같이 덜어 내며 x를 찾아요.',
+      tags:['직접 조작','일차방정식'] },
+    { url:'lab/monty/', icon:'🚪', title:'몬티홀 문제',
+      desc:'문을 바꿀까, 그대로 둘까? 여러 번 해 보며 확률을 확인해요.',
+      tags:['시뮬레이션','확률'] },
+    { url:'lab/probability/', icon:'🪙', title:'확률 체험',
+      desc:'많이 던질수록 결과는 어떻게 될까요? 주사위 예측 대결도 있어요.',
+      tags:['시뮬레이션','확률'] },
+  ],
+};
+/* ========================================== */
+
+const $ = s => document.querySelector(s);
+
+function render(){
+  for (const [key, list] of Object.entries(APPS)){
+    const box = document.querySelector(`[data-list="${key}"]`);
+    box.innerHTML = '';
+    list.forEach(a => {
+      const b = document.createElement('a');
+      b.className = 'app'; b.href = a.url;
+      b.innerHTML = `<div class="head"><div class="ico">${a.icon}</div><h3></h3></div>
+        <p class="desc"></p><div class="tags"></div>`;
+      b.querySelector('h3').textContent = a.title;
+      b.querySelector('.desc').textContent = a.desc;
+      const tg = b.querySelector('.tags');
+      a.tags.forEach((t,i) => { const s=document.createElement('span'); s.className='tag'+(i===0?' k':''); s.textContent=t; tg.appendChild(s); });
+      box.appendChild(b);
+    });
+  }
+}
+
+let current = 'home';
+function show(name){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === name));
+  current = name;
+  if (location.hash.slice(1) !== (name === 'home' ? '' : name))
+    history.replaceState(null, '', name === 'home' ? location.pathname + location.search : '#' + name);
+  window.scrollTo(0,0);
+}
+
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) show(g.dataset.go);
+});
+
+render();
+const h = location.hash.slice(1);
+if (h === 'battle' || h === 'hands') show(h);
+addEventListener('hashchange', () => { const k = location.hash.slice(1); show(k === 'battle' || k === 'hands' ? k : 'home'); });
+</script>
+</body>
+</html>

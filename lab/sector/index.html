@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>부채꼴 학습</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding&family=Poor+Story&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>부채꼴의 비밀을 풀어봐요!</h1>
+            <nav class="step-toggles">
+                <button id="toggle-step-1" class="toggle-btn active">1단계</button>
+                <button id="toggle-step-2" class="toggle-btn">2단계</button>
+                <button id="toggle-step-3" class="toggle-btn">3단계</button>
+            </nav>
+        </header>
+
+        <!-- Step 1: 추측하기 -->
+        <main id="step-1" class="step-container">
+            <div id="score-display-1" class="score-display"></div>
+            <h2>1단계: 추측하기</h2>
+            <p class="question">이 부채꼴이 원 안에 몇 개나 들어갈까요?</p>
+            <div id="svg-container-1" class="svg-container"></div>
+            <div id="choices-1" class="choices">
+                <button class="choice-btn" data-value="2">2개</button>
+                <button class="choice-btn" data-value="3">3개</button>
+                <button class="choice-btn" data-value="4">4개</button>
+                <button class="choice-btn" data-value="5">5개</button>
+                <button class="choice-btn" data-value="6">6개</button>
+            </div>
+            <p id="feedback-1" class="feedback"></p>
+            <button id="retry-btn-1" class="retry-btn" style="display: none;">다시 풀기</button>
+        </main>
+
+        <!-- Step 2: 중심각 이용해서 맞추기 -->
+        <main id="step-2" class="step-container" style="display: none;">
+            <h2>2단계: 중심각으로 생각하기</h2>
+            <p class="question">중심각이 <span id="angle-display-2"></span>일 때, 부채꼴은 몇 개 들어갈까요?</p>
+            <div id="svg-container-2" class="svg-container"></div>
+            <div class="input-group">
+                <input type="number" id="answer-2" placeholder="개수 입력">
+                <button id="check-btn-2" class="check-btn">확인</button>
+            </div>
+            <p id="feedback-2" class="feedback"></p>
+            <button id="retry-btn-2" class="retry-btn" style="display: none;">다시 풀기</button>
+        </main>
+
+        <!-- Step 3: 부채꼴의 넓이와 호의 길이 구하기 -->
+        <main id="step-3" class="step-container" style="display: none;">
+            <h2>3단계: 넓이와 호의 길이 구하기</h2>
+            <p class="question">반지름이 <span id="radius-display-3"></span>, 중심각이 <span id="angle-display-3"></span>일 때, <br>넓이는 <b>Aπ</b>, 호의 길이는 <b>Bπ</b> 입니다. A와 B에 들어갈 숫자는 무엇일까요?</p>
+            <div id="svg-container-3" class="svg-container"></div>
+            <div class="input-group">
+                <label for="area-answer-3">A (넓이 계수):</label>
+                <input type="number" id="area-answer-3" placeholder="A 입력">
+            </div>
+            <div class="input-group">
+                <label for="arc-length-answer-3">B (호의 길이 계수):</label>
+                <input type="number" id="arc-length-answer-3" placeholder="B 입력">
+            </div>
+            <button id="check-btn-3" class="check-btn">정답 제출</button>
+            <p id="feedback-3" class="feedback"></p>
+            <div id="formula-display-3" class="formula-display"></div>
+            <button id="summary-btn" class="next-btn" style="display: none;">공식 정리하기</button>
+            <button id="retry-btn-3" class="retry-btn" style="display: none;">다시 풀기</button>
+        </main>
+
+        <!-- 공식 정리 카드 -->
+        <div id="summary-card" class="summary-card" style="display: none;">
+            <h2>✨ 공식 정리 카드 ✨</h2>
+            <p>부채꼴의 넓이 = (중심각 ÷ 360°) × πr²</p>
+            <p>호의 길이 = (중심각 ÷ 360°) × 2πr</p>
+            <button id="restart-btn" class="restart-btn">처음부터 다시하기</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+
+<!-- 부스용 -->
+<script>window.BOOTH_MISSIONS={"title": "부채꼴 학습 미션", "items": ["1단계: 부채꼴의 호의 길이와 넓이를 먼저 <b>추측</b>해 보세요.", "2단계: 중심각이 2배, 3배가 되면 호의 길이와 넓이는 어떻게 될까요?", "3단계: 넓이와 호의 길이를 구해 보세요.", "<b>공식 정리 카드</b>를 완성해 보세요."]};</script>
+<script src="../../booth.js" data-id="sector" data-home="../../index.html#hands" data-pos="side"></script>
+</body>
+</html>

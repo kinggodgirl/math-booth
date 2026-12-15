@@ -1,0 +1,242 @@
+:root {
+    --bg-color: #f0f8ff; /* AliceBlue */
+    --container-bg: #ffffff;
+    --primary-color: #6fa8dc; /* Light Cornflower Blue */
+    --secondary-color: #ffc0cb; /* Pink */
+    --correct-color: #90ee90; /* LightGreen */
+    --incorrect-color: #ff7f7f; /* LightCoral */
+    --text-color: #333333;
+    --font-main: 'Poor Story', cursive;
+    --font-code: 'Nanum Gothic Coding', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--container-bg);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.step-toggles {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.toggle-btn {
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-family: var(--font-main);
+    border: 2px solid var(--primary-color);
+    border-radius: 20px;
+    cursor: pointer;
+    background-color: #fff;
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.toggle-btn.active {
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: bold;
+}
+
+.toggle-btn:not(.active):hover {
+    background-color: #eef5ff;
+}
+
+.step-container h2 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.question {
+    font-size: 1.3rem;
+    color: var(--text-color);
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.svg-container {
+    width: 100%;
+    max-width: 300px;
+    margin: 20px auto;
+    aspect-ratio: 1 / 1;
+}
+
+.choices {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.choice-btn, .check-btn, .next-btn, .restart-btn {
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    font-family: var(--font-main);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.choice-btn:hover, .check-btn:hover, .next-btn:hover, .restart-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+}
+
+.input-group {
+    margin: 15px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-group label {
+    font-size: 1.2rem;
+}
+
+input[type="number"] {
+    padding: 10px;
+    font-size: 1.1rem;
+    font-family: var(--font-code);
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    text-align: center;
+    width: 120px;
+}
+
+.feedback {
+    font-size: 1.2rem;
+    margin-top: 15px;
+    min-height: 25px;
+    font-weight: bold;
+}
+
+.formula-display {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    font-family: var(--font-code);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    text-align: left;
+    white-space: pre-wrap;
+}
+
+.summary-card {
+    padding: 30px;
+    border: 3px dashed var(--primary-color);
+    background-color: #f0f8ff;
+    border-radius: 20px;
+}
+
+.summary-card h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.summary-card p {
+    font-family: var(--font-code);
+    font-size: 1.2rem;
+    line-height: 1.8;
+    margin-bottom: 10px;
+}
+
+.restart-btn {
+    margin-top: 20px;
+    background-color: var(--secondary-color);
+}
+
+.retry-btn {
+    margin-top: 15px;
+    background-color: var(--secondary-color);
+    padding: 10px 20px;
+}
+
+.score-display {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--text-color);
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f0f8ff;
+    border-radius: 10px;
+}
+
+/* Responsive Design */
+/* For Tablets */
+@media (min-width: 481px) and (max-width: 768px) {
+    .container {
+        max-width: 90%;
+        padding: 25px;
+    }
+
+    header h1 {
+        font-size: 2.8rem;
+    }
+
+    .step-container h2 {
+        font-size: 2.2rem;
+    }
+
+    .question {
+        font-size: 1.4rem;
+    }
+}
+
+/* For Mobile Phones */
+@media (max-width: 480px) {
+    .container {
+        padding: 20px;
+    }
+
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .step-container h2 {
+        font-size: 1.8rem;
+    }
+
+    .question {
+        font-size: 1.1rem;
+    }
+
+    .choice-btn, .check-btn, .next-btn, .restart-btn {
+        padding: 10px 20px;
+        font-size: 1rem;
+    }
+}

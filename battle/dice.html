@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>주사위 눈·합 대결 · 부스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="dice-core.js"></script>
+<style>
+:root{--ink:#1d2433;--paper:#f4f1ea;--card:#fff;--line:#ddd6c8;--muted:#6b6f78;--acc:#2f5d9e;--o:#2e8b57;--x:#cf3f54;--p0:#e4572e;--p1:#2f7de1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:18px;color:var(--ink);background:var(--paper);line-height:1.55;word-break:keep-all;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;font-size:18px;font-weight:700;cursor:pointer;border:none;border-radius:14px;padding:14px 18px;background:var(--ink);color:#fff;touch-action:manipulation}
+button:active{transform:scale(.97)} button:disabled{opacity:.35;transform:none}
+button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+button.acc{background:var(--acc)}
+.wrap{max-width:1100px;margin:0 auto;padding:64px 18px 40px}
+.narrow{max-width:680px;margin:0 auto}
+h1{font-size:44px;font-weight:900;text-align:center}
+.lead{text-align:center;color:var(--muted);font-size:19px;margin:4px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400}
+.opts button b{display:block;font-size:20px;font-weight:900}
+.opts button small{color:var(--muted);font-size:15px}
+.opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#fffaf0}
+.full{width:100%}
+.scr{display:none}.scr.on{display:block}
+.who{font-weight:900}.who.p0{color:var(--p0)}.who.p1{color:var(--p1)}
+.left{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.left .big{font-size:20px;font-weight:900;color:#b8730a}.left .big.full{color:var(--o)}
+.left .sp{flex:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two h3{font-size:19px;margin-bottom:6px}
+.rollbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 14px;flex-wrap:wrap}
+.rollbar .dice{display:flex;gap:8px;min-width:150px;justify-content:center}
+.rollbar .sum{font-size:34px;font-weight:900;font-family:"Times New Roman",serif}
+.cnt{font-size:17px;color:var(--muted);text-align:center}
+.score{font-size:26px;font-weight:900;text-align:center;margin:4px 0 10px}
+.think{background:#eef3fa;border-radius:14px;padding:12px 14px;margin-top:12px}
+.result{font-size:38px;font-weight:900;text-align:center;margin:6px 0 12px}
+.ov{position:fixed;inset:0;background:rgba(20,24,35,.85);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.ov.on{display:flex}
+.ov .card{max-width:520px;width:100%;text-align:center}
+.die.spin{animation:spin .45s ease-out}
+@keyframes spin{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
+.rollsum{margin-top:14px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="sSetup" class="scr on"><div class="narrow">
+  <h1>🎲 주사위 대결</h1>
+  <p class="lead">주사위를 여러 번 굴리면 무엇이 많이 나올까? 칩을 놓고 겨뤄 보세요!</p>
+  <div class="card"><h2>누구와 할까요?</h2>
+    <div class="opts" data-k="who"><button data-v="pvp" class="sel"><b>👥 두 사람</b><small>패드 하나로 번갈아</small></button><button data-v="cpu"><b>🤖 컴퓨터와</b><small>혼자 왔을 때</small></button></div></div>
+  <div class="card"><h2>어떤 대결?</h2>
+    <div class="opts" data-k="st"><button data-v="1" class="sel"><b>눈 대결</b><small>주사위 한 개의 눈 (1~6) · 12번</small></button><button data-v="2"><b>합 대결</b><small>두 주사위 눈의 합 (1~12) · 33번</small></button></div></div>
+  <div class="card"><h2>방법</h2>
+    <p>① 굴리는 횟수만큼 칩을 받아, 어떤 수가 몇 번 나올지 생각해서 칸에 놓아요. (상대에게는 끝날 때까지 안 보여요)</p>
+    <p>② 주사위를 굴려서 나온 수 칸에 내 칩이 남아 있으면 ✔ 하나!</p>
+    <p>③ 다 굴렸을 때 <b>✔가 더 많은 사람</b>이 이겨요.</p>
+  </div>
+  <button class="full" style="font-size:22px;padding:18px" onclick="startGame()">시작하기 ▶</button>
+</div></section>
+
+<section id="sPlace" class="scr"><div class="narrow">
+  <div class="card" id="placeCard"></div>
+</div></section>
+
+<section id="sRoll" class="scr">
+  <div class="card">
+    <div class="rollbar"><div class="dice" id="diceBox"></div><div class="sum" id="sumBox"></div>
+      <button class="acc" id="rollBtn" style="font-size:22px;padding:16px 30px">🎲 굴리기</button>
+      <label style="font-size:16px"><input type="checkbox" id="auto"> ⚡ 저절로 굴리기</label></div>
+    <div class="cnt" id="cntBox"></div>
+  </div>
+  <div class="two" id="tables"></div>
+  <div id="endBox"></div>
+</section>
+
+</div>
+<div class="ov" id="ov"><div class="card" id="ovCard"></div></div>
+
+<script>
+document.head.insertAdjacentHTML('beforeend','<style>'+DC.css+'</style>');
+const $ = id => document.getElementById(id);
+const OPT = {who:'pvp', st:'1'};
+document.querySelectorAll('.opts').forEach(box=>box.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; OPT[box.dataset.k]=b.dataset.v; [...box.children].forEach(x=>x.classList.toggle('sel',x===b)); }));
+function show(id){ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); scrollTo(0,0); }
+function overlay(h){ $('ovCard').innerHTML=h; $('ov').classList.add('on'); }
+function hideOv(){ $('ov').classList.remove('on'); }
+
+let G=null, DRAFT=null, timer=null;
+const NAMES={pvp:['🔴 빨강','🔵 파랑'], cpu:['🙂 나','🤖 컴퓨터']};
+function startGame(){
+  clearTimeout(timer);
+  const st=+OPT.st, n=DC.duelN(st)[0];
+  G={st, n, R:DC.rows(st,n), who:OPT.who, names:NAMES[OPT.who], c:[null,null], list:[], k:0, bot:null};
+  if(G.who==='cpu'){ G.bot=DC.botPlan(st,n); G.c[1]=G.bot.c; }
+  place(0);
+}
+function place(p){
+  DRAFT=DC.outs(G.st).map(()=>0); G.placing=p; G.sp=null;
+  show('sPlace'); renderPlace();
+}
+function renderPlace(){
+  const p=G.placing, st=G.st, n=G.n, left=n-DC.sum(DRAFT);
+  $('placeCard').innerHTML=`<h2><span class="who p${p}">${G.names[p]}</span>: 칩 ${n}개를 놓으세요</h2>
+    <p class="muted">${st===2?'두 주사위 눈의 합':'주사위 눈'}이 몇 번 나올지 생각해서 칸을 눌러 칩을 놓아요. 다시 누르면 빠져요.${G.who==='pvp'?' 상대는 보지 마세요! 🙈':''}</p>
+    <p style="margin-top:8px;font-weight:700">🧭 전략 그림을 누르면 그 모양대로 놓여요 (고친 뒤 칸을 눌러 바꿔도 돼요)</p>
+    ${DC.stratPics(st,n,G.sp,'pickStrat')}
+    <div id="tabw" style="margin-top:12px">${DC.tableHTML(st,G.R,DRAFT,null,{edit:true})}</div>
+    <div class="left"><span class="big ${left?'':'full'}">${left?`남은 칩 ${left}개`:'✔ 다 놓았어요'}</span><span class="sp"></span>
+      <button class="ghost" onclick="DRAFT=DRAFT.map(()=>0);G.sp=null;renderPlace()">모두 지우기</button>
+      <button class="acc" ${left?'disabled':''} onclick="placeDone()">놓기 끝 ▶</button></div>`;
+  $('tabw').querySelectorAll('.dcell').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i, r=+el.dataset.r;
+    if(r<DRAFT[i]) DRAFT[i]--; else if(DC.sum(DRAFT)>=n) return; else if(DRAFT[i]<G.R) DRAFT[i]++;
+    renderPlace(); });
+}
+function pickStrat(id){ G.sp=id; DRAFT=DC.fitRows(DC.stratChips(id,G.st,G.n),G.R,G.st); renderPlace(); }
+function placeDone(){
+  G.c[G.placing]=DRAFT.slice();
+  if(G.who==='pvp' && G.placing===0){
+    overlay(`<div style="font-size:72px">🔄</div><h2>패드를 <span class="who p1">${G.names[1]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${G.names[0]}의 칩은 끝날 때까지 가려져요.</p><button class="full" onclick="hideOv();place(1)">${G.names[1]} 준비 완료</button>`);
+    return;
+  }
+  startRoll();
+}
+function startRoll(){
+  G.list=[]; G.k=0; $('endBox').innerHTML=''; $('auto').checked=false;
+  show('sRoll'); renderRoll();
+}
+function rollOnce(){
+  if(G.k>=G.n) return;
+  const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
+  const x = G.st===2 ? {a,b,v:a+b} : {a,v:a};
+  G.list.push(x); G.k++; renderRoll(true);
+  if(G.k>=G.n) setTimeout(endGame, 600);
+  else if($('auto').checked) timer=setTimeout(rollOnce, 350);
+}
+$('rollBtn').onclick=rollOnce;
+$('auto').onchange=()=>{ if($('auto').checked && G.k<G.n){ clearTimeout(timer); timer=setTimeout(rollOnce,200); } };
+function renderRoll(anim){
+  const st=G.st, x=G.list[G.k-1], last=x?DC.outs(st).indexOf(x.v):null, over=G.k>=G.n;
+  const hidden = G.who==='pvp' ? false : false;   // 굴리기 시작하면 두 표를 모두 공개 (원래 앱과 같음)
+  $('diceBox').innerHTML = x ? (DC.dieSVG(x.a,72,anim?'spin':'') + (st===2?DC.dieSVG(x.b,72,anim?'spin':''):'')) : '<span class="muted">아직 안 굴렸어요</span>';
+  $('sumBox').innerHTML = x && st===2 ? `합 ${x.v}` : '';
+  const turn = G.k%2;   // 번갈아 굴리기
+  $('rollBtn').disabled = over;
+  $('rollBtn').innerHTML = over ? '끝!' : `🎲 ${G.names[turn]} 굴리기`;
+  $('cntBox').textContent = `${G.k} / ${G.n}번 굴림`;
+  $('tables').innerHTML=[0,1].map(p=>{
+    const h=DC.hits(st,G.c[p],G.list), s=DC.sum(h);
+    return `<div class="card"><h3><span class="who p${p}">${G.names[p]}</span> · ✔ ${s}개</h3>${DC.tableHTML(st,G.R,G.c[p],h,{small:st===2,last, miss:over?DC.misses(st,G.c[p],G.list):null})}</div>`;
+  }).join('');
+}
+function endGame(){
+  const st=G.st, h=[0,1].map(p=>DC.sum(DC.hits(st,G.c[p],G.list)));
+  const w = h[0]>h[1]?0:h[1]>h[0]?1:null;
+  const cnt=DC.counts(st,G.list);
+  renderRoll();
+  $('endBox').innerHTML=`<div class="card">
+    <div class="result">${w===null?'🤝 비겼어요':`🎉 ${G.names[w]} 승리!`} <span style="color:var(--muted);font-size:26px">${h[0]} : ${h[1]}</span></div>
+    ${G.bot?`<p class="muted" style="text-align:center">컴퓨터의 전략: ${G.bot.name}</p>`:''}
+    <div style="text-align:center;font-size:16px"><span>✔ 맞힌 주사위</span> · <span style="color:var(--x)">✖ 놓친 주사위 (그 칸에 칩이 모자랐어요)</span></div>
+    <div class="rollsum"><b>실제로 나온 횟수</b><div style="--bh:110px">${DC.boardHTML(st,null,cnt,{max:Math.max(3,...cnt)})}</div></div>
+    <div class="think">🤔 ${st===2?'많이 나온 합은 무엇인가요? 왜 그 합이 많이 나올까요? (합이 7이 되는 경우를 세어 보세요)':'두 사람의 칩 모양을 비교해 보세요. 한 칸에 많이 몰아 놓으면 어떻게 될까요?'}</div>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="ghost full" onclick="show('sSetup')">처음으로</button><button class="acc full" onclick="startGame()">🔁 한 판 더</button></div></div>`;
+  $('endBox').scrollIntoView({behavior:'smooth'});
+}
+</script>
+<script src="../booth.js" data-home="../index.html#battle"></script>
+</body>
+</html>

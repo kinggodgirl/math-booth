@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>숫자 야구 대전 · 부스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--field:#1f5d3a;--board:#0f2a1c;--chalk:#f6f3e8;--yellow:#ffd23f;--red:#e4572e;--blue:#3a86ff;--line:rgba(246,243,232,.18);
+  --p0:#ff6b4a;--p1:#4ea1ff}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:18px;background:var(--field);color:var(--chalk);word-break:keep-all;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 60px,transparent 60px 120px);-webkit-user-select:none;user-select:none}
+.wrap{max-width:1100px;margin:0 auto;padding:64px 20px 40px}
+h1{font-family:"Black Han Sans";font-weight:400;font-size:52px;text-align:center;margin:6px 0}
+h1 span{color:var(--yellow)}
+h2{font-family:"Black Han Sans";font-weight:400;font-size:28px;margin:0 0 12px}
+.sub{text-align:center;opacity:.85;margin-bottom:22px;font-size:20px}
+.card{background:var(--board);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.narrow{max-width:600px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700;font-size:20px;padding:16px;color:var(--board);background:var(--chalk)}
+button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;transform:none}
+.btn-y{background:var(--yellow)} .btn-ghost{background:transparent;color:var(--chalk);border:2px solid var(--line)}
+.btn-full{width:100%;margin-top:12px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.center{text-align:center} .muted{opacity:.7}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice button{background:#0b1f14;color:var(--chalk);border:3px solid var(--line);text-align:left;padding:16px 18px}
+.choice button.sel{border-color:var(--yellow);background:#1c3a28}
+.choice button b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:28px}
+.choice button small{font-weight:400;opacity:.8;font-size:16px}
+/* 키패드 */
+.slots{display:flex;justify-content:center;gap:12px;margin:6px 0 16px}
+.slot{width:72px;height:84px;border-radius:14px;background:#0b1f14;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:52px;color:var(--yellow)}
+.slot.cur{border-color:var(--yellow)}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.key{font-family:"Black Han Sans";font-weight:400;font-size:34px;padding:12px 0}
+.key.used{opacity:.25}
+.kp-actions{display:flex;gap:10px;margin-top:10px}.kp-actions button{flex:1}
+/* 힌트 */
+.hint{display:inline-flex;gap:6px}
+.h{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.h svg{width:64%;height:64%}
+.h.O{background:var(--yellow);color:var(--board)}.h.A{background:var(--blue);color:#fff}.h.X{background:#3c4a42;color:#9fb0a6}
+.sb{display:inline-flex;gap:6px}
+.chip{font-family:"Black Han Sans";font-weight:400;font-size:22px;border-radius:10px;padding:4px 10px}
+.chip.s{background:var(--yellow);color:var(--board)}.chip.b{background:var(--blue);color:#fff}.chip.out{background:#ff8c6b;color:var(--board)}
+.tiles{display:inline-flex;gap:6px}
+.tile{position:relative;width:46px;height:54px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:32px;background:#0b1f14;border:2px solid var(--line);color:var(--chalk)}
+.tile.O{background:var(--yellow);border-color:var(--yellow);color:var(--board)}
+.tile.A{background:var(--blue);border-color:var(--blue);color:#fff}
+.tile.X{background:#26332c;border-color:#26332c;color:#6f7f76}
+.tile .ic{position:absolute;top:3px;right:3px;width:12px;height:12px}.tile .ic svg{width:100%;height:100%;display:block}
+.tiles.lg .tile{width:76px;height:88px;font-size:54px;border-radius:14px}.tiles.lg .tile .ic{width:20px;height:20px}
+.rr{display:inline-flex;align-items:center;gap:10px}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:16px;margin:6px 0}
+.legend .h{width:26px;height:26px;margin-right:4px;vertical-align:middle}
+/* 대결 화면 */
+.duel{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:16px;align-items:start}
+.side{border-top:8px solid}
+.side.p0{border-top-color:var(--p0)} .side.p1{border-top-color:var(--p1)}
+.side h2{display:flex;justify-content:space-between;align-items:center}
+.side.turn{box-shadow:0 0 0 4px var(--yellow)}
+.log{list-style:none}
+.log li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.log li .n{font-size:14px;opacity:.7;width:30px;flex:none}
+.log li .left{margin-left:auto;font-size:13px;opacity:.85;text-align:right;line-height:1.2}.log li .left b{font-size:18px;color:var(--yellow)}
+.log .empty{opacity:.6;justify-content:center}
+.turnbar{font-family:"Black Han Sans";font-size:30px;text-align:center;padding:12px;border-radius:14px;margin-bottom:12px}
+.turnbar.p0{background:var(--p0)}.turnbar.p1{background:var(--p1)}
+.pname.p0{color:var(--p0)}.pname.p1{color:var(--p1)}
+.round{text-align:center;font-size:17px;opacity:.85;margin-bottom:8px}
+.overlay{position:fixed;inset:0;background:rgba(5,15,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay.on{display:flex}
+.overlay .card{max-width:560px;width:100%;text-align:center}
+.big{font-family:"Black Han Sans";font-size:48px;color:var(--yellow);margin:6px 0}
+.handoff{font-size:84px}
+/* 후보 표 */
+.cand{display:grid;gap:5px;margin-top:10px}
+.cand>*{font-family:"Black Han Sans";font-size:20px;padding:9px 0;border-radius:8px;text-align:center}
+.cand .hd{background:transparent;opacity:.7}
+.cand .no{background:repeating-linear-gradient(45deg,#18241e 0 5px,#0f2a1c 5px 10px)}
+.cand button{background:#0b1f14;color:var(--chalk);border:2px solid var(--line);font-weight:400}
+.cand button.x{background:#18241e;color:#4f5d55;text-decoration:line-through}
+.cand button.o{border-color:var(--yellow);color:var(--yellow)}
+@media (max-width:980px){ .duel{grid-template-columns:1fr 1fr} .mid{grid-column:1/-1;order:-1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. 준비 -->
+<section id="sSetup" class="screen on">
+  <h1>⚾ 숫자 야구 <span>대전</span></h1>
+  <p class="sub">상대의 비밀 숫자를 힌트로 추리해서 먼저 맞혀 보세요!</p>
+  <div class="narrow">
+    <div class="card">
+      <h2>누구와 할까요?</h2>
+      <div class="choice" id="modeBox">
+        <button data-mode="pvp" class="sel"><b>👥 두 사람</b><small>패드 하나로 번갈아 해요</small></button>
+        <button data-mode="cpu"><b>🤖 컴퓨터와</b><small>혼자 왔을 때</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>난이도</h2>
+      <div class="choice" id="lvBox"></div>
+    </div>
+    <div class="card">
+      <h2>힌트 읽는 법</h2>
+      <div class="legend" id="legend"></div>
+      <p class="center muted" style="font-size:16px;margin-top:6px">예) 비밀 숫자 <b>352</b> · 추측 <b>325</b></p>
+      <div class="center" id="example" style="margin-top:8px"></div>
+    </div>
+    <button class="btn-y btn-full" style="font-size:24px" onclick="startSecrets()">시작하기 ▶</button>
+  </div>
+</section>
+
+<!-- 2. 비밀 숫자 -->
+<section id="sSecret" class="screen">
+  <div class="narrow">
+    <h1 id="secTitle"></h1>
+    <p class="sub" id="secSub"></p>
+    <div class="card"><div id="secretPad"></div></div>
+  </div>
+</section>
+
+<!-- 3. 대결 -->
+<section id="sPlay" class="screen">
+  <div class="duel">
+    <div class="card side p0" id="side0"><h2><span class="pname p0" id="nm0"></span><span id="sec0" class="muted" style="font-size:18px"></span></h2><ul class="log" id="log0"></ul></div>
+    <div class="mid">
+      <div class="turnbar" id="turnbar"></div>
+      <div class="round" id="roundInfo"></div>
+      <div class="card" id="padCard"><div id="guessPad"></div></div>
+      <div class="card" id="lastCard" style="display:none"></div>
+      <button class="btn-ghost btn-full" id="candBtn" onclick="openCand()" style="display:none">🔢 후보 표 열기</button>
+      <button class="btn-ghost btn-full" onclick="confirmQuit()">그만하기</button>
+    </div>
+    <div class="card side p1" id="side1"><h2><span class="pname p1" id="nm1"></span><span id="sec1" class="muted" style="font-size:18px"></span></h2><ul class="log" id="log1"></ul></div>
+  </div>
+</section>
+
+</div>
+<div class="overlay" id="ov"><div class="card" id="ovCard"></div></div>
+
+<script>
+const LEVELS = {
+  easy:{key:'easy',name:'하',len:2,min:1,max:6,mode:'oxa',desc:'1~6 · 2자리'},
+  mid :{key:'mid', name:'중',len:3,min:1,max:9,mode:'oxa',desc:'1~9 · 3자리'},
+  mh  :{key:'mh',  name:'중상',len:3,min:1,max:6,mode:'sb', desc:'1~6 · 3자리 · S/B'},
+  hard:{key:'hard',name:'상',len:3,min:0,max:9,mode:'sb', desc:'0~9 · 3자리 · S/B'}
+};
+const MAX_ROUNDS = 10;
+const $ = id => document.getElementById(id);
+const SYM = {
+  O:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>',
+  A:'<svg viewBox="0 0 24 24"><path d="M12 4.2 20.6 19.2H3.4z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>',
+  X:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>'
+};
+function digitsOf(lv){const a=[];for(let d=lv.min;d<=lv.max;d++)a.push(d);return a;}
+function judge(secret, guess, lv){
+  const r = guess.map((g,i)=> g===secret[i]?'O':(secret.includes(g)?'A':'X'));
+  if(lv.mode==='sb') return {s:r.filter(x=>x==='O').length, b:r.filter(x=>x==='A').length};
+  return r;
+}
+function isWin(h, lv){ return lv.mode==='sb' ? h.s===lv.len : h.every(x=>x==='O'); }
+function hintHTML(h, lv){
+  if(lv.mode==='sb'){
+    if(h.s===0&&h.b===0) return '<span class="sb"><span class="chip out">아웃</span></span>';
+    return `<span class="sb">${h.s?`<span class="chip s">${h.s}S</span>`:''}${h.b?`<span class="chip b">${h.b}B</span>`:''}</span>`;
+  }
+  return '<span class="hint">'+h.map(x=>`<i class="h ${x}">${SYM[x]}</i>`).join('')+'</span>';
+}
+function tilesHTML(g, h, lv, size=''){
+  const oxa = lv.mode!=='sb' && Array.isArray(h);
+  const t = g.map((d,i)=> oxa ? `<span class="tile ${h[i]}">${d}<span class="ic">${SYM[h[i]]}</span></span>` : `<span class="tile">${d}</span>`).join('');
+  return `<span class="rr"><span class="tiles ${size}">${t}</span>${(!oxa&&h)?hintHTML(h,lv):''}</span>`;
+}
+function hintWords(h, lv){
+  if(lv.mode==='sb') return (h.s===0&&h.b===0)?'아웃! 하나도 없어요':`${h.s} 스트라이크 ${h.b} 볼`;
+  const o=h.filter(x=>x==='O').length, a=h.filter(x=>x==='A').length;
+  return `○ 자리까지 맞음 ${o}개 · △ 숫자만 맞음 ${a}개`;
+}
+function legendHTML(lv){
+  if(lv.mode==='sb') return `<span><span class="chip s">S</span>&nbsp;숫자와 자리 모두 맞음</span><span><span class="chip b">B</span>&nbsp;숫자는 있지만 자리가 다름</span><span><span class="chip out">아웃</span>&nbsp;하나도 없음</span>`;
+  return `<span><i class="h O">${SYM.O}</i>숫자와 자리 모두 맞음</span><span><i class="h A">${SYM.A}</i>숫자는 있지만 자리가 다름</span><span><i class="h X">${SYM.X}</i>없는 숫자</span>`;
+}
+function makeKeypad(container, lv, opts){
+  container.innerHTML='';
+  let val=[];
+  const slots=document.createElement('div'); slots.className='slots';
+  const keys=document.createElement('div'); keys.className='keys';
+  const acts=document.createElement('div'); acts.className='kp-actions';
+  const back=document.createElement('button'); back.className='btn-ghost'; back.textContent='⌫ 지우기';
+  const ok=document.createElement('button'); ok.className='btn-y'; ok.textContent=opts.okText||'확인';
+  acts.append(back, ok); container.append(slots, keys, acts);
+  const keyBtns={};
+  digitsOf(lv).forEach(d=>{
+    const k=document.createElement('button'); k.className='key'; k.textContent=d;
+    k.onclick=()=>{ if(api.disabled||val.length>=lv.len||val.includes(d)) return; val.push(d); render(); };
+    keys.appendChild(k); keyBtns[d]=k;
+  });
+  back.onclick=()=>{ val.pop(); render(); };
+  ok.onclick=()=>{ if(val.length<lv.len) return; const v=val.slice(); if(opts.onSubmit(v)!==false){ val=[]; render(); } };
+  function render(){
+    slots.innerHTML='';
+    for(let i=0;i<lv.len;i++){ const s=document.createElement('div'); s.className='slot'+(i===val.length?' cur':''); s.textContent= val[i]!==undefined ? (opts.mask?'●':val[i]) : ''; slots.appendChild(s); }
+    for(const d in keyBtns){ const used=val.includes(+d); keyBtns[d].classList.toggle('used',used); keyBtns[d].disabled=api.disabled||used||val.length>=lv.len; }
+    back.disabled=api.disabled||!val.length; ok.disabled=api.disabled||val.length<lv.len;
+  }
+  const api={disabled:false, setDisabled(b){api.disabled=b;render();}, clear(){val=[];render();}};
+  render(); return api;
+}
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); scrollTo(0,0); }
+function overlay(html){ $('ovCard').innerHTML=html; $('ov').classList.add('on'); }
+function hideOv(){ $('ov').classList.remove('on'); }
+
+/* ---------- 준비 ---------- */
+let MODE='pvp', LV=LEVELS.easy;
+$('modeBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; MODE=b.dataset.mode; [...$('modeBox').children].forEach(x=>x.classList.toggle('sel',x===b)); };
+$('lvBox').innerHTML=Object.values(LEVELS).map(l=>`<button data-lv="${l.key}" class="${l.key==='easy'?'sel':''}"><b>${l.name}</b><small>${l.desc}</small></button>`).join('');
+$('lvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; LV=LEVELS[b.dataset.lv]; [...$('lvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); renderLegend(); };
+function renderLegend(){
+  $('legend').innerHTML=legendHTML(LV);
+  const s=[3,5,2], g=[3,2,5];
+  $('example').innerHTML=tilesHTML(g,judge(s,g,LV.mode==='sb'?LV:LEVELS.mid),LV.mode==='sb'?LV:LEVELS.mid);
+}
+renderLegend();
+
+/* ---------- 게임 상태 ---------- */
+let G=null;
+const NAMES = {pvp:['🔴 빨강','🔵 파랑'], cpu:['🙂 나','🤖 컴퓨터']};
+function randomSecret(lv){ const d=digitsOf(lv); const out=[]; while(out.length<lv.len){ const x=d[Math.floor(Math.random()*d.length)]; if(!out.includes(x)) out.push(x); } return out; }
+function allCodes(lv){ const d=digitsOf(lv), out=[]; (function rec(p){ if(p.length===lv.len){out.push(p.slice());return;} for(const x of d) if(!p.includes(x)){p.push(x);rec(p);p.pop();} })([]); return out; }
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+function leftAfter(lv, log){ let pool=allCodes(lv); for(const x of log){ const r=JSON.stringify(x.h); pool=pool.filter(c=>JSON.stringify(judge(c,x.g,lv))===r); } return pool.length; }
+function totalWays(lv){ const n=lv.max-lv.min+1; let t=1; for(let i=0;i<lv.len;i++) t*=n-i; return t; }
+function waysExpr(lv){ const n=lv.max-lv.min+1; return Array.from({length:lv.len},(_,i)=>n-i).join(' × ')+' = '+totalWays(lv); }
+function startSecrets(){
+  G={lv:LV, mode:MODE, names:NAMES[MODE], secret:[null,null], logs:[[],[]], turn:0, round:1, cand:[{},{}], over:false};
+  if(MODE==='cpu'){ G.secret[1]=randomSecret(LV); G.cpuPool=allCodes(LV); }
+  askSecret(0);
+}
+function askSecret(p){
+  $('secTitle').innerHTML=`<span class="pname p${p}">${G.names[p]}</span>의 비밀 숫자`;
+  $('secSub').innerHTML= G.mode==='pvp' ? `상대가 보지 못하게 고르세요. (${G.lv.desc}, 같은 숫자는 한 번만)` : `컴퓨터가 맞힐 숫자를 골라 주세요. (${G.lv.desc})`;
+  show('sSecret');
+  makeKeypad($('secretPad'), G.lv, {okText:'이 숫자로 정하기', mask:G.mode==='pvp', onSubmit:v=>{
+    G.secret[p]=v;
+    if(G.mode==='pvp' && p===0){ handoff(1, ()=>askSecret(1), '비밀 숫자를 정할 차례예요'); }
+    else if(G.mode==='pvp') handoff(0, startPlay, '이제 먼저 추측할 차례예요');
+    else startPlay();
+    return true;
+  }});
+}
+function handoff(p, next, what){
+  overlay(`<div class="handoff">🔄</div><h2>패드를 <span class="pname p${p}">${G.names[p]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${what}</p><button class="btn-y btn-full" id="hoBtn">${G.names[p]} 준비 완료</button>`);
+  $('hoBtn').onclick=()=>{ hideOv(); next(); };
+}
+
+/* ---------- 대결 ---------- */
+let pad=null;
+function startPlay(){
+  G.turn=0; G.round=1;
+  $('nm0').textContent=G.names[0]; $('nm1').textContent=G.names[1];
+  $('candBtn').style.display = G.lv.len===2 ? '' : 'none';
+  show('sPlay'); renderPlay(); newPad();
+}
+function newPad(){
+  pad=makeKeypad($('guessPad'), G.lv, {okText:'이 숫자로 추측!', onSubmit:v=>{ doGuess(G.turn, v); return true; }});
+}
+function renderPlay(){
+  for(const p of [0,1]){
+    const L=G.logs[p];
+    $('log'+p).innerHTML = L.map((x,i)=>`<li><span class="n">${i+1}회</span>${tilesHTML(x.g,x.h,G.lv)}<span class="left">남은 후보<br><b>${x.left}</b>가지</span></li>`).reverse().join('') || `<li class="empty">처음 후보: <b>&nbsp;${totalWays(G.lv)}</b>가지</li>`;
+    $('side'+p).classList.toggle('turn', !G.over && G.turn===p);
+    $('sec'+p).textContent = G.over ? '비밀: '+G.secret[p].join('') : '';
+  }
+  const p=G.turn, opp=1-p;
+  $('turnbar').className='turnbar p'+p;
+  $('turnbar').textContent = `${G.names[p]} 차례`;
+  $('roundInfo').textContent = G.over ? `${G.round}회에서 끝났어요` : `${G.round}회 / ${MAX_ROUNDS}회 · ${G.names[opp]}의 숫자를 맞혀 보세요`;
+}
+function doGuess(p, v){
+  const h=judge(G.secret[1-p], v, G.lv);
+  G.logs[p].push({g:v,h}); G.logs[p].at(-1).left=leftAfter(G.lv,G.logs[p]);
+  if(G.mode==='cpu'){ const r=JSON.stringify(h); G.cpuPool = p===1 ? G.cpuPool.filter(c=>JSON.stringify(judge(c,v,G.lv))===r) : G.cpuPool; }
+  const last=$('lastCard'); last.style.display='block';
+  last.innerHTML=`<p class="center muted">${G.names[p]}의 ${G.logs[p].length}회 추측</p><div class="center" style="margin:10px 0">${tilesHTML(v,h,G.lv,'lg')}</div><p class="center" style="font-weight:700">${hintWords(h,G.lv)}</p><p class="center muted" style="font-size:16px;margin-top:4px">이제 가능한 숫자는 <b style="color:var(--yellow)">${G.logs[p].at(-1).left}가지</b> 남았어요</p>`;
+  afterGuess();
+}
+function afterGuess(){
+  if(G.turn===0){
+    G.turn=1;
+    renderPlay();
+    if(G.mode==='cpu'){ pad.setDisabled(true); setTimeout(cpuMove, 900); }
+    else { pad.setDisabled(true); setTimeout(()=>handoff(1, ()=>{ pad.setDisabled(false); }, '내 차례에 상대 숫자를 추측해요'), 1200); }
+    return;
+  }
+  // 한 회 끝: 판정
+  const w0=isWin(G.logs[0].at(-1).h,G.lv), w1=isWin(G.logs[1].at(-1).h,G.lv);
+  if(w0||w1||G.round>=MAX_ROUNDS){ return endGame(w0&&w1?'draw':w0?0:w1?1:'draw'); }
+  G.round++; G.turn=0; renderPlay();
+  if(G.mode==='cpu') pad.setDisabled(false);
+  else { pad.setDisabled(true); setTimeout(()=>handoff(0, ()=>{ pad.setDisabled(false); }, '내 차례에 상대 숫자를 추측해요'), 1200); }
+}
+function cpuMove(){
+  const pool=G.cpuPool.length?G.cpuPool:allCodes(G.lv);
+  const v=pool[Math.floor(Math.random()*pool.length)];
+  doGuess(1, v);
+  if(!G.over) pad.setDisabled(false);
+}
+function endGame(w){
+  G.over=true; renderPlay(); pad.setDisabled(true);
+  $('turnbar').className='turnbar'; $('turnbar').style.background='var(--yellow)'; $('turnbar').style.color='var(--board)';
+  const title = w==='draw' ? '무승부!' : `${G.names[w]} 승리! 🎉`;
+  const why = w==='draw' ? (G.round>=MAX_ROUNDS && !isWin(G.logs[0].at(-1).h,G.lv) ? `${MAX_ROUNDS}회 안에 아무도 못 맞혔어요.` : '같은 회에 둘 다 맞혔어요.') : `${G.round}회 만에 맞혔어요.`;
+  $('turnbar').textContent=title;
+  if(window.BOOTH){ if(w!=='draw' && !(G.mode==='cpu' && w===1)) BOOTH.confetti(); setTimeout(()=>BOOTH.stamp('baseball','숫자 야구 대전'),2600); }
+  setTimeout(()=>{
+    overlay(`<div class="big">${title}</div><p>${why}</p>
+      <div class="row" style="margin:16px 0">${[0,1].map(p=>`<div><div class="pname p${p}" style="font-weight:700">${G.names[p]}의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[p],null,G.lv)}</div></div>`).join('')}</div>
+      <div class="booth-learn"><b class="t">💡 오늘의 수학 · 경우의 수</b>${G.lv.min}~${G.lv.max} 중 서로 다른 숫자 ${G.lv.len}개로 만드는 비밀 숫자는 <b>${waysExpr(G.lv)}</b>가지예요. 힌트 하나하나가 이 경우의 수를 줄여 줘요. 기록에서 후보가 가장 크게 줄어든 추측을 찾아보세요!</div>
+      <div class="row" style="margin-top:12px"><button class="btn-ghost" onclick="hideOv()">기록 보기</button><button class="btn-y" onclick="hideOv();startSecrets()">한 판 더</button></div>
+      <button class="btn-ghost btn-full" onclick="hideOv();show('sSetup')">처음으로</button>`);
+  }, 700);
+  $('padCard').style.display='none';
+  $('candBtn').style.display='none';
+  const again=document.createElement('button'); again.className='btn-y btn-full'; again.textContent='한 판 더'; again.id='againBtn'; again.onclick=()=>{ again.remove(); startSecrets(); };
+  if(!$('againBtn')) $('lastCard').after(again);
+}
+const _startPlay=startPlay;
+startPlay=function(){ $('padCard').style.display=''; $('lastCard').style.display='none'; $('turnbar').removeAttribute('style'); const a=$('againBtn'); if(a) a.remove(); _startPlay(); };
+function confirmQuit(){
+  overlay(`<h2>그만할까요?</h2><p class="muted">이번 판 기록이 지워져요.</p><div class="row" style="margin-top:14px"><button class="btn-ghost" onclick="hideOv()">계속하기</button><button class="btn-y" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
+}
+
+/* ---------- 후보 표 (하 단계, 차례인 사람용) ---------- */
+function openCand(){
+  const lv=G.lv, ds=digitsOf(lv), n=ds.length, p=G.turn, st=G.cand[p];
+  let html=`<h2><span class="pname p${p}">${G.names[p]}</span>의 후보 표</h2><p class="muted" style="font-size:15px">누를 때마다 지움 → 동그라미 → 원래대로</p><div class="cand" style="grid-template-columns:repeat(${n+1},1fr)"><div class="hd" style="font-size:12px">십＼일</div>${ds.map(d=>`<div class="hd">${d}</div>`).join('')}`;
+  for(const a of ds){ html+=`<div class="hd">${a}</div>`; for(const b of ds){ html+= a===b?'<div class="no"></div>':`<button data-c="${a}${b}" class="${['','x','o'][st[''+a+b]||0]}">${a}${b}</button>`; } }
+  html+=`</div><p style="margin-top:10px">남은 후보 <b id="candLeft"></b>개</p><button class="btn-y btn-full" onclick="hideOv()">닫기</button>`;
+  overlay(html);
+  const upd=()=>{ $('candLeft').textContent=n*(n-1)-Object.values(st).filter(x=>x===1).length; };
+  $('ovCard').querySelectorAll('.cand button').forEach(b=>b.onclick=()=>{ const k=b.dataset.c; st[k]=((st[k]||0)+1)%3; b.className=['','x','o'][st[k]]; upd(); });
+  upd();
+}
+</script>
+<script src="../booth.js" data-home="../index.html#battle"></script>
+</body>
+</html>

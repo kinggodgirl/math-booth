@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>몬티홀 문제 시뮬레이터</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>몬티홀 문제 시뮬레이터</h1>
+
+        <div class="mode-selection">
+            <p>모드 선택:</p>
+            <input type="radio" id="modeInteractive" name="gameMode" value="interactive" checked>
+            <label for="modeInteractive">직접 플레이</label>
+            <input type="radio" id="modeSimulation" name="gameMode" value="simulation">
+            <label for="modeSimulation">시뮬레이션</label>
+        </div>
+        
+        <!-- 게임 설정 (두 모드에서 공통으로 사용) -->
+        <div class="game-settings">
+            <p>게임 설정:</p>
+            <label for="numDoors">총 문 개수:</label>
+            <input type="number" id="numDoors" value="3" min="3">
+            
+            <label for="numCars">자동차 수:</label>
+            <input type="number" id="numCars" value="1" min="1">
+            
+            <label for="numGoats">염소 수:</label>
+            <input type="number" id="numGoats" value="2" min="1">
+        </div>
+
+        <!-- 직접 플레이 모드 -->
+        <div id="interactiveMode" class="game-mode-section">
+            <p id="messageInteractive" class="message">게임을 시작하세요!</p>
+            <div class="doors" id="doorsContainer">
+                <!-- Doors will be dynamically generated here -->
+            </div>
+            <button id="resetButton">다시하기</button>
+
+            <div class="host-knowledge-selection">
+                <p>사회자는 자동차의 위치를 아나요?</p>
+                <input type="radio" id="hostKnowsYesInteractive" name="hostKnowledgeInteractive" value="yes" checked>
+                <label for="hostKnowsYesInteractive">네</label>
+                <input type="radio" id="hostKnowsNoInteractive" name="hostKnowledgeInteractive" value="no">
+                <label for="hostKnowsNoInteractive">아니오</label>
+            </div>
+
+            <div class="statistics">
+                <h2>통계</h2>
+                <p>총 시도: <span id="totalGames">0</span></p>
+                <p>승리: <span id="wins">0</span></p>
+                <p>패배: <span id="losses">0</span></p>
+                <p>선택 변경 후 승리: <span id="switchedWins">0</span></p>
+                <p>선택 유지 후 승리: <span id="stayedWins">0</span></p>
+                <p>선택 변경 승률: <span id="switchedWinRate">0.00%</span></p>
+                <p>선택 유지 승률: <span id="stayedWinRate">0.00%</span></p>
+            </div>
+        </div>
+
+        <!-- 시뮬레이션 모드 -->
+        <div id="simulationMode" class="game-mode-section hidden">
+            <div class="simulation-count-selection">
+                <p>시뮬레이션 반복 횟수:</p>
+                <input type="radio" id="simCount10" name="simulationCount" value="10">
+                <label for="simCount10">10회</label>
+                <input type="radio" id="simCount100" name="simulationCount" value="100" checked>
+                <label for="simCount100">100회</label>
+                <input type="radio" id="simCount1000" name="simulationCount" value="1000">
+                <label for="simCount1000">1000회</label>
+            </div>
+
+            <div class="player-strategy-selection">
+                <p>참가자 전략:</p>
+                <input type="radio" id="playerStrategySwitch" name="playerStrategy" value="switch" checked>
+                <label for="playerStrategySwitch">선택 바꿈</label>
+                <input type="radio" id="playerStrategyStay" name="playerStrategy" value="stay">
+                <label for="playerStrategyStay">선택 유지</label>
+            </div>
+
+            <div class="host-knowledge-selection">
+                <p>사회자는 자동차의 위치를 아나요?</p>
+                <input type="radio" id="hostKnowsYesSimulation" name="hostKnowledgeSimulation" value="yes" checked>
+                <label for="hostKnowsYesSimulation">네</label>
+                <input type="radio" id="hostKnowsNoSimulation" name="hostKnowledgeSimulation" value="no">
+                <label for="hostKnowsNoSimulation">아니오</label>
+            </div>
+
+            <button id="runSimulationButton">시뮬레이션 실행</button>
+            <p id="messageSimulation" class="message">시뮬레이션을 실행하세요!</p>
+
+            <div class="simulation-results">
+                <h2>시뮬레이션 결과</h2>
+                <p>자동차 나온 횟수: <span id="carCount">0</span></p>
+                <p>염소 나온 횟수: <span id="goatCount">0</span></p>
+                <p>자동차 나올 확률: <span id="carProbability">0.00%</span></p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+
+<!-- 부스용 -->
+<script>window.BOOTH_MISSIONS={"title": "몬티홀 문제 미션", "items": ["문을 하나 골라 보세요. 사회자가 염소 문을 열어 주면… <b>바꿀까요, 그대로 둘까요?</b>", "바꾸기로 10번, 그대로 두기로 10번 해 보고 결과를 비교해 보세요.", "<b>시뮬레이션 실행</b>으로 아주 많이 해 보세요. 어느 쪽이 유리한가요?"]};</script>
+<script src="../../booth.js" data-id="monty" data-home="../../index.html#hands" data-pos="side"></script>
+</body>
+</html>
