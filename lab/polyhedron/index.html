@@ -644,7 +644,7 @@ window.__booth = {
           $('rule').querySelector('table').innerHTML = $('rule').querySelector('table').innerHTML.replace('<b>?</b>', '<b>12</b>').replace('<td class="eu">?</td>', '<td class="eu">2</td>');
           $('next').textContent = '결과 보기'; $('next').hidden = false;
         } else {
-          window.__booth.sound('no'); st.log.push('정팔면체의 모서리를 ' + v + '개라고 함 (실제 12개)');
+          window.__booth.sound('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('오일러 공식으로 모서리 수 구하기'); st.log.push('정팔면체의 모서리를 ' + v + '개라고 함 (실제 12개)');
           b.classList.add('wrong'); b.disabled = true; anim(b, 'shake');
           say('다시 생각해 볼까요?', false, '6 − (모서리) + 8 = 2 가 되려면 모서리는 몇 개여야 할까요?');
         }
@@ -679,7 +679,7 @@ window.__booth = {
       Array.prototype.forEach.call(document.querySelectorAll('button.pick'), function (b) { b.disabled = true; });
       $('next').hidden = false;
     } else {
-      window.__booth.sound('no'); st.log.push(solidName(s) + '의 이름을 "' + picked + '"(이)라고 함');
+      window.__booth.sound('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('입체도형 이름: ' + (st.shape !== s.n ? '밑면 모양' : '기둥·뿔·뿔대 구분')); st.log.push(solidName(s) + '의 이름을 "' + picked + '"(이)라고 함');
       st.results[st.si].nameMiss = (st.results[st.si].nameMiss || []).concat(picked);
       var shapeWrong = st.shape !== s.n, kindWrong = st.kindPick !== s.kind;
       say(shapeWrong ? '밑면의 모양을 다시 볼까요? 도형을 돌려서 바닥에 닿는 면의 변을 세어 보세요.'
@@ -697,7 +697,7 @@ window.__booth = {
       window.__booth.sound('ok'); anim($('count'), 'bump'); r[m.key] = tot; say(josa(m.word, '은', '는') + ' 모두 ' + tot + '개! 잘 찾았어요.' + (m.key === 'face' && HANJA[tot] ? ' 면이 ' + tot + '개인 다면체라서 ' + HANJA[tot] + '면체이기도 해요.' : ''), true);
       $('done').hidden = true; $('reset').hidden = true; $('next').hidden = false;
     } else {
-      window.__booth.sound('no'); st.tries++; anim($('done'), 'shake');
+      window.__booth.sound('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake(m.word + ' 세기'); st.tries++; anim($('done'), 'shake');
       st.log.push((s.preview ? '사각뿔대' : solidName(s)) + '의 ' + josa(m.word, '을', '를') + ' ' + st.sel.length + '개라고 함 (실제 ' + tot + '개)');
       r[m.key + 'Miss'] = (r[m.key + 'Miss'] || []).concat(st.sel.length);
       if (st.tries >= 2) { say('아직 못 찾은 ' + josa(m.word, '이', '가') + ' 있어요. 깜빡이는 곳을 보세요.'); flashMissing(); }
@@ -1086,7 +1086,7 @@ window.__booth = {
     Array.prototype.forEach.call($('a1choices').children, function (b) { b.disabled = true; });
     btn.classList.add('sel'); btn.disabled = false;
     stamp();
-    window.__booth.sound(ok ? 'ok' : 'no');
+    window.__booth.sound(ok ? 'ok' : 'no'); if (!ok) window.BOOTH && BOOTH.mistake && BOOTH.mistake('다면체인지 가리기');
     say((ok ? '맞아요! ' : '아쉬워요. 이 도형은 ') + (s[1] ? '다면체예요.' : '다면체가 아니에요.'), ok ? 'good' : 'bad', s[2]);
     if (!ok) anim(btn, 'shake');
     if (A.phase === 'sort') { if (ok) A.score++; else A.wrongs.push(A.key); A.res.push({ key: A.key, ok: ok }); }
@@ -1104,7 +1104,7 @@ window.__booth = {
           Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
           b.classList.add('sel'); b.disabled = false; stamp(); window.__booth.sound('ok'); say(c[2], 'good');
           setNext(A.i === DEFINE.length - 1 ? '다면체의 뜻 완성!' : '다음');
-        } else { window.__booth.sound('no'); b.classList.add('wrong'); b.disabled = true; anim(b, 'shake'); say(c[2], 'bad'); }
+        } else { window.__booth.sound('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('다면체의 뜻'); b.classList.add('wrong'); b.disabled = true; anim(b, 'shake'); say(c[2], 'bad'); }
       });
       box.appendChild(b);
     });
@@ -1469,7 +1469,7 @@ window.__booth = {
         var it = B.item, ok = ci === it.cat;
         Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
         b.classList.add('sel'); b.disabled = false;
-        window.__booth.sound(ok ? 'ok' : 'no');
+        window.__booth.sound(ok ? 'ok' : 'no'); if (!ok) window.BOOTH && BOOTH.mistake && BOOTH.mistake('각기둥·각뿔·각뿔대 분류');
         if (ok) B.score++; else B.wrongs.push(it);
         B.res.push({ it: it, ok: ok });
         stampTag(it.cat === 3 ? '셋 다 아니에요 ✕' : CAT[it.cat] + ' ○', it.cat === 3 ? 'no' : 'yes'); nameTag(it.name);

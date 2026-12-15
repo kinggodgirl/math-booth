@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>부스 기록 · 선생님용</title>
+<style>
+  :root{--ink:#1d1d1f;--muted:#4f4f55;--bg:#f6f4ee;--line:#e4e0d6;--bar:#2a7f62;--bar2:#9cc9b6;--warn:#c0392b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+  header{position:sticky;top:0;z-index:5;background:#1d1d1f;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  header h1{margin:0;font-size:21px;font-weight:900;flex:1;min-width:200px}
+  header input,header select,header button{font:700 16px inherit;font-family:inherit;min-height:44px;border-radius:12px;border:0;padding:0 12px}
+  header button{background:#ffd23f;color:#1d1d1f;cursor:pointer}
+  header button.ghost{background:rgba(255,255,255,.15);color:#fff}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+  .tile small{display:block;color:var(--muted);font-weight:700}
+  .tile b{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums}
+  .tile span{color:var(--muted);font-size:14px}
+  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px}
+  section h2{margin:0 0 4px;font-size:19px}
+  section p.note{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .bars{display:grid;grid-template-columns:minmax(90px,auto) 1fr auto;gap:6px 10px;align-items:center}
+  .bars .lb{font-weight:700;font-size:15px}
+  .bars .tr{height:18px;background:#f1efe8;border-radius:4px;overflow:hidden}
+  .bars .tr i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+  .bars .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:13px;color:var(--muted);font-weight:700}
+  .mis{margin:0;padding:0;list-style:none}
+  .mis li{padding:8px 0;border-top:1px dashed var(--line)}
+  .mis li:first-child{border-top:0}
+  .mis .act{font-weight:900}
+  .mis .row{display:grid;grid-template-columns:1fr 90px 36px;gap:8px;align-items:center;font-size:15px;margin-top:4px}
+  .hours{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}
+  .hours div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--muted)}
+  .hours i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
+  .hours b{font-size:12px;color:var(--ink)}
+  .empty{color:var(--muted);padding:10px 0}
+  .msg{padding:10px 14px;border-radius:12px;background:#fff6d1;margin-bottom:12px}
+  .msg.bad{background:#ffe2dc;color:var(--warn)}
+  .rank td:first-child{font-weight:900}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 수학 부스 기록 <small style="font-weight:500;font-size:14px;opacity:.85">선생님용 · 이름 없이 수학자 닉네임으로만</small></h1>
+  <input type="date" id="day" aria-label="날짜">
+  <select id="span" aria-label="기간"><option value="1">하루</option><option value="3">3일</option><option value="7">7일</option></select>
+  <button id="reload" type="button">새로고침</button>
+  <button id="csv" type="button" class="ghost">CSV 받기</button>
+  <a href="index.html" style="color:#fff;font-weight:700">부스로</a>
+</header>
+<main>
+  <div id="msg"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid2">
+    <section><h2>활동별 체험 수</h2><p class="note">한 손님이 한 활동에 들어갔다 나오면 1번이에요.</p><div id="byAct"></div></section>
+    <section><h2>시간대별 참여</h2><p class="note">체험이 끝난 시각 기준이에요.</p><div id="byHour"></div></section>
+  </div>
+  <section><h2>활동별 요약</h2><p class="note">정답률은 맞힘 ÷ (맞힘 + 틀림)이에요. 대결의 승·무·패는 손님 쪽 결과예요.</p><div id="table"></div></section>
+  <section><h2>자주 틀린 곳</h2><p class="note">활동이 알려 준 틀린 까닭이에요. 숫자는 □로 묶었어요. 다음 수업 자료로 써 보세요.</p><div id="mis"></div></section>
+  <section><h2>🏆 오늘의 수학자 순위</h2><p class="note">도장 → 맞힘 → 체험 수 순서예요. 부스에서 재미로 보여 줘도 괜찮아요.</p><div id="rank"></div></section>
+</main>
+<script>
+const DB = 'https://daicheong-math-default-rtdb.asia-southeast1.firebasedatabase.app';
+const qs = new URLSearchParams(location.search);
+const ROOT = (qs.get('logdb') || DB).replace(/\/+$/, '') + '/boothlog/v1';
+const NAMES = { baseball:'⚾ 숫자 야구', omok:'⚫ 좌표평면 오목', dice:'🎲 주사위 대결', sea:'🚢 좌표평면 해전',
+  exterior:'📐 외각의 합', sector:'🍕 부채꼴', polyhedron:'🧊 입체도형', scale:'⚖️ 양팔저울', monty:'🚪 몬티홀', probability:'🪙 확률' };
+const BATTLE = new Set(['baseball','omok','dice','sea']);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const name = a => NAMES[a] || a;
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const mmss = s => s >= 60 ? Math.floor(s/60) + '분 ' + String(Math.round(s%60)).padStart(2,'0') + '초' : Math.round(s) + '초';
+let ROWS = [];
+
+$('#day').value = ymd(new Date());
+function days(){
+  const end = new Date($('#day').value + 'T12:00'), n = +$('#span').value, out = [];
+  for (let i = n - 1; i >= 0; i--){ const d = new Date(end); d.setDate(d.getDate() - i); out.push(ymd(d)); }
+  return out;
+}
+async function get(path){
+  const r = await fetch(`${ROOT}/${path}.json`);
+  if (!r.ok) throw new Error(r.status === 401 ? '읽기 권한이 없어요. Firebase 규칙에 boothlog 칸을 붙여 넣었는지 확인해 주세요.' : '서버 오류 ' + r.status);
+  return r.json();
+}
+async function load(){
+  $('#msg').innerHTML = '<div class="msg">불러오는 중…</div>';
+  try {
+    const ds = days();
+    const [plays, guests] = await Promise.all([
+      Promise.all(ds.map(d => get('plays/' + d))),
+      Promise.all(ds.map(d => fetch(`${ROOT}/guests/${d}.json?shallow=true`).then(r => r.ok ? r.json() : null).catch(() => null)))]);
+    ROWS = [];
+    plays.forEach((o, i) => Object.entries(o || {}).forEach(([k, r]) => {
+      if (!r || typeof r !== 'object') return;
+      ROWS.push({ day: ds[i], key: k, g: r.g || '', n: r.n || '?', a: r.a || '?', d: +r.d || 0, ok: +r.ok || 0, no: +r.no || 0, win: +r.win || 0,
+        st: +r.st || 0, r: r.r || '', m: Array.isArray(r.m) ? r.m : Object.values(r.m || {}), t: +r.t || 0 });
+    }));
+    const guestN = guests.reduce((s, o) => s + Object.keys(o || {}).length, 0);
+    $('#msg').innerHTML = ROWS.length ? '' : '<div class="msg">이 기간에는 아직 기록이 없어요. 손님이 체험을 마치고 나가면 한 줄씩 쌓여요.</div>';
+    draw(guestN);
+  } catch (e) {
+    $('#msg').innerHTML = `<div class="msg bad">${esc(e.message || e)}</div>`;
+  }
+}
+function bars(list, fmt){
+  if (!list.length) return '<div class="empty">기록 없음</div>';
+  const max = Math.max(...list.map(x => x[1]), 1);
+  return '<div class="bars">' + list.map(([l, v, tip]) =>
+    `<span class="lb">${esc(l)}</span><span class="tr" title="${esc(tip || l + ': ' + v)}"><i style="width:${v / max * 100}%"></i></span><span class="v">${fmt ? fmt(v) : v}</span>`).join('') + '</div>';
+}
+function draw(guestN){
+  const R = ROWS, uniq = new Set(R.map(r => r.g));
+  const stamps = R.reduce((s, r) => s + r.st, 0), ok = R.reduce((s, r) => s + r.ok, 0), no = R.reduce((s, r) => s + r.no, 0);
+  const avgD = R.length ? R.reduce((s, r) => s + r.d, 0) / R.length : 0;
+  $('#tiles').innerHTML = [
+    ['손님', Math.max(guestN, uniq.size), '닉네임을 받은 손님'],
+    ['체험', R.length, `한 손님당 ${uniq.size ? (R.length / uniq.size).toFixed(1) : 0}개`],
+    ['🏅 도장', stamps, ''],
+    ['평균 체험 시간', mmss(avgD), ''],
+    ['정답률', pct(ok, ok + no), `맞힘 ${ok} · 틀림 ${no}`],
+  ].map(([l, v, s]) => `<div class="tile"><small>${l}</small><b>${v}</b><span>${s}</span></div>`).join('');
+
+  const by = {};
+  R.forEach(r => { const x = by[r.a] = by[r.a] || { n: 0, g: new Set(), d: 0, ok: 0, no: 0, st: 0, w: 0, l: 0, dr: 0, m: {} };
+    x.n++; x.g.add(r.g); x.d += r.d; x.ok += r.ok; x.no += r.no; x.st += r.st;
+    if (r.r === 'win') x.w++; else if (r.r === 'lose') x.l++; else if (r.r === 'draw') x.dr++;
+    r.m.forEach(t => x.m[t] = (x.m[t] || 0) + 1); });
+  const acts = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
+  $('#byAct').innerHTML = bars(acts.map(a => [name(a), by[a].n, `${name(a)}: ${by[a].n}번 (손님 ${by[a].g.size}명)`]));
+
+  const h = Array(24).fill(0); R.forEach(r => { if (r.t) h[new Date(r.t).getHours()]++; });
+  let lo = h.findIndex(v => v), hi = 23 - [...h].reverse().findIndex(v => v);
+  if (lo < 0){ lo = 9; hi = 16; } lo = Math.min(lo, 9); hi = Math.max(hi, 16);
+  const hm = Math.max(...h, 1);
+  $('#byHour').innerHTML = '<div class="hours">' + h.slice(lo, hi + 1).map((v, i) =>
+    `<div title="${lo + i}시: ${v}번"><b>${v || ''}</b><i style="height:${v / hm * 90}%"></i>${lo + i}시</div>`).join('') + '</div>';
+
+  $('#table').innerHTML = acts.length ? `<table><thead><tr><th>활동</th><th>체험</th><th>손님</th><th>평균 시간</th><th>정답률</th><th>틀림/체험</th><th>승·무·패</th><th>🏅</th></tr></thead><tbody>` +
+    acts.map(a => { const x = by[a]; return `<tr><td>${esc(name(a))}</td><td>${x.n}</td><td>${x.g.size}</td><td>${mmss(x.d / x.n)}</td><td>${pct(x.ok, x.ok + x.no)}</td><td>${(x.no / x.n).toFixed(1)}</td><td>${BATTLE.has(a) ? `${x.w}·${x.dr}·${x.l}` : '–'}</td><td>${x.st}</td></tr>`; }).join('') + '</tbody></table>'
+    : '<div class="empty">기록 없음</div>';
+
+  const misActs = acts.filter(a => Object.keys(by[a].m).length);
+  $('#mis').innerHTML = misActs.length ? '<ul class="mis">' + misActs.map(a => {
+    const m = Object.entries(by[a].m).sort((p, q) => q[1] - p[1]).slice(0, 6), mx = m[0][1];
+    return `<li><span class="act">${esc(name(a))}</span>` + m.map(([t, c]) =>
+      `<div class="row"><span>${esc(t)}</span><span class="tr" style="height:14px;background:#f1efe8;border-radius:4px;overflow:hidden" title="${esc(t)}: ${c}번"><i style="display:block;height:100%;width:${c / mx * 100}%;background:var(--bar)"></i></span><b style="text-align:right">${c}</b></div>`).join('') + '</li>';
+  }).join('') + '</ul>' : '<div class="empty">아직 틀린 까닭이 모이지 않았어요.</div>';
+
+  const pg = {};
+  R.forEach(r => { const x = pg[r.g] = pg[r.g] || { n: r.n, st: 0, ok: 0, k: 0, a: new Set() }; x.st += r.st; x.ok += r.ok; x.k++; x.a.add(r.a); });
+  const top = Object.values(pg).sort((p, q) => q.st - p.st || q.ok - p.ok || q.k - p.k).slice(0, 10);
+  $('#rank').innerHTML = top.length ? `<table class="rank"><thead><tr><th>닉네임</th><th>🏅 도장</th><th>맞힘</th><th>체험</th><th>해 본 활동</th></tr></thead><tbody>` +
+    top.map((x, i) => `<tr><td>${['🥇','🥈','🥉'][i] || (i + 1) + '.'} ${esc(x.n)}</td><td>${x.st}</td><td>${x.ok}</td><td>${x.k}</td><td style="font-size:14px">${[...x.a].map(a => esc((NAMES[a] || a).split(' ')[0])).join(' ')}</td></tr>`).join('') + '</tbody></table>'
+    : '<div class="empty">기록 없음</div>';
+}
+function csv(){
+  const head = ['날짜','시각','닉네임','활동','머문 초','맞힘','틀림','이김 소리','결과','도장','틀린 내용'];
+  const q = v => /[",\n]/.test(v = String(v)) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const lines = [head].concat(ROWS.map(r => [r.day, r.t ? new Date(r.t).toTimeString().slice(0, 8) : '', r.n, name(r.a), r.d, r.ok, r.no, r.win, r.r, r.st, r.m.join(' / ')]));
+  const blob = new Blob(['﻿' + lines.map(l => l.map(q).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `부스기록_${days()[0]}_${$('#day').value}.csv`; a.click();
+}
+$('#reload').onclick = load; $('#day').onchange = load; $('#span').onchange = load; $('#csv').onclick = csv;
+load(); setInterval(() => { if (document.visibilityState === 'visible') load(); }, 60000);   // 1분마다 새로
+</script>
+</body>
+</html>

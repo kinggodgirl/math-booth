@@ -114,6 +114,14 @@
     .stampbar .slot,.stampbar.small .slot{width:30px;height:30px;font-size:16px;border-width:2px}
     .stampbar .goal{font-size:15px}
   }
+  .guestcard{display:flex;align-items:center;gap:14px;max-width:640px;margin:0 auto 14px;padding:12px 18px;background:#fff;border:2px dashed #c9b26b;border-radius:20px;text-align:left;word-break:keep-all}
+  .guestcard:empty{display:none}
+  .guestcard .gn-ico{font-size:38px;line-height:1}
+  .guestcard .gn-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .guestcard small{font-size:14px;color:#4f4f55;font-weight:700}
+  .guestcard b{font-size:24px;font-weight:900;color:#1d1d1f}
+  .guestcard em{font-style:normal;font-size:15px;color:#4f4f55;line-height:1.45}
+  @media (max-width:600px){ .guestcard{padding:10px 12px;gap:10px;border-radius:16px} .guestcard .gn-ico{font-size:30px} .guestcard b{font-size:20px} .guestcard em{font-size:14px} }
   @media (max-width:860px){
     .doors{grid-template-columns:1fr}
     .door{min-height:220px}
@@ -128,6 +136,7 @@
   <p class="eyebrow">수학 체험 부스</p>
   <h1>손으로 해 보는 수학</h1>
   <p class="lead">하고 싶은 체험을 골라 보세요. 체험마다 🏅 도장을 받아요!</p>
+  <div class="guestcard" data-guest></div>
   <div class="stampbar"></div>
   <div class="doors">
     <button class="door battle" data-go="battle">
@@ -172,6 +181,7 @@
 </section>
 
 
+<script src="guest.js"></script>
 <script>
 /* ===== 체험 목록: 여기만 고치면 됩니다 ===== */
 const APPS = {
@@ -214,13 +224,17 @@ const $ = s => document.querySelector(s);
 const GOAL = 3;   // 도장 몇 개면 선물? (부스 상황에 맞게 바꾸세요)
 let stamps = {};
 function loadStamps(){ try { stamps = JSON.parse(localStorage.getItem('mathBoothStamps') || '{}'); } catch(e){ stamps = {}; } }
+const nick = () => { try { const g = BoothGuest.guest(); return g.no ? g.label + ' 님, ' : ''; } catch(e) { return ''; } };
 function renderStamps(){
   const all = [...APPS.battle, ...APPS.hands], n = all.filter(a => stamps[a.id]).length;
   document.querySelectorAll('.stampbar').forEach(box => {
     box.innerHTML = `<div class="sb-top"><b>🏅 내 체험 도장 ${n} / ${all.length}</b><button class="newguest" type="button">🔄 새 손님</button></div>
       <div class="slots">${all.map(a => `<span class="slot ${stamps[a.id] ? 'on' : ''}" title="${a.title}">${a.icon}</span>`).join('')}</div>
-      <div class="goal">${n >= GOAL ? `🎉 도장 ${GOAL}개 달성! 부스 선생님께 이 화면을 보여 주세요.` : `체험을 끝내면 도장을 받아요. <b>${GOAL}개</b>를 모아 보세요!`}</div>`;
-    box.querySelector('.newguest').onclick = () => { if (confirm('도장판을 비우고 새 손님으로 시작할까요?')) { localStorage.removeItem('mathBoothStamps'); loadStamps(); render(); } };
+      <div class="goal">${n >= GOAL ? `🎉 ${nick()}도장 ${GOAL}개 달성! 부스 선생님께 이 화면을 보여 주세요.` : `체험을 끝내면 도장을 받아요. <b>${GOAL}개</b>를 모아 보세요!`}</div>`;
+    box.querySelector('.newguest').onclick = () => { if (confirm('도장판을 비우고 새 손님(새 수학자 이름)으로 시작할까요?')) {
+      Object.keys(localStorage).filter(k => k.indexOf('mathBooth') === 0).forEach(k => localStorage.removeItem(k));   // booth.js reset 과 같게
+      if (window.BoothGuest) BoothGuest.fresh();
+      loadStamps(); render(); } };
   });
 }
 function render(){
@@ -275,6 +289,7 @@ render();
 const h = location.hash.slice(1);
 if (h === 'battle' || h === 'hands') show(h);
 addEventListener('pageshow', render);
+if (window.BoothGuest) BoothGuest.onGuest(() => renderStamps());   // 오늘 번호가 정해지면 도장판 문구에도
 addEventListener('hashchange', () => { const k = location.hash.slice(1); show(k === 'battle' || k === 'hands' ? k : 'home'); });
 </script>
 </body>

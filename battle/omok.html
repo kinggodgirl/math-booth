@@ -487,7 +487,7 @@ function missMsg(how, said, got, mt, again) {
 }
 /* 하 단계는 한 번 다시 하기. 두 번째로 틀리면 정답 그림을 보여 주고 넘어가요 */
 function miss(f, said, got, how, after) {
-  const mt = missType(said, got); snd('no');
+  const mt = missType(said, got); snd('no'); window.BOOTH && BOOTH.mistake && BOOTH.mistake('좌표: ' + MISS[mt].name);
   if (G.lv === 'low' && G.retry === 0) {
     G.retry = 1; setHint(null, got, false);
     flash(missMsg(how, said, got, mt, true), 'bad', true);
@@ -686,6 +686,7 @@ function showEnd() {
   html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="hideOv();again()">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="hideOv();toSetup()">처음으로</button></div>`;
   $('#ovBox').innerHTML = html; $('#ov').classList.add('on', 'side'); $('#ovBox').scrollTop = 0;
   const won = w !== 'draw' && (G.who === 'net' ? w === MINE() : !(G.who === 'cpu' && w === 'B'));
+  window.BOOTH && BOOTH.result && BOOTH.result(won ? 'win' : w === 'draw' ? 'draw' : 'lose');   // 선생님 통계(guest.js)
   snd(won ? 'win' : 'no');
   if (window.BOOTH) { if (won) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
   const ro = $('#ruleOpts');

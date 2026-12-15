@@ -154,10 +154,13 @@
   /* ---------- 방 ---------- */
   const ANIMALS = ['🐯 호랑이', '🐰 토끼', '🐼 판다', '🦊 여우', '🐧 펭귄', '🐨 코알라', '🦁 사자', '🐸 개구리', '🐙 문어', '🦄 유니콘', '🐳 고래', '🐿️ 다람쥐', '🐢 거북', '🦒 기린'];
   const lobbyTopic = game => NS + game + '/lobby';   // 기다리는 방 목록: 방장이 2초마다 '방 있어요'를 알림
+  // 손님 닉네임(guest.js, 예: 가우스 #12). 방 목록과 '들어왔어요'에 보여 줌. room.peer = 상대 닉네임
+  const myNick = () => { try { return window.BOOTH && BOOTH.guest ? BOOTH.guest().label : ''; } catch(e) { return ''; } };
   function Room(game, code, isHost, settings, info){
     const n = net(), topic = NS + game + '/' + code, me = rid();
     info = info || {};
-    const announce = k => n.pub(lobbyTopic(game), {k, f: me, code, a: info.animal, d: info.desc});
+    const nick = myNick();
+    const announce = k => n.pub(lobbyTopic(game), {k, f: me, code, a: info.animal, d: info.desc, n: nick});
     if (isHost) setTimeout(() => { if (alive && !partner) announce('room'); }, 300);
     const ev = {}, out = [];
     let partner = null, seq = 0, got = 0, early = new Map(), lastSeen = 0, lost = false, gone = false, alive = true;
@@ -181,14 +184,14 @@
     n.sub(topic, m => {
       if (!alive || m.f === me || (m.to && m.to !== me)) return;
       if (isHost && m.k === 'join'){
-        if (!partner || partner === m.f){ if (!partner){ partner = m.f; announce('closed'); heard(); if (onPartner) onPartner(); } say({k: 'welcome', to: m.f, set: R.settings}); }
+        if (!partner || partner === m.f){ if (m.nk) R.peer = String(m.nk).slice(0, 24); if (!partner){ partner = m.f; announce('closed'); heard(); if (onPartner) onPartner(); } say({k: 'welcome', to: m.f, set: R.settings, nk: nick}); }
         else n.pub(topic, {k: 'full', f: me, to: m.f});
         return;
       }
       if (isHost && m.k === 'hi' && m.host && !partner){ if (onFound) onFound(); return; }   // 같은 번호 방이 이미 있음
       if (!isHost && !partner){
         if (m.k === 'hi' && m.host && onFound) onFound(m);
-        if (m.k === 'welcome'){ partner = m.f; R.settings = m.set; heard(); if (onPartner) onPartner(); }
+        if (m.k === 'welcome'){ partner = m.f; R.settings = m.set; if (m.nk) R.peer = String(m.nk).slice(0, 24); heard(); if (onPartner) onPartner(); }
         if (m.k === 'full' && onFound) onFound({full: true});
         return;
       }
@@ -219,7 +222,7 @@
     // 아래는 lobby 가 쓰는 것
     R._wait = f => { onPartner = f; if (partner) f(); };
     R._found = f => { onFound = f; };
-    R._join = () => n.pub(topic, {k: 'join', f: me});
+    R._join = () => n.pub(topic, {k: 'join', f: me, nk: nick});
     R._probe = () => n.pub(topic, {k: 'hi', host: 1, f: me});
     R._stop = stop;
     R._state = () => !n.online() ? 'off' : gone ? 'gone' : lost ? 'lost' : partner ? 'ok' : 'wait';
@@ -322,7 +325,7 @@
         netLine(card.querySelector('#brNet'));
         room._found(() => host());                       // 같은 번호 방이 있으면 다른 번호로
         timers.push(setTimeout(() => room && room._probe(), 300));
-        room._wait(() => { snd('ok'); card.innerHTML = '<h2>🎉 친구가 들어왔어요!</h2><p>곧 시작해요</p>'; const r = room; room = null; timers.push(setTimeout(() => finish(r), 900)); });
+        room._wait(() => { snd('ok'); card.innerHTML = `<h2>🎉 ${room.peer ? esc(room.peer) + ' 님이' : '친구가'} 들어왔어요!</h2><p>곧 시작해요</p>`; const r = room; room = null; timers.push(setTimeout(() => finish(r), 900)); });
       }
 
       function join(){
@@ -348,7 +351,7 @@
           const now = Date.now();
           for (const [c, r] of rooms) if (now - r.t > 5000) rooms.delete(c);
           const rs = [...rooms.values()].sort((a, b) => a.since - b.since);
-          list.innerHTML = rs.length ? rs.map(r => `<button data-c="${esc(r.code)}"><b>${esc(r.a || '🏠')} 방</b><small>${esc(r.code)}${r.d ? ' · ' + esc(r.d) : ''}</small></button>`).join('')
+          list.innerHTML = rs.length ? rs.map(r => `<button data-c="${esc(r.code)}"><b>${esc(r.a || '🏠')} 방</b><small>${r.n ? '🎩 ' + esc(r.n) + '<br>' : ''}${esc(r.code)}${r.d ? ' · ' + esc(r.d) : ''}</small></button>`).join('')
             : '<div class="br-empty"><span class="br-dots">기다리는 방을 찾는 중</span><br><small>친구가 🏠 방 만들기를 누르면 여기에 떠요</small></div>';
         };
         list.onclick = e => { const b = e.target.closest('button'); if (!b) return; snd('tap'); find(b.dataset.c); };
@@ -357,7 +360,7 @@
           if (m.k === 'closed'){ rooms.delete(m.code); return draw(); }
           if (m.k !== 'room') return;
           const old = rooms.get(m.code);
-          rooms.set(m.code, {code: m.code, a: String(m.a || '').slice(0, 12), d: String(m.d || '').slice(0, 30), t: Date.now(), since: old ? old.since : Date.now()});
+          rooms.set(m.code, {code: m.code, a: String(m.a || '').slice(0, 12), d: String(m.d || '').slice(0, 30), n: String(m.n || '').slice(0, 24), t: Date.now(), since: old ? old.since : Date.now()});
           draw();
         });
         offLobby = () => NET.unsub(lt);
@@ -382,7 +385,7 @@
         room._found(m => { if (m && m.full) fail('이미 두 사람이 들어간 방이에요'); });
         room._join(); timers.push(setInterval(() => room && room._join(), 1000));
         timers.push(setTimeout(() => fail(NET.online() ? '방을 찾을 수 없어요' : '인터넷에 연결되지 않아요'), FIND_MS));
-        room._wait(() => { snd('ok'); card.innerHTML = '<h2>🎉 방에 들어왔어요!</h2><p>곧 시작해요</p>'; const r = room; room = null; timers.push(setTimeout(() => finish(r), 900)); });
+        room._wait(() => { snd('ok'); card.innerHTML = `<h2>🎉 ${room.peer ? esc(room.peer) + ' 님의' : ''} 방에 들어왔어요!</h2><p>곧 시작해요</p>`; const r = room; room = null; timers.push(setTimeout(() => finish(r), 900)); });
       }
 
       if (o.start === 'join') join(); else if (o.start === 'host') host(); else pick();
