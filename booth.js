@@ -45,7 +45,7 @@ window.BOOTH = (function(){
   const IDLE_MIN = 3;            // 이 시간(분) 동안 손대지 않으면 부스 처음으로
   const css = `
   .booth-back{position:absolute;left:12px;top:10px;z-index:9999;font:700 16px "Noto Sans KR",system-ui,sans-serif;
-    background:rgba(255,255,255,.96);color:#1d1d1f;border:2px solid rgba(0,0,0,.15);border-radius:999px;padding:9px 16px;
+    background:rgba(255,255,255,.96);color:#1d1d1f;border:2px solid rgba(0,0,0,.15);border-radius:999px;padding:0 18px;min-height:48px;display:inline-flex;align-items:center;
     text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);line-height:1.2}
   .booth-back.side{position:fixed;left:0;top:50%;transform:translateY(-50%);border-left:0;border-radius:0 16px 16px 0;padding:12px 9px;
     writing-mode:vertical-rl;letter-spacing:2px;font-size:15px;background:#1d1d1f;color:#fff;border-color:#1d1d1f}
