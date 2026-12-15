@@ -33,7 +33,8 @@ window.BOOTH = (function(){
       if (++f < 150) requestAnimationFrame(tick); else c.remove();
     })();
   }
-  return { stamp, confetti, toast, stamps: get, reset(){ localStorage.removeItem(KEY); } };
+  return { stamp, confetti, toast, stamps: get, reset(){   // 손님이 바뀌면 도장판과 각 활동의 부스 기록(mathBooth 로 시작하는 키)을 함께 지운다
+    Object.keys(localStorage).filter(k => k.indexOf('mathBooth') === 0).forEach(k => localStorage.removeItem(k)); } };
 })();
 
 (function(){

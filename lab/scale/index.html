@@ -77,6 +77,14 @@
     .warn-card .goal-badge { color: var(--no); }
     .goal-title { font-size: 0.95rem; font-weight: 700; line-height: 1.35; }
     .goal-sub { font-size: 0.8rem; color: #45544f; margin-top: 3px; line-height: 1.4; }
+    .goal-law { font-size: 0.82rem; font-weight: 700; color: #1d5c46; background: #e6f4ec; border-radius: 8px; padding: 4px 8px; margin-top: 5px; line-height: 1.4; }
+    .course-strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex-shrink: 0; }
+    .course-strip span { font-size: 0.8rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 2px solid #c9d2ce; color: #7a8783; background: #fff; }
+    .course-strip span.on { border-color: var(--ink); color: var(--ink); background: #ffe27a; }
+    .course-strip span.done { border-color: #2e8b57; color: #2e8b57; }
+    .world-card.course-card { background: #fff3c4; border-width: 3px; }
+    .course-done p { margin: 0 0 10px; line-height: 1.6; }
+    .course-done .steps { font-family: var(--display); font-size: 1.25rem; text-align: center; background: #f4f1e8; border-radius: 12px; padding: 10px; margin: 0 0 12px; line-height: 1.7; }
     .goal-guide-card { display: flex; gap: 12px; align-items: center; }
     .goal-text { flex: 1; min-width: 0; }
     .goal-pic { flex-shrink: 0; position: relative; display: flex; align-items: center; gap: 7px; border: 2px dashed #8d9b96; border-radius: 10px; padding: 20px 10px 8px; background: var(--paper); }
@@ -445,14 +453,12 @@
     const eqText = (l, r, s, gift) => fmt(l, gift) + ' ' + cmp(l, r, s) + ' ' + fmt(r, gift);
 
     /* ───────────────────────── 저장 (새로고침해도 유지) ───────────────────────── */
-    const STORE_KEY = 'math_scale_v2';
+    const STORE_KEY = 'mathBooth_scale';   // 부스판: 원래 앱(math_scale_v2)과 섞이지 않게, 손님이 바뀌면 booth.js 가 지운다
     function loadStore() {
       const base = { stars: 0, streak: 0, solved: {}, tut: {}, muted: false, helpMode: 'auto', badges: {}, name: '', seen: {}, eqLv: {}, w2Lv: {}, w3Lv: {}, w4Lv: {}, w5Lv: {}, w6Lv: {} };
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) return Object.assign(base, JSON.parse(raw));
-        base.stars = Number(localStorage.getItem('math_scale_stars') || 0);     // 이전 버전 기록 이어받기
-        base.streak = Number(localStorage.getItem('math_scale_streak') || 0);
       } catch (e) {}
       return base;
     }
@@ -576,19 +582,13 @@
       }
     ];
 
-    const BADGES = [
-      { id: 'tutor', icon: '박', name: '등식 박사', how: '등식의 성질 미션 5개를 모두 완료' },
-      { id: 'equal', icon: '=', name: '등호 달인', how: '수평 만들기를 5문제 해결' },
+    const BADGES = [      // 부스판: 짧은 체험에서 받을 수 있는 배지만 남김
       { id: 'first', icon: '첫', name: '첫 정답', how: '방정식 문제를 처음으로 해결' },
-      { id: 'solo', icon: '홀', name: '홀로서기', how: '안내가 없는 "스스로 풀기" 문제를 힌트 없이 해결' },
-      { id: 'streak5', icon: '5', name: '5연속 완벽', how: '힌트 없이 ★3으로 5문제 연속 해결' },
-      { id: 'streak10', icon: '10', name: '10연속 완벽', how: '힌트 없이 ★3으로 10문제 연속 해결' },
-      { id: 'all', icon: '탐', name: '탐험가', how: 'Stage 1~3과 도전 1~3을 각각 1문제 이상 해결' },
-      { id: 'neg', icon: '−', name: '음수 정복', how: '도전 3(음수 해)을 3문제 해결' },
-      { id: 'star50', icon: '★', name: '별 수집가', how: '별 50개 모으기' },
-      { id: 'maker', icon: '출', name: '출제왕', how: '직접 만든 문제를 풀고 도전장 보내기' },
-      { id: 'challenger', icon: '도', name: '도전자', how: '친구가 보낸 도전장 문제 해결' },
-      { id: 'beat', icon: '기', name: '기록 달성', how: '도전장을 보낸 친구만큼(또는 더 적게) 기울이고 해결' }
+      { id: 'course', icon: '완', name: '코스 완주', how: '부스 코스 5문제를 끝까지 해결' },
+      { id: 'nobal', icon: '식', name: '저울 졸업', how: '부스 코스 마지막 문제를 저울 없이 한 번에 해결' },
+      { id: 'streak5', icon: '5', name: '5연속 완벽', how: '틀리지 않고 ★3으로 5문제 연속 해결' },
+      { id: 'equal', icon: '=', name: '등호 달인', how: '수평 만들기를 5문제 해결' },
+      { id: 'star30', icon: '★', name: '별 수집가', how: '별 30개 모으기' }
     ];
 
     const EQ = -1;   // 등호 놀이 스테이지 번호
@@ -904,6 +904,22 @@
       { id: W6, name: '식으로 풀기', sub: '저울 없이 한 줄씩', key: 'w6Lv', count: REG[W6].count }
     ];
 
+    /* 부스 코스: 3~5분 안에 핵심만. 수평 → x + a = b → nx = b → nx + a = b → 저울 없이 식으로 */
+    const COURSE = [
+      { w: EQ, lv: 0, name: '= 의 뜻' },
+      { w: W3, lv: 0, name: 'x + 2 = 5' },
+      { w: W4, lv: 0, name: '2x = 6' },
+      { w: W5, lv: 0, name: '2x + 1 = 7' },
+      { w: W6, lv: 9, name: '저울 없이' }        // 2x + 5 = 13, 저울은 틀렸을 때만 나온다
+    ];
+    const makeCourse = i => REG[COURSE[i].w].make(COURSE[i].lv, null);
+    // 풀고 나서 보여 주는 교과서 말: 등식의 성질
+    const LAW = {
+      sub: '등식의 성질: 양변에서 같은 수를 빼도 등식은 성립해요.',
+      div: '등식의 성질: 양변을 0이 아닌 같은 수로 나누어도 등식은 성립해요.'
+    };
+    const lawFor = (a, n) => [a > 0 ? LAW.sub : null, n > 1 ? LAW.div : null].filter(Boolean);
+
     const eqLabel = eq => eq.lv == null ? '수평 만들기 · 자유 놀이' : (eq.check ? `확인 문제 ${eq.lv - EQ_LEVELS.length + 1}/${EQ_CHECKS}` : `수평 만들기 ${eq.lv + 1}/${EQ_LEVELS.length}`);
     const nextEqLv = st => { for (let i = 0; i < EQ_COUNT; i++) if (!(st.eqLv || {})[i]) return i; return null; };
     function newEqGame(lv, prev) {
@@ -1060,7 +1076,9 @@
     /* ───────────────────────── 앱 ───────────────────────── */
     function App() {
       const [store, setStore] = useState(loadStore);
-      const [g, setG] = useState(() => { const p = parseHash(); return p ? newGame(3, 0, p, true, 1) : newEqGame(nextEqLv(loadStore())); });
+      const [g, setG] = useState(() => { const p = parseHash(); return p ? newGame(3, 0, p, true, 1) : makeCourse(0); });
+      // 부스 코스에서 지금 몇 번째 문제인지 (null: 코스 밖). 처음 온 손님은 코스 1번부터
+      const [course, setCourse] = useState(() => { const st = loadStore(); return !parseHash() && ![...LV_KEYS, 'solved'].some(k => Object.keys(st[k] || {}).length) ? 0 : null; });
       const [targetSide, setTargetSide] = useState(null);
       const [stepSize, setStepSize] = useState(null);
       const [msg, setMsg] = useState(null);                 // { text, kind: 'error' | 'info' }
@@ -1157,9 +1175,17 @@
       const goStage = id => { if (DEMOS[id] && !store.seen[id]) setIntro(id); startGameFor(id); };
       const closeIntro = () => { if (intro != null) setStore(s => ({ ...s, seen: { ...s.seen, [intro]: true } })); setIntro(null); };
       const startGameFor = id => startGame(id === EQ ? newEqGame(nextEqLv(store)) : id === 0 ? newGame(0, 0) : newGame(id, 0, makeProblem(id, null), false, autoHelpFor(id)));
-      const enterWorld = id => { const r = REG[id]; startGame(r.make(nextLv(slots(r.count), store[r.key]))); setView('play'); };
-      const playLevel = i => startGame(REG[g.stage].make(i, mini));
+      const enterWorld = id => { const r = REG[id]; setCourse(null); startGame(r.make(nextLv(slots(r.count), store[r.key]))); setView('play'); };
+      const playLevel = i => { setCourse(null); startGame(REG[g.stage].make(i, mini)); };
+      const startCourse = i => { setCourse(i); startGame(makeCourse(i)); setView('play'); };
       const newProblem = () => {
+        if (course != null) {     // 부스 코스: 다음 문제로, 끝나면 완주 화면
+          if (course + 1 < COURSE.length) return startCourse(course + 1);
+          setCourse(null); setView('map'); setModal('courseDone');
+          grantBadges(['course']);
+          try { window.BOOTH && BOOTH.stamp('scale', '양팔저울 방정식'); } catch (e) {}
+          return;
+        }
         if (simple) {     // 다음 레벨로. 마지막 레벨을 깨면 지도로 돌아간다
           const total = REG[g.stage].count;
           if (mini.lv != null && mini.lv + 1 >= total) { setView('map'); return playLevel(null); }
@@ -1190,7 +1216,7 @@
 
       /* ── 배지 ── */
       const grantBadges = ids => {
-        const fresh = ids.filter(id => !store.badges[id]);
+        const fresh = ids.filter(id => !store.badges[id] && BADGES.some(b => b.id === id));
         if (!fresh.length) return;
         setStore(s => ({ ...s, badges: { ...s.badges, ...Object.fromEntries(fresh.map(id => [id, true])) } }));
         setBadgeToast(prev => [...new Set([...(prev || []), ...fresh])]);
@@ -1204,7 +1230,7 @@
         if ((store.solved[6] || 0) >= 3) ids.push('neg');
         if ((store.solved[EQ] || 0) >= 5) ids.push('equal');
         if ([1, 2, 3, 4, 5, 6].every(i => store.solved[i])) ids.push('all');
-        if (store.stars >= 50) ids.push('star50');
+        if (store.stars >= 30) ids.push('star30');
         grantBadges(ids);
       }, [store.stars, store.streak, store.solved, store.tut]);
       useEffect(() => { if (!badgeToast) return; const t = setTimeout(() => setBadgeToast(null), 4500); return () => clearTimeout(t); }, [badgeToast]);
@@ -1220,6 +1246,7 @@
           if (!store.tut[g.tutIdx]) setStore(s => ({ ...s, stars: s.stars + 3, tut: { ...s.tut, [g.tutIdx]: true } }));
           return;
         }
+        if (course === COURSE.length - 1 && isW6 && g.w6.misses === 0) grantBadges(['nobal']);
         if (simple && mini.lv != null) { const key = REG[g.stage].key, lv = mini.lv; setStore(s => ({ ...s, [key]: { ...s[key], [lv]: Math.max((s[key] || {})[lv] || 0, earned) } })); }
         const ev = [];
         if (g.challenge) { ev.push('challenger'); if (g.tilts <= g.challenge.t) ev.push('beat'); }
@@ -1667,6 +1694,7 @@
         return { kind: '', badge: '거의 다 왔어요', title: '한쪽에 x 상자 1개만 남겨 보세요.', sub: '[↩ 되돌리기]로 돌아갈 수 있어요.' };
       })();
       // 도움 줄이기: 단계가 낮으면 방법()을 감추고, 가장 낮으면 목표도 감춘다. 기울어짐 같은 '결과 알림'은 남긴다.
+      const lawLines = isW3 ? lawFor(g.w3.a, g.w3.n) : isW6 ? lawFor(g.w6.a, g.w6.n) : isW2 && !g.w2.plan && g.w2.a > 0 ? lawFor(g.w2.a, 1) : [];
       const fading = !simple && !step && !multi && !cleared && !awaiting;
       const canHint = fading && help < 2;
       const guide = !fading || help === 2 ? fullGuide
@@ -1736,11 +1764,11 @@
         setStore(st => ({ stars: 0, streak: 0, solved: {}, tut: {}, badges: {}, seen: {}, eqLv: {}, w2Lv: {}, w3Lv: {}, w4Lv: {}, w5Lv: {}, w6Lv: {}, name: st.name, muted: st.muted, helpMode: st.helpMode, openAll: st.openAll }));
         setModal(null); setAskReset(false); setBadgeToast(null);
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-        startGame(newEqGame(0)); setView('play');
+        setCourse(0); startGame(makeCourse(0)); setView('play');
       };
 
       const tutAllDone = TUTORIAL.every((_, i) => store.tut[i]);
-      const nextLabel = simple ? (mini.lv != null && mini.lv + 1 >= lvList.length ? '월드 완료! 지도로 ▶' : '다음 ▶') : step ? (g.tutIdx < TUTORIAL.length - 1 ? `다음 미션 (${g.tutIdx + 2}/${TUTORIAL.length}) ▶` : 'Stage 1 출발! ▶') : '다음 문제 ▶';
+      const nextLabel = course != null ? (course + 1 < COURSE.length ? `다음 문제 (${course + 2}/${COURSE.length}) ▶` : '코스 완주! ▶') : simple ? (mini.lv != null && mini.lv + 1 >= lvList.length ? '월드 완료! 지도로 ▶' : '다음 ▶') : step ? (g.tutIdx < TUTORIAL.length - 1 ? `다음 미션 (${g.tutIdx + 2}/${TUTORIAL.length}) ▶` : 'Stage 1 출발! ▶') : '다음 문제 ▶';
       const starRow = n => [1, 2, 3].map(i => html`<span class=${n >= i ? 'star-on' : 'star-off'}>★</span>`);
       const pick = fn => () => { SoundFX.select(); fn(); setMsg(null); };
 
@@ -1772,9 +1800,17 @@
           ${view === 'map' && html`
             <div class="map-view">
               <div class="map-path">
+                <button class="world-card course-card here" onClick=${() => startCourse(course != null ? course : 0)}>
+                  <span class="wn">🎯</span>
+                  <span class="wbody">
+                    <span class="wt">부스 코스 (5문제 · 3분)</span>
+                    <span class="ws">저울로 시작해서 마지막엔 저울 없이 식만으로!</span>
+                  </span>
+                  <span class="wgo">${course != null ? `이어하기 ${course + 1}/${COURSE.length} ▶` : (store.badges.course ? '다시 하기' : '시작 ▶')}</span>
+                </button>
                 ${WORLDS.map((w, i) => {
                   const done = w.key ? (store[w.key] || {}) : {}, n = Object.keys(done).length, stars = Object.values(done).reduce((a, b) => a + b, 0);
-                  const here = !w.soon && n < w.count && WORLDS.slice(0, i).every(p => p.soon || Object.keys(store[p.key] || {}).length >= p.count);
+                  const here = false;      // 부스판: 강조는 맨 위 부스 코스 카드에만
                   return html`
                     <button key=${i} class=${'world-card' + (w.soon ? ' soon' : '') + (here ? ' here' : '') + (!w.soon && n >= w.count ? ' clear' : '')} disabled=${!!w.soon} onClick=${() => enterWorld(w.id)}>
                       <span class="wn">${i + 1}</span>
@@ -1794,7 +1830,7 @@
               <div class="canvas-hud">
                 <div class=${'goal-guide-card ' + (guide.kind === 'tutorial' ? 'tutorial-card' : guide.kind === 'split' ? 'split-card' : guide.kind === 'warn' ? 'warn-card' : guide.kind === 'solo' ? 'solo-card' : '')} aria-live="polite">
                   <div class="goal-text">
-                    <div class="goal-badge">${guide.badge}</div>
+                    <div class="goal-badge">${course != null ? `🎯 부스 코스 ${course + 1}/${COURSE.length} · ` : ''}${guide.badge}</div>
                     <div class="goal-title">${guide.title}</div>
                     ${guide.sub && html`<div class="goal-sub">${guide.sub}</div>`}
                     ${canHint && html`<button class="hint-btn" onClick=${showHint}>${help === 0 && fullGuide.kind !== 'warn' ? '힌트: 지금 목표 보기' : '힌트: 방법 보기'}${g.hintUsed ? '' : ' (쓰면 ★ 최대 2개)'}</button>`}
@@ -1822,7 +1858,11 @@
                 </div>
               </div>
 
-              ${simple && html`
+              ${simple && course != null && html`
+                <div class="course-strip" aria-label="부스 코스 진행">
+                  ${COURSE.map((c, i) => html`<span key=${i} class=${i === course ? 'on' : (i < course ? 'done' : '')}>${i < course ? '✓ ' : ''}${i + 1}. ${c.name}</span>`)}
+                </div>`}
+              ${simple && course == null && html`
                 <div class="lv-strip" role="group" aria-label="레벨">
                   ${lvList.map((_, i) => html`
                     <button key=${i} class=${'lv' + (mini.lv === i ? ' on' : '') + (lvDone[i] ? ' done' : '') + (i >= chkFrom ? ' chk' : '')} disabled=${!store.openAll && lvOpen != null && i > lvOpen}
@@ -1839,6 +1879,7 @@
                     <div class="txt">
                       <div class="main">${step ? step.clear : simple ? miniClearText : `정답! x 상자 1개의 무게는 ${sgn(secret)} 입니다 `}</div>
                       ${simple && html`<div class="sub">${miniWhy}</div>`}
+                      ${simple && lawLines.map(t => html`<div key=${t} class="goal-law">${t}</div>`)}
                       ${!step && !simple && html`<div class="sub">검산: ${checkText}</div>`}
                       ${!step && !simple && html`<div class="sub">${challengeResult || `기울임 ${g.tilts}회 · 조작 ${g.moves}회${g.hintUsed ? ' · 힌트 사용' : ''}`}</div>`}
                     </div>
@@ -2100,6 +2141,17 @@
               </div>
             </div>`}
 
+          ${modal === 'courseDone' && html`
+            <div class="modal-backdrop" onClick=${() => setModal(null)}>
+              <div class="modal-card course-done" role="dialog" aria-label="부스 코스 완주" onClick=${e => e.stopPropagation()}>
+                <h3>🎉 부스 코스 완주!</h3>
+                <p>저울을 기울이지 않으려고 <b>양쪽에 똑같이</b> 했죠? 그게 바로 중학교 1학년에서 배우는 <b>등식의 성질</b>이에요.</p>
+                <div class="steps">2x + 1 = 7<br /><small>양변에서 1 빼기</small><br />2x = 6<br /><small>양변을 2로 나누기</small><br />x = 3</div>
+                <p>그래서 저울이 없어도 식만 보고 방정식을 풀 수 있어요. 더 해 보고 싶으면 지도에서 다른 단계를 골라 보세요!</p>
+                <div class="modal-actions"><button class="dock-btn d-pos" onClick=${() => setModal(null)}>지도 보기</button></div>
+              </div>
+            </div>`}
+
           ${modal === 'badges' && html`
             <div class="modal-backdrop" onClick=${() => setModal(null)}>
               <div class="modal-card" role="dialog" aria-label="배지" onClick=${e => e.stopPropagation()}>
@@ -2202,7 +2254,15 @@
   </script>
 
 <!-- 부스용 -->
-<script>window.BOOTH_MISSIONS={"title": "양팔저울 방정식 미션", "items": ["<b>▶ 시범 보기</b>로 저울 다루는 법을 익혀요.", "첫 레벨을 깨 보세요. 저울이 기울지 않게 양쪽에서 똑같이!", "배지를 몇 개 모을 수 있나요?"]};</script>
+<script>window.BOOTH_MISSIONS={"title": "양팔저울 방정식 미션", "items": ["<b>🎯 부스 코스</b> 5문제에 도전해요. 저울이 기울지 않게 양쪽에 똑같이!", "일부러 틀린 단추도 눌러 보세요. 저울이 왜 기우는지 알려 줘요.", "마지막 문제는 <b>저울 없이</b> 식만 보고! 한 번에 풀 수 있나요?"]};</script>
 <script src="../../booth.js" data-id="scale" data-home="../../index.html#hands" data-pos="side"></script>
+<script>
+  /* 미션 카드가 저울을 가리지 않게: 잠깐 보여 준 뒤 접고, 화면을 누르면 바로 접는다 (노란 단추로 다시 펼침) */
+  (function () {
+    const hide = () => { const b = document.querySelector('.booth-mis'); if (b) b.classList.remove('on'); };
+    setTimeout(hide, 6000);
+    addEventListener('pointerdown', e => { if (!e.target.closest('.booth-mis, .booth-mis-btn')) hide(); }, true);
+  })();
+</script>
 </body>
 </html>
