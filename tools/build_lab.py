@@ -28,12 +28,7 @@ APPS = {
     missions=['문을 하나 골라 보세요. 사회자가 염소 문을 열어 주면… <b>바꿀까요, 그대로 둘까요?</b>',
               '바꾸기로 10번, 그대로 두기로 10번 해 보고 결과를 비교해 보세요.',
               '<b>시뮬레이션 실행</b>으로 아주 많이 해 보세요. 어느 쪽이 유리한가요?']),
-  'probability': dict(repo='probability', title='확률 체험',
-    missions=['1번 체험: <b>10회 연속 실행</b>을 여러 번 눌러 보세요. 상대도수는 어떤 값에 가까워지나요?',
-              '2번 체험: 몬티홀 문제에서 바꾸기와 유지를 비교해 보세요.',
-              '3번 체험: 친구와 <b>주사위 예측 대결</b>을 해 보세요!'],
-    # 부스 와이파이가 느려도 되도록 Chart.js를 폴더 안에 둠 (npm 의 chart.js 4 → dist/chart.umd.js)
-    vendor=[('https://cdn.jsdelivr.net/npm/chart.js', 'chart.umd.js')]),
+  # probability(확률 체험)는 부스용으로 새로 짰으므로 이 스크립트로 다시 만들지 않음 (덮어쓰기 방지)
 }
 
 def build(slug, a):
