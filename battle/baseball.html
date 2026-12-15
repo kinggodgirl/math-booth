@@ -73,7 +73,7 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .turnbar.p0{background:var(--p0)}.turnbar.p1{background:var(--p1)}
 .pname.p0{color:var(--p0)}.pname.p1{color:var(--p1)}
 .round{text-align:center;font-size:17px;opacity:.85;margin-bottom:8px}
-.overlay{position:fixed;inset:0;background:rgba(5,15,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(5,15,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
 .overlay.on{display:flex}
 .overlay .card{max-width:600px;width:100%;text-align:center;max-height:94vh;overflow:auto}
 .big{font-family:"Black Han Sans";font-size:48px;color:var(--yellow);margin:6px 0}
@@ -107,7 +107,68 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .solo .side.p1{display:none}
 .solo .duel{grid-template-columns:1fr 1.25fr}
 @media (max-width:980px){ .duel{grid-template-columns:1fr 1fr} .mid{grid-column:1/-1;order:-1} .solo .duel{grid-template-columns:1fr} }
-@media (max-width:640px){ .choice.three{grid-template-columns:1fr} }
+button{touch-action:manipulation}
+.ov-actions{position:sticky;bottom:-20px;background:var(--board);padding:10px 0 4px;margin-top:4px}
+/* ---------- 폰 (세로 600px 이하) ---------- */
+@media (max-width:600px){
+  body{font-size:16px}
+  .wrap{padding:50px 12px 24px}
+  h1{font-size:34px;line-height:1.2}
+  h2{font-size:21px;margin-bottom:10px}
+  .sub{font-size:15px;margin-bottom:14px}
+  .card{padding:14px;border-radius:14px;margin-bottom:12px}
+  button{font-size:17px;padding:13px}
+  .choice{gap:8px}
+  .choice button{padding:12px}
+  .choice button b{font-size:21px}
+  .choice button small{font-size:13px}
+  .choice.three button{text-align:center;padding:10px 4px}
+  .choice.three button b{font-size:17px;line-height:1.35}
+  .choice.three button b .em{display:block;font-size:28px}
+  .cpu-lv .choice button{padding:9px 10px}.cpu-lv .choice button b{font-size:17px}
+  .legend{font-size:14px;gap:8px 12px}
+  .legend .h{width:22px;height:22px}
+  /* 키패드 */
+  .slots{gap:10px;margin:2px 0 12px}
+  .slot{width:56px;height:64px;font-size:40px;border-radius:12px}
+  .keys{gap:8px}
+  .key{font-size:28px;padding:9px 0}
+  .kp-actions{gap:8px}
+  .memo{margin-top:12px;padding-top:10px}
+  .memo-t{font-size:13px;margin-bottom:6px}
+  .memo-keys{gap:4px}
+  .memo-keys button{font-size:18px;padding:7px 0;border-radius:8px}
+  /* 기록·결과 타일 */
+  .tile{width:38px;height:44px;font-size:26px;border-radius:8px}
+  .tile .ic{width:10px;height:10px;top:2px;right:2px}
+  .tiles.lg .tile{width:58px;height:66px;font-size:40px;border-radius:12px}.tiles.lg .tile .ic{width:15px;height:15px}
+  .chip{font-size:18px;padding:3px 8px}
+  .log li{padding:6px 0;gap:6px}
+  .log li .left b{font-size:16px}
+  /* 대결 화면: 한 줄로 쌓고, 차례·결과·키패드를 먼저 */
+  .duel{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .mid{display:contents}
+  #turnbar{order:1;font-size:22px;padding:8px;margin-bottom:6px;border-radius:12px}
+  #roundInfo{order:2;font-size:14px;margin-bottom:8px}
+  #lastCard{order:3;padding:10px 12px}
+  #lastCard .tiles.lg{margin:4px 0}
+  #padCard{order:4}
+  #againBtn{order:4;margin:0 0 12px}
+  #side0{order:5}#side1{order:6}
+  #candBtn{order:7;margin-top:0}
+  #candBtn+button{order:8}
+  .side{border-top-width:6px}
+  .side h2{font-size:19px;margin-bottom:4px}
+  .warn,.good{font-size:14px;padding:8px 10px}
+  /* 팝업 */
+  .overlay{padding:10px}
+  .overlay .card{padding:16px 14px 20px}
+  .big{font-size:32px;line-height:1.2}
+  .handoff{font-size:60px}
+  .overlay .booth-learn{font-size:15px;padding:10px 12px;line-height:1.5}
+  .overlay .row{gap:8px}
+  .cand{gap:3px}.cand>*{font-size:16px;padding:7px 0}
+}
 </style>
 </head>
 <body>
@@ -121,9 +182,9 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
     <div class="card">
       <h2>누구와 할까요?</h2>
       <div class="choice three" id="modeBox">
-        <button data-mode="cpu" class="sel"><b>🤖 컴퓨터와</b><small>컴퓨터와 누가 먼저 맞히나</small></button>
-        <button data-mode="pvp"><b>👥 두 사람</b><small>패드 하나로 번갈아 해요</small></button>
-        <button data-mode="solo"><b>🧩 혼자 퍼즐</b><small>몇 번 만에 맞힐까?</small></button>
+        <button data-mode="cpu" class="sel"><b><span class="em">🤖</span> 컴퓨터와</b><small>컴퓨터와 누가 먼저 맞히나</small></button>
+        <button data-mode="pvp"><b><span class="em">👥</span> 두 사람</b><small>패드 하나로 번갈아 해요</small></button>
+        <button data-mode="solo"><b><span class="em">🧩</span> 혼자 퍼즐</b><small>몇 번 만에 맞힐까?</small></button>
       </div>
       <div class="cpu-lv on" id="cpuLvWrap">
         <div class="choice" id="cpuLvBox">
@@ -450,8 +511,8 @@ function endGame(w){
     : `<div class="row" style="margin:16px 0">${[0,1].map(p=>`<div><div class="pname p${p}" style="font-weight:700">${G.names[p]}의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[p],null,lv)}</div></div>`).join('')}</div>`;
   setTimeout(()=>{
     overlay(`<div class="big">${title}</div><p>${why}</p>${secrets}${learnHTML()}
-      <div class="row" style="margin-top:12px"><button class="btn-ghost" onclick="hideOv()">기록 보기</button><button class="btn-y" onclick="hideOv();startSecrets()">한 판 더</button></div>
-      <button class="btn-ghost btn-full" onclick="hideOv();show('sSetup')">처음으로</button>`);
+      <div class="ov-actions"><div class="row"><button class="btn-ghost" onclick="hideOv()">기록 보기</button><button class="btn-y" onclick="hideOv();startSecrets()">한 판 더</button></div>
+      <button class="btn-ghost btn-full" style="margin-top:8px" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
   }, 700);
   $('padCard').style.display='none';
   $('candBtn').style.display='none';
