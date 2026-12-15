@@ -5,7 +5,7 @@
 <style>
 /* 학생이 패드에서 혼자 쓰는 연습 도구: 위에 지금 할 일 한 문장, 가운데 손으로 돌리는 큰 도형, 아래 큰 단추. */
 :root {
-  --bg: #f3f6fb; --panel: #ffffff; --fg: #1c2733; --muted: #62707f; --line: #d5dde8;
+  --bg: #f3f6fb; --panel: #ffffff; --fg: #1c2733; --muted: #4f4f55; --line: #d5dde8;
   --face: #e8590c; --edge: #1c7ed6; --vertex: #7048e8; --ok: #2b8a3e; --ok-bg: #e6f4ea;
   --solid: #dfe7f1; --solid-back: #eef2f7; --btn-fg: #ffffff;
   --display: "Jua", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
@@ -322,9 +322,18 @@ button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
   #a1choices.why button { font-size: 15px; }
   #result summary { min-height: 44px; padding: 10px 0; }
 }
+
+/* 공통 디자인(booth.js): 머리띠는 화면 폭 가득, 단추는 .booth-btn */
+.booth-head { margin: -10px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; }
+#a2cut { width: auto; }
+.pbar i { background: var(--booth-accent, var(--edge)); }
+.row .booth-btn.primary { width: auto; flex: 1 1 260px; }
+button.booth-btn.pick.sel { background: var(--booth-accent, var(--edge)); border-color: var(--booth-accent, var(--edge)); color: #fff; }
+#acts .tab.on { background: var(--booth-accent, var(--fg)); border-color: var(--booth-accent, var(--fg)); color: #fff; }
+@media (max-width: 600px) { .booth-head { margin: -8px calc(-1 * max(10px, env(safe-area-inset-left, 0px))) 0; } }
 </style>
 
-<div id="brand">입체도형 탐구 <small>중1 입체도형의 성질 · 다면체 · 각뿔대 · 정다면체</small></div>
+<header class="booth-head"><span class="ico">🧊</span><h1>입체도형 탐구<small>다면체 · 각뿔대 · 정다면체</small></h1></header>
 <nav id="acts" aria-label="활동 고르기">
   <button type="button" class="tab on" data-act="1">활동 1<span class="lt"> · 다면체일까?</span><span class="st"> 다면체</span></button>
   <button type="button" class="tab" data-act="2">활동 2<span class="lt"> · 기둥·뿔·뿔대</span><span class="st"> 기둥·뿔</span></button>
@@ -343,13 +352,13 @@ button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
   <div id="a1stage" hidden>
     <canvas id="a1cv" role="img" aria-label="손가락으로 돌릴 수 있는 입체도형"></canvas>
     <div id="a1hint">손가락으로 밀면 도형이 돌아가요</div>
-    <button type="button" id="a1ball" hidden>공 넣어 보기 ⚽</button>
+    <button type="button" id="a1ball" class="booth-btn ghost" hidden>공 넣어 보기 ⚽</button>
     <div id="a1stamp" hidden></div>
     <div id="a1name" hidden></div>
   </div>
   <div id="a1msg" aria-live="polite"></div>
   <div id="a1choices"></div>
-  <div id="a1bar"><button type="button" id="a1next" class="primary">다음</button></div>
+  <div id="a1bar"><button type="button" id="a1next" class="booth-btn primary">다음</button></div>
   <div id="a1result" hidden></div>
 </section>
 
@@ -369,7 +378,7 @@ button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
   <div id="a2ctrl"></div>
   <div id="a2msg" aria-live="polite"></div>
   <div id="a2choices"></div>
-  <div id="a2bar"><button type="button" id="a2next" class="primary">다음</button></div>
+  <div id="a2bar"><button type="button" id="a2next" class="booth-btn primary">다음</button></div>
   <div id="a2result" hidden></div>
 </section>
 
@@ -389,9 +398,9 @@ button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
   <div id="pchoices" hidden></div>
   <div id="choices" hidden></div>
   <div id="bar">
-    <button type="button" id="reset">다시 세기</button>
-    <button type="button" id="done" class="primary">다 셌어요</button>
-    <button type="button" id="next" class="primary" hidden>다음</button>
+    <button type="button" id="reset" class="booth-btn ghost">다시 세기</button>
+    <button type="button" id="done" class="booth-btn primary">다 셌어요</button>
+    <button type="button" id="next" class="booth-btn primary" hidden>다음</button>
   </div>
 </section>
 
@@ -404,7 +413,7 @@ button.pick.mini { min-height: 56px; font-size: clamp(19px, 2.2vw, 22px); }
     <details><summary>도전! 십각기둥의 모서리는 몇 개일까요?</summary>밑면이 십각형이니 3 × 10 = <b>30개</b>. 면 12, 꼭짓점 20 → 20 − 30 + 12 = 2 ✓</details>
   </div>
   <div id="errors"></div>
-  <div><button type="button" id="again">처음부터 다시</button></div>
+  <div><button type="button" id="again" class="booth-btn ghost">처음부터 다시</button></div>
 </section>
 
 <script>
@@ -413,6 +422,7 @@ window.__booth = {
   shuffle: function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
   // groups: [[항목들, 뽑을 수], ...] → 고르게 뽑아 섞는다
   pick: function (groups) { var out = []; groups.forEach(function (g) { out = out.concat(window.__booth.shuffle(g[0]).slice(0, g[1])); }); return window.__booth.shuffle(out); },
+  sound: function (n) { if (window.BOOTH && window.BOOTH.sound) window.BOOTH.sound(n); },
   mission: function (i) {
     var li = document.querySelectorAll('.booth-mis li')[i];
     if (!li || li.classList.contains('done')) return;
@@ -625,16 +635,16 @@ window.__booth = {
     $('rule').hidden = false;
     var box = $('pchoices'); box.innerHTML = ''; box.hidden = false;
     [10, 12, 14, 16].forEach(function (v) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = v + '개';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick'; b.textContent = v + '개';
       b.addEventListener('click', function () {
         if (v === 12) {
-          st.predOk = true;
+          st.predOk = true; window.__booth.sound('ok');
           Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; }); b.classList.add('sel'); b.disabled = false;
           say('맞아요! 6 − 12 + 8 = 2', true, '돌려 보며 세어 봐도 모서리는 12개예요. 구멍이 없는 다면체는 늘 꼭짓점 − 모서리 + 면 = 2 랍니다(오일러의 공식).');
           $('rule').querySelector('table').innerHTML = $('rule').querySelector('table').innerHTML.replace('<b>?</b>', '<b>12</b>').replace('<td class="eu">?</td>', '<td class="eu">2</td>');
           $('next').textContent = '결과 보기'; $('next').hidden = false;
         } else {
-          st.log.push('정팔면체의 모서리를 ' + v + '개라고 함 (실제 12개)');
+          window.__booth.sound('no'); st.log.push('정팔면체의 모서리를 ' + v + '개라고 함 (실제 12개)');
           b.classList.add('wrong'); b.disabled = true; anim(b, 'shake');
           say('다시 생각해 볼까요?', false, '6 − (모서리) + 8 = 2 가 되려면 모서리는 몇 개여야 할까요?');
         }
@@ -652,7 +662,7 @@ window.__booth = {
       var row = document.createElement('div'); row.className = 'row';
       var lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = grp[0]; row.appendChild(lab);
       grp[1].forEach(function (opt) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 'pick' + (st[grp[2]] === opt[0] ? ' sel' : ''); b.textContent = opt[1];
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick' + (st[grp[2]] === opt[0] ? ' sel' : ''); b.textContent = opt[1];
         b.id = 'pick-' + grp[2] + '-' + opt[0];
         b.addEventListener('click', function () { st[grp[2]] = opt[0]; renderChoices(); checkName(); });
         row.appendChild(b);
@@ -664,12 +674,12 @@ window.__booth = {
     if (st.shape === null || st.kindPick === null) return;
     var s = SOLIDS[st.si], picked = NAMES[st.shape] + KIND[st.kindPick];
     if (st.shape === s.n && st.kindPick === s.kind) {
-      st.results[st.si].name = solidName(s);
+      window.__booth.sound('ok'); st.results[st.si].name = solidName(s);
       say('맞아요! 밑면이 ' + NAMES[s.n] + '형인 ' + KIND[s.kind] + ' → ' + solidName(s) + '. 이제 면, 모서리, 꼭짓점을 세어 볼까요?', true);
       Array.prototype.forEach.call(document.querySelectorAll('button.pick'), function (b) { b.disabled = true; });
       $('next').hidden = false;
     } else {
-      st.log.push(solidName(s) + '의 이름을 "' + picked + '"(이)라고 함');
+      window.__booth.sound('no'); st.log.push(solidName(s) + '의 이름을 "' + picked + '"(이)라고 함');
       st.results[st.si].nameMiss = (st.results[st.si].nameMiss || []).concat(picked);
       var shapeWrong = st.shape !== s.n, kindWrong = st.kindPick !== s.kind;
       say(shapeWrong ? '밑면의 모양을 다시 볼까요? 도형을 돌려서 바닥에 닿는 면의 변을 세어 보세요.'
@@ -684,10 +694,10 @@ window.__booth = {
   function onDone() {
     var s = SOLIDS[st.si], m = mode(), tot = total(), r = st.results[st.si];
     if (st.sel.length === tot) {
-      anim($('count'), 'bump'); r[m.key] = tot; say(josa(m.word, '은', '는') + ' 모두 ' + tot + '개! 잘 찾았어요.' + (m.key === 'face' && HANJA[tot] ? ' 면이 ' + tot + '개인 다면체라서 ' + HANJA[tot] + '면체이기도 해요.' : ''), true);
+      window.__booth.sound('ok'); anim($('count'), 'bump'); r[m.key] = tot; say(josa(m.word, '은', '는') + ' 모두 ' + tot + '개! 잘 찾았어요.' + (m.key === 'face' && HANJA[tot] ? ' 면이 ' + tot + '개인 다면체라서 ' + HANJA[tot] + '면체이기도 해요.' : ''), true);
       $('done').hidden = true; $('reset').hidden = true; $('next').hidden = false;
     } else {
-      st.tries++; anim($('done'), 'shake');
+      window.__booth.sound('no'); st.tries++; anim($('done'), 'shake');
       st.log.push((s.preview ? '사각뿔대' : solidName(s)) + '의 ' + josa(m.word, '을', '를') + ' ' + st.sel.length + '개라고 함 (실제 ' + tot + '개)');
       r[m.key + 'Miss'] = (r[m.key + 'Miss'] || []).concat(st.sel.length);
       if (st.tries >= 2) { say('아직 못 찾은 ' + josa(m.word, '이', '가') + ' 있어요. 깜빡이는 곳을 보세요.'); flashMissing(); }
@@ -714,7 +724,7 @@ window.__booth = {
       var r = st.results[i];
       return '<tr><td>' + (s.preview ? '사각뿔대' : solidName(s)) + (r.nameMiss ? '<span class="miss">이름을 ' + r.nameMiss.join(', ') + '(이)라고 함</span>' : '') + '</td>' + cell(r, 'face') + cell(r, 'edge') + cell(r, 'vertex') + '<td class="eu">' + euler(r) + '</td></tr>';
     }).join('') + '<tr><td>정팔면체</td><td>8</td><td>12</td><td>6</td><td class="eu">2</td></tr>';
-    window.__booth.mission(2);
+    window.__booth.sound('win'); window.__booth.mission(2);
     var e = $('errors');
     if (!st.log.length) { e.className = 'clean'; e.textContent = '한 번도 틀리지 않았어요!'; }
     else { e.className = ''; e.innerHTML = '<b>다시 생각해 본 곳 ' + st.log.length + '군데</b><ul>' + st.log.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
@@ -1065,7 +1075,7 @@ window.__booth = {
   function oxButtons() {
     var box = $('a1choices'); box.innerHTML = '';
     [[true, '다면체예요 ○'], [false, '다면체가 아니에요 ✕']].forEach(function (o) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = o[1];
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick'; b.textContent = o[1];
       b.addEventListener('click', function () { answer(o[0], b); });
       box.appendChild(b);
     });
@@ -1076,6 +1086,7 @@ window.__booth = {
     Array.prototype.forEach.call($('a1choices').children, function (b) { b.disabled = true; });
     btn.classList.add('sel'); btn.disabled = false;
     stamp();
+    window.__booth.sound(ok ? 'ok' : 'no');
     say((ok ? '맞아요! ' : '아쉬워요. 이 도형은 ') + (s[1] ? '다면체예요.' : '다면체가 아니에요.'), ok ? 'good' : 'bad', s[2]);
     if (!ok) anim(btn, 'shake');
     if (A.phase === 'sort') { if (ok) A.score++; else A.wrongs.push(A.key); A.res.push({ key: A.key, ok: ok }); }
@@ -1085,15 +1096,15 @@ window.__booth = {
   function reasonButtons(d) {
     var box = $('a1choices'); box.innerHTML = '';
     d.choices.forEach(function (c) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = c[0];
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick'; b.textContent = c[0];
       b.addEventListener('click', function () {
         if (A.answered) return;
         if (c[1]) {
           A.answered = true; A.unlocked[d.chip] = true; renderDef(false, d.chip);
           Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
-          b.classList.add('sel'); b.disabled = false; stamp(); say(c[2], 'good');
+          b.classList.add('sel'); b.disabled = false; stamp(); window.__booth.sound('ok'); say(c[2], 'good');
           setNext(A.i === DEFINE.length - 1 ? '다면체의 뜻 완성!' : '다음');
-        } else { b.classList.add('wrong'); b.disabled = true; anim(b, 'shake'); say(c[2], 'bad'); }
+        } else { window.__booth.sound('no'); b.classList.add('wrong'); b.disabled = true; anim(b, 'shake'); say(c[2], 'bad'); }
       });
       box.appendChild(b);
     });
@@ -1138,10 +1149,10 @@ window.__booth = {
         (A.wrongs.length
           ? '<div class="wrongs"><b>다시 볼 도형 ' + A.wrongs.length + '개</b><ul>' + A.wrongs.map(function (k) { return '<li><b>' + SH[k][0] + '</b>: 다면체' + (SH[k][1] ? '예요. ' : '가 아니에요. ') + SH[k][2] + '</li>'; }).join('') + '</ul></div>'
           : '<div class="wrongs clean">하나도 틀리지 않았어요!</div>') +
-        '<div class="row"><button type="button" id="a1again">처음부터 다시</button>' + (A.full ? '' : '<button type="button" id="a1more">더 풀어 보기 (' + SORT.length + '개 모두)</button>') + '<button type="button" id="a1go2" class="primary">활동 2: 각기둥·각뿔·각뿔대 →</button></div>';
+        '<div class="row"><button type="button" id="a1again" class="booth-btn ghost">처음부터 다시</button>' + (A.full ? '' : '<button type="button" id="a1more" class="booth-btn">더 풀어 보기 (' + SORT.length + '개 모두)</button>') + '<button type="button" id="a1go2" class="booth-btn primary">활동 2: 각기둥·각뿔·각뿔대 →</button></div>';
       $('a1again').addEventListener('click', function () { A.phase = 'look'; A.i = 0; A.unlocked = {}; A.full = false; show(); });
       if ($('a1more')) $('a1more').addEventListener('click', function () { A.full = true; A.phase = 'sort'; A.i = 0; A.order = sortSet(); A.score = 0; A.wrongs = []; A.res = []; show(); window.scrollTo(0, 0); });
-      window.__booth.mission(0);
+      window.__booth.sound('win'); window.__booth.mission(0);
       $('a1go2').addEventListener('click', function () { showAct(2); });
       drawThumbs();
     }
@@ -1378,7 +1389,7 @@ window.__booth = {
     var row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<span class="lab">밑면</span>';
     [3, 4, 5, 6].forEach(function (n) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick mini' + (B.n === n ? ' sel' : ''); b.textContent = NAMES[n] + '형';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick mini' + (B.n === n ? ' sel' : ''); b.textContent = NAMES[n] + '형';
       b.addEventListener('click', function () { B.n = n; Array.prototype.forEach.call(row.querySelectorAll('button'), function (x) { x.classList.toggle('sel', x === b); }); onPick(); });
       row.appendChild(b);
     });
@@ -1398,7 +1409,7 @@ window.__booth = {
     box.appendChild(baseRow(rejoin));
     box.appendChild(sliderRow('자르는 높이', -50, 55, Math.round(B.t * 100), function (v) { B.t = v / 100; rejoin(); }));
     var row = document.createElement('div'); row.className = 'row';
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'a2cut'; b.className = 'primary';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'a2cut'; b.className = 'booth-btn primary';
     b.textContent = slant ? '비스듬히 자르기 ✂' : '평행하게 자르기 ✂';
     b.addEventListener('click', function () { if (B.cut) rejoin(); else doCut(); });
     row.appendChild(b); box.appendChild(row);
@@ -1452,12 +1463,13 @@ window.__booth = {
   function sortButtons() {
     var box = $('a2choices'); box.innerHTML = '';
     CAT.forEach(function (c, ci) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = c;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'booth-btn pick'; b.textContent = c;
       b.addEventListener('click', function () {
         if (B.answered) return; B.answered = true;
         var it = B.item, ok = ci === it.cat;
         Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
         b.classList.add('sel'); b.disabled = false;
+        window.__booth.sound(ok ? 'ok' : 'no');
         if (ok) B.score++; else B.wrongs.push(it);
         B.res.push({ it: it, ok: ok });
         stampTag(it.cat === 3 ? '셋 다 아니에요 ✕' : CAT[it.cat] + ' ○', it.cat === 3 ? 'no' : 'yes'); nameTag(it.name);
@@ -1531,10 +1543,10 @@ window.__booth = {
         (B.wrongs.length
           ? '<div class="wrongs"><b>다시 볼 도형 ' + B.wrongs.length + '개</b><ul>' + B.wrongs.map(function (it) { return '<li><b>' + it.name + '</b> → ' + CAT[it.cat] + ': ' + it.why.replace('(점선)', '') + '</li>'; }).join('') + '</ul></div>'
           : '<div class="wrongs clean">하나도 틀리지 않았어요!</div>') +
-        '<div class="row"><button type="button" id="a2again">처음부터 다시</button>' + (B.full ? '' : '<button type="button" id="a2more">더 풀어 보기 (' + ITEMS.length + '개 모두)</button>') + '<button type="button" id="a2go3" class="primary">활동 3: 입체도형 세어 보기 →</button></div>';
+        '<div class="row"><button type="button" id="a2again" class="booth-btn ghost">처음부터 다시</button>' + (B.full ? '' : '<button type="button" id="a2more" class="booth-btn">더 풀어 보기 (' + ITEMS.length + '개 모두)</button>') + '<button type="button" id="a2go3" class="booth-btn primary">활동 3: 입체도형 세어 보기 →</button></div>';
       $('a2again').addEventListener('click', function () { B.phase = 'cut'; B.full = false; show(); });
       if ($('a2more')) $('a2more').addEventListener('click', function () { B.full = true; B.phase = 'sort'; B.i = 0; B.order = sortSet2(); B.score = 0; B.wrongs = []; B.res = []; show(); window.scrollTo(0, 0); });
-      window.__booth.mission(1);
+      window.__booth.sound('win'); window.__booth.mission(1);
       $('a2go3').addEventListener('click', function () { window.__showAct(3); });
       drawThumbs();
     }
