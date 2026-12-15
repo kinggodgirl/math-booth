@@ -22,10 +22,14 @@ APPS = {
     open=False, extra='exterior.js',
     css='button[onclick="openPpt()"],#btn-board{display:none!important}',
     # 같은 저장소 안의 내각의 합 탐구실: 부스 버튼과 '외각의 합으로' 돌아가기만 붙임
-    sub={'interior/index.html': '<style>#btn-board,button[onclick="toggleFullscreen()"]{display:none!important}'
-         '.bx-back-ext{position:fixed;left:12px;bottom:12px;z-index:9999;font:800 16px "Noto Sans KR",system-ui,sans-serif;background:#059669;color:#fff;'
-         'border-radius:999px;padding:10px 16px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}</style>\n'
-         '<a class="bx-back-ext" href="../index.html">← 외각의 합으로</a>\n'
+    sub={'interior/index.html': '<style>#btn-board,button[onclick="toggleFullscreen()"],#app > header .w-8.h-8{display:none!important}'
+         '@media (min-width:1024px){#app{height:calc(100% - 64px)!important}}'
+         '.booth-head a.bx-back-ext{background:#fff;color:var(--booth-accent,#2a7f62)}'
+         '@media (max-width:600px){.booth-head a.bx-back-ext{width:auto!important;padding:0 10px!important;font-size:14px!important}}</style>\n'
+         # 공통 머리띠는 booth.js 보다 먼저 있어야 그 안에 🏠·🔊 가 들어감
+         '<script>(function(){var h=document.createElement("header");h.className="booth-head";'
+         'h.innerHTML=\'<span class="ico">🔺</span><h1>내각의 합 탐구실<small>삼각형으로 나누어 내각의 합 구하기</small></h1>'
+         '<a class="booth-hbtn bx-back-ext" href="../index.html">📐 외각으로</a>\';document.body.prepend(h);})();</script>\n'
          '<script src="../../../booth.js" data-home="../../../index.html#hands" data-pos="side"></script>\n'}),
   # sector(부채꼴)는 부스용으로 새로 짰으므로 여기 없음 (lab/sector 직접 수정)
   'polyhedron': dict(repo='polyhedron-lab', title='입체도형 탐구', edited=True,   # lab/polyhedron/index.html 직접 고침

@@ -15,11 +15,20 @@
   /* ---------- 화면 정리 (7, 8) ---------- */
   const css = document.createElement('style');
   css.textContent = `
-  #btn-view-menu, #view-menu, #btn-fullscreen, #btn-general, header .h-6.w-px{display:none!important}
-  #app{width:calc(100% - 44px)!important}
+  #btn-view-menu, #view-menu, #btn-fullscreen, #btn-general, #app > header .h-6.w-px, #app > header .w-8.h-8{display:none!important}
+  /* 공통 머리띠(패드 64px)만큼 원래 앱 높이를 줄여 화면이 넘치지 않게 */
+  @media (min-width:1024px){ #app{height:calc(100% - 64px)!important} }
+  /* 공통 색: 주 행동 버튼은 부스 색(조작 활동 초록) */
+  #btn-drive-corner.bg-slate-900,#btn-drive-corner.bg-blue-600,#btn-turn-wheel,#btn-gather-quick,#app > header button[onclick="openQuiz()"],.bx-guide .acts .hl,.bx-hint button{
+    background:var(--booth-accent,#2a7f62)!important;border-color:var(--booth-accent,#2a7f62)!important;color:#fff!important}
+  #btn-drive-corner.bg-slate-900,#btn-drive-corner.bg-blue-600,#btn-turn-wheel{box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  #btn-turn-wheel:disabled{opacity:.45}
+  /* 흐린 글자는 #4f4f55 보다 옅지 않게 (어두운 판 위 글자는 그대로) */
+  #app .text-slate-500,#app .text-slate-600,#app .text-slate-400:not(.bg-slate-900 *):not(.bg-slate-800 *){color:#4f4f55!important}
+  #app input::placeholder{color:#6b6b72}
   .bx-guide{pointer-events:auto;background:rgba(255,255,255,.97);border:2px solid #1d1d1f;border-radius:16px;padding:9px 12px;box-shadow:0 4px 14px rgba(0,0,0,.12);
     width:min(23rem,100%);font:400 15px/1.45 "Noto Sans KR",system-ui,sans-serif;color:#1d1d1f;word-break:keep-all;text-align:left}
-  .bx-guide .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:14px;color:#555}
+  .bx-guide .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;font-size:15px;color:#4f4f55}
   .bx-guide .hd button{font:800 13px inherit;font-family:inherit;border:0;background:#ffd23f;border-radius:999px;padding:4px 10px;cursor:pointer}
   .bx-guide .now{margin-top:3px;font-size:15.5px}
   .bx-guide .rec{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -43,7 +52,7 @@
   /* ---------- 버튼 크기 (부스 공통 규칙: 폰 600px 이하 / 패드) ----------
      누르는 것 최소 44/48px·글자 15/16px, 일반 버튼 48/56px·17/19px, 주 행동 버튼 56/64px·19/22px, 버튼 사이 8px */
   #btn-drive-corner,#btn-turn-wheel{min-height:64px!important;font-size:22px!important}
-  header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,header button[onclick="openHelp()"],header button[onclick="openQuiz()"],
+  #app > header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,#app > header button[onclick="openHelp()"],#app > header button[onclick="openQuiz()"],
   #btn-extension,aside button[onclick="resetCarSimulation()"],#btn-offtrack,button[onclick="snapToCorrectAngle()"],#btn-gather-quick,
   .bx-guide .acts a,.bx-guide .acts button,.bx-hint button{min-height:56px!important;font-size:19px!important}
   #btn-sides-minus,#btn-sides-plus{width:48px!important;height:48px!important;font-size:24px!important}
@@ -60,7 +69,7 @@
   #gatherSlider::-webkit-slider-thumb{width:32px!important;height:32px!important}
   @media (max-width: 600px){
     #btn-drive-corner,#btn-turn-wheel{min-height:56px!important;font-size:19px!important}
-    header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,header button[onclick="openHelp()"],header button[onclick="openQuiz()"],
+    #app > header button[onclick="resetToRegularPolygon()"],#btn-shape-menu,#app > header button[onclick="openHelp()"],#app > header button[onclick="openQuiz()"],
     #btn-extension,aside button[onclick="resetCarSimulation()"],#btn-offtrack,button[onclick="snapToCorrectAngle()"],#btn-gather-quick,
     .bx-guide .acts a,.bx-guide .acts button,.bx-hint button{min-height:48px!important;font-size:17px!important}
     #btn-sides-minus,#btn-sides-plus{width:44px!important;height:44px!important}
@@ -70,10 +79,9 @@
   /* ---------- 폰 (좁은 화면) ---------- */
   @media (max-width: 600px){
     #app{width:100%!important;padding-bottom:24px}   /* 🏠·🎯 단추는 booth.js 가 아래 모서리에 둠 */
-    header .w-8.h-8{display:none!important}
-    header{padding:8px 10px!important}
+    #app > header{padding:8px 10px!important}
     /* 그림은 위에 붙여 두고, 아래 조작판만 스크롤 → 각도를 넣는 동안에도 자동차가 보여요 */
-    main > section{position:sticky!important;top:0;z-index:15;height:46svh!important;min-height:0!important;padding:8px!important;border-bottom:2px solid #e2e8f0}
+    main > section{position:sticky!important;top:56px;z-index:15;height:46svh!important;min-height:0!important;padding:8px!important;border-bottom:2px solid #e2e8f0}
     #gather-panel{padding:6px 10px!important;gap:8px!important}
     #gather-panel button{padding:8px 12px!important}
     aside{padding:12px!important}
@@ -88,6 +96,16 @@
     .bx-sum .big{font-size:19px;padding:10px}
   }`;
   document.head.appendChild(css);
+
+  /* ---------- 공통 머리띠: booth.js 가 DOMContentLoaded 에 🏠·🔊·🎯 을 넣으므로 그 전에 둔다 ---------- */
+  if (!document.querySelector('.booth-head')){
+    const hd = document.createElement('header'); hd.className = 'booth-head';
+    hd.innerHTML = '<span class="ico">📐</span><h1>외각의 합 실험실<small>자동차가 꺾은 각을 모두 모으면 몇 도일까?</small></h1>';
+    document.body.prepend(hd);
+  }
+  // booth.js 의 미션 상자는 DOMContentLoaded 에 생기므로, 나머지는 그 뒤에 (booth.js 보다 늦게 등록 → 늦게 실행)
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', init); else init();
+  function init(){
 
   /* ---------- 미션: 해내면 저절로 ✓ (1, 3) ---------- */
   const misBox = document.querySelector('.booth-mis');
@@ -199,6 +217,7 @@
   };
   function onGathered(){
     const target = getTurnTarget();
+    BOOTH.sound('win');
     if (predicted !== null && predKey === curKey()){
       const ok = predicted === target;
       BOOTH.toast(ok ? `🎯 예측 성공!<br><small>${target}°가 맞아요</small>`
@@ -242,7 +261,10 @@
   const origSubmit = W.submitManualAngle;
   W.submitManualAngle = function(){
     origSubmit();
-    if (state.carStage === 'TURNING' && !state.isTargetAngleCorrect) wrongs[cornerKey()] = (wrongs[cornerKey()] || 0) + 1;
+    if (state.carStage === 'TURNING'){
+      if (!state.isTargetAngleCorrect){ wrongs[cornerKey()] = (wrongs[cornerKey()] || 0) + 1; BOOTH.sound('no'); }
+      else BOOTH.sound('ok');
+    }
   };
   const snapBtn = $('text-snap-correct') && $('text-snap-correct').closest('button');
   const offBtn = $('btn-offtrack');
@@ -284,7 +306,9 @@
   /* ---------- 확인 문제 2개 맞히기 ---------- */
   const origAnswer = W.answerQuiz;
   W.answerQuiz = function(i){
+    const before = quiz.score, was = quiz.answered;
     origAnswer(i);
+    if (!was) BOOTH.sound(quiz.score > before ? 'ok' : 'no');
     if (quiz.score >= 2) setTimeout(() => mission(3), 600);
   };
 
@@ -293,7 +317,7 @@
   setInterval(() => {
     if (state.carStage === 'LAP_COMPLETE' && lastStage !== 'LAP_COMPLETE'){
       lapsDone++;
-      BOOTH.confetti(120);
+      BOOTH.confetti(120); BOOTH.sound('win');
       BOOTH.toast(`🏁 한 바퀴 완주!<br><small>${shapeName()}: 꺾은 각을 모두 더하면 <b>${getTurnTarget()}°</b><br>처음 방향으로 돌아왔어요</small>`, 3400);
       if (state.steeringMode === 'MANUAL' && state.shapeMode === 'CONVEX') setTimeout(() => mission(0), 1500);
       setTimeout(record, 1500);
@@ -307,4 +331,5 @@
   }, 200);
 
   renderGuide();
+  }
 })();
