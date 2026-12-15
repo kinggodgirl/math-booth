@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="coordkit.js"></script>
 <style>
-:root{--ink:#16181c;--paper:#f7f5f0;--card:#fff;--line:#dcd8cf;--muted:#6d6a64;--accent:#d2452f;--accent2:#1f4e8c;--ok:#1d7a46;--r:16px}
+:root{--ink:#16181c;--paper:#f7f5f0;--card:#fff;--line:#dcd8cf;--muted:#4f4f55;--accent:#d2452f;--accent2:#1f4e8c;--ok:#1d7a46;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:18px;word-break:keep-all;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -20,7 +20,17 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .btn:disabled{opacity:.35}
 .scr{display:none}.scr.on{display:block}
 /* 준비 */
-#scr-setup{max-width:720px;margin:0 auto;padding:64px 20px 40px}
+#scr-setup{max-width:760px;margin:0 auto;padding:24px 20px 32px}
+#scr-setup.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 64px);box-sizing:border-box}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.steps>div{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:28px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.steps{gap:12px;margin-bottom:20px}
+.steps span{font-size:44px;line-height:56px;min-height:56px}
+.steps b{font-size:21px}
+.steps small{font-size:17px;color:var(--muted)}
+#scr-setup .quick{margin-bottom:16px}
+#hero{height:clamp(120px,calc(100vh - 580px),480px);margin:0 auto 16px;aspect-ratio:1/1;max-width:100%}
+#hero svg{width:100%;height:100%;display:block;background:#fff;border-radius:18px;border:1.5px solid var(--line)}
 h1{font-size:44px;font-weight:900;text-align:center;margin:0 0 6px}
 .lead{text-align:center;color:var(--muted);font-size:19px;margin:0 0 22px}
 .box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
@@ -32,10 +42,10 @@ h1{font-size:44px;font-weight:900;text-align:center;margin:0 0 6px}
 .opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#fffaf0}
 .full{width:100%}
 /* 게임 */
-#scr-game{padding:60px 12px 12px}
+#scr-game{padding:12px 12px 12px}
 .game{display:grid;gap:12px;max-width:1180px;margin:0 auto}
 @media (orientation:landscape){.game{grid-template-columns:minmax(0,1fr) 380px;align-items:start}}
-#boardWrap{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100vh - 80px);margin:0 auto;background:#fff;border-radius:16px;border:1.5px solid var(--line)}
+#boardWrap{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100vh - 92px);margin:0 auto;background:#fff;border-radius:16px;border:1.5px solid var(--line)}
 @media (orientation:portrait){#boardWrap{max-width:min(100%,calc(100vh - 520px));min-width:min(100%,520px)}}
 #board{width:100%;height:100%;display:block;touch-action:none}
 .panel{display:grid;gap:12px;align-content:start}
@@ -68,7 +78,7 @@ h1{font-size:44px;font-weight:900;text-align:center;margin:0 0 6px}
 /* 바로 시작 · 선생님 설정 */
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .quick button{min-height:120px;border-radius:20px;border:3px solid var(--ink);background:#fff;font-weight:900;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.quick button.pri{background:var(--ink);color:#fff}
+.quick button.pri{background:var(--booth-accent,#e4572e);border-color:var(--booth-accent,#e4572e);color:#fff}
 .quick button small{font-weight:400;font-size:16px;opacity:.8}
 details.box summary{font-weight:700;font-size:19px;cursor:pointer;list-style:none}
 details.box summary::before{content:'⚙️ ';}
@@ -96,10 +106,16 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   html,body{font-size:16px}
   h1{font-size:32px}
   .lead{font-size:16px}
-  #scr-setup{padding:56px 14px 30px}
+  #scr-setup{padding:14px 12px 24px}
+  #scr-setup.on{min-height:calc(100vh - 56px)}
+  .steps{gap:6px;margin-bottom:12px}
+  .steps>div{padding:10px 4px}
+  .steps span{font-size:22px;line-height:30px;min-height:30px}
+  .steps b{font-size:15px}
+  .steps small{font-size:15px}
   .quick button{min-height:104px;font-size:21px}
   details.box summary{font-size:17px}
-  #scr-game{padding:46px 6px 10px}
+  #scr-game{padding:8px 6px 10px}
   /* 폰: 판 바로 아래에 차례 한 줄 → 좌표 고르기 → 주사위 순서 */
   #statBox{order:1} #playBox{order:2} #luckBox{order:3} .panel>*{order:4}
   .game{gap:6px}
@@ -108,7 +124,7 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   #statBox #turnBar{flex:1 1 auto;min-width:0}
   #statBox .score .cpu{display:none}
   #statBox .score .k{display:none}
-  #boardWrap{max-width:none;min-width:0;border-radius:12px}
+  #boardWrap{max-width:360px;min-width:0;border-radius:12px}
   .panel{gap:6px}
   .panel .box{padding:8px 10px;margin:0;border-radius:14px}
   #turnBar{font-size:20px;gap:8px}
@@ -169,7 +185,6 @@ details.box summary{padding:10px 0;min-height:48px;box-sizing:border-box}
   .callrow #clrBtn{min-height:44px;font-size:15px;padding:0 10px}
   #okBtn{margin-top:8px}
   .padrow{margin-top:2px!important}
-  #scr-game{padding-top:44px!important}
   .calldisp b.slot{min-height:44px;line-height:44px}
   .nums button{min-height:44px}
   /* 처음 선택 카드: 아이콘 왼쪽 한 줄 */
@@ -187,9 +202,15 @@ details.box summary{padding:10px 0;min-height:48px;box-sizing:border-box}
 <body>
 
 
+<header class="booth-head"><span class="ico">⚫</span><h1>좌표평면 오목<small>좌표를 읽어 돌을 놓는 한 줄 잇기</small></h1></header>
+
 <section id="scr-setup" class="scr on">
-  <h1>⚫ 좌표평면 오목 ⚪</h1>
-  <p class="lead">좌표를 정확히 읽어야 돌을 놓을 수 있어요. 먼저 한 줄을 만들면 승리!</p>
+  <div id="hero" aria-hidden="true"></div>
+  <div class="steps">
+    <div><span>👆</span><b>① 점 고르기</b><small>돌을 놓고 싶은 점을 눌러요</small></div>
+    <div><span class="m">(<i>x</i>, <i>y</i>)</span><b>② 좌표 맞히기</b><small>그 점의 좌표를 골라요</small></div>
+    <div><span>⚫⚫⚫⚫</span><b>③ 한 줄 만들기</b><small>먼저 4개를 이으면 승리!</small></div>
+  </div>
   <div class="quick">
     <button class="pri" onclick="quick('pvp')">👥 두 사람<small>패드 하나로 번갈아</small></button>
     <button onclick="quick('cpu')">🤖 컴퓨터와<small>혼자 왔을 때</small></button>
@@ -217,15 +238,15 @@ details.box summary{padding:10px 0;min-height:48px;box-sizing:border-box}
       <div class="box" id="luckBox"></div>
       <div class="box" id="playBox"><div id="instr"></div>
         <div id="pad">
-          <div class="callrow"><div class="calldisp m">( <b id="cdx" class="slot">&nbsp;</b> , <b id="cdy" class="slot">&nbsp;</b> )</div><button class="btn" id="clrBtn">지우기</button></div>
+          <div class="callrow"><div class="calldisp m">( <b id="cdx" class="slot">&nbsp;</b> , <b id="cdy" class="slot">&nbsp;</b> )</div><button class="booth-btn ghost" id="clrBtn">지우기</button></div>
           <div id="padRows"></div>
-          <button class="btn pri full main" id="okBtn">확인</button>
+          <button class="booth-btn primary" id="okBtn">확인</button>
         </div>
-        <button class="btn acc full main hidden" id="pickBtn">📍 여기에 놓기</button>
+        <button class="booth-btn primary hidden" id="pickBtn">📍 여기에 놓기</button>
         <div id="fb" style="margin-top:10px"></div>
       </div>
       <div class="box"><b>놓은 기록</b><div class="log" id="log"></div></div>
-      <button class="btn full" onclick="confirmQuit()">그만하기</button>
+      <button class="booth-btn ghost" style="width:100%" onclick="confirmQuit()">그만하기</button>
     </div>
   </div>
 </section>
@@ -248,6 +269,14 @@ $$('.opts').forEach(box => box.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   OPT[box.dataset.k] = b.dataset.v; [...box.children].forEach(x => x.classList.toggle('sel', x === b));
 }));
+/* 처음 화면 그림: 한 줄을 만든 작은 좌표평면 */
+(function hero() {
+  const r = 4, c = 40, m = 36, C = m + r * c, sz = 2 * C, x = v => C + v * c, y = v => C - v * c;
+  let st = '';
+  [[-1, -1, 1], [0, 0, 1], [1, 1, 1], [2, 2, 1], [-2, 2, 0], [1, -2, 0], [3, 1, 0], [-1, 3, 0]].forEach(([a, b, k]) => { st += `<circle cx="${x(a)}" cy="${y(b)}" r="15" fill="${k ? '#1b1b1b' : '#fff'}" stroke="#111" stroke-width="2.5"/>`; });
+  st += `<line x1="${x(-1)}" y1="${y(-1)}" x2="${x(2)}" y2="${y(2)}" stroke="#e4572e" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
+  $('#hero').innerHTML = `<svg viewBox="0 0 ${sz} ${sz}">${planeSVG({ part: 'base', r, cell: c, margin: m, fs: 18 })}${st}${planeSVG({ part: 'labels', r, cell: c, margin: m, fs: 18 })}</svg>`;
+})();
 function quick(who) { OPT.who = who; startGame(false, true); }
 
 /* ----- 원래 앱의 규칙 그대로 ----- */
@@ -352,6 +381,7 @@ $('#board').addEventListener('pointerdown', e => {
    놓는 방법 read: 점을 누르고 좌표 읽기 / find: 좌표를 부르면 상대가 그 점을 찾아 놓아 줌
    컴퓨터는 언제나 좌표만 불러요 → 사람이 그 점을 찾아 컴퓨터 돌을 놓아 줌 */
 let G = null;
+const snd = n => { if (window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
 const UI = { sel: null, cx: null, cy: null, slot: 0 };
 const NAMES = { pvp: { A: '흑돌', B: '백돌' }, cpu: { A: '나 (흑돌)', B: '🤖 컴퓨터 (백돌)' } };
 function startGame(keepFirst, intro) {
@@ -403,7 +433,8 @@ function roll() {
   };
   setTimeout(tick, delay);
 }
-function put(t, x, y) {
+function put(t, x, y, quiet) {
+  if (!quiet) snd('tap');
   G.board[K(x, y)] = t; G.last = { x, y }; G.log.push({ t, x, y, ok: true });
   const line = checkWin(G.board, x, y, t, G.n);
   if (line) { G.phase = 'over'; G.winner = t; G.line = line; G.hint = null; render(); return later(showEnd, 900); }
@@ -422,7 +453,7 @@ function missMsg(how, said, got, mt, again) {
 }
 /* 하 단계는 한 번 다시 하기. 두 번째로 틀리면 정답 그림을 보여 주고 넘어가요 */
 function miss(f, said, got, how, after) {
-  const mt = missType(said, got);
+  const mt = missType(said, got); snd('no');
   if (G.lv === 'low' && G.retry === 0) {
     G.retry = 1; setHint(null, got, false);
     flash(missMsg(how, said, got, mt, true), 'bad', true);
@@ -443,7 +474,7 @@ function submit() {
 function submitRead() {
   if (!UI.sel || !readyXY()) return;
   const t = G.turn, s = UI.sel; G.tries[t]++;
-  if (s.x === UI.cx && s.y === UI.cy) { G.ok[t]++; G.hint = null; flash(`✓ 맞았어요! <span class="m">${P(s.x, s.y)}</span>에 놓았어요.`, 'ok'); put(t, s.x, s.y); }
+  if (s.x === UI.cx && s.y === UI.cy) { G.ok[t]++; G.hint = null; snd('ok'); flash(`✓ 맞았어요! <span class="m">${P(s.x, s.y)}</span>에 놓았어요.`, 'ok'); put(t, s.x, s.y, true); }
   else miss(t, s, { x: UI.cx, y: UI.cy }, 'read');
 }
 /* 좌표 부르기: 부른 좌표가 놓을 수 있는 자리인지 먼저 확인 (시도 횟수에는 넣지 않아요) */
@@ -462,9 +493,9 @@ function startCall(x, y) {
 function tryFind(p) {
   const f = other(G.turn), c = G.call; G.tries[f]++;
   if (p.x === c.x && p.y === c.y) {
-    G.ok[f]++; G.hint = null;
+    G.ok[f]++; G.hint = null; snd('ok');
     flash(`✓ 맞았어요! <span class="m">${P(c.x, c.y)}</span>에 ${G.names[G.turn]}을 놓았어요.`, 'ok');
-    return put(G.turn, c.x, c.y);
+    return put(G.turn, c.x, c.y, true);
   }
   miss(f, c, p, 'find', () => put(G.turn, c.x, c.y));
 }
@@ -491,7 +522,7 @@ function render() {
     lb.classList.remove('hidden');
     lb.innerHTML = G.rolling ? `<div class="zoneline"><div class="die rolling">${1 + Math.floor(Math.random() * 6)}</div><div>🎲 데구르르… 어느 구역이 나올까?</div></div>`
       : G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
-      : `<button class="btn acc full main" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
+      : `<button class="booth-btn primary" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
     const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die && !G.rolling) roll(); };
   } else lb.classList.add('hidden');
   // 안내
@@ -574,7 +605,7 @@ function showIntro() {
   $('#ovBox').innerHTML = `<div class="demo"><div class="big" style="font-size:30px">좌표 읽는 법</div>${svg}
     <div class="how">원점 O에서 <b style="color:#d2452f">오른쪽으로 3, 위로 2</b> → <span class="m"><b>(3, 2)</b></span><br>${low ? '' : `<b style="color:#1f4e8c">왼쪽·아래쪽은 음수</b>: 왼쪽으로 2, 아래로 3 → <span class="m"><b>(−2, −3)</b></span><br>`}<b>앞의 수가 x좌표(가로), 뒤의 수가 y좌표(세로)</b>예요.</div>
     <div class="how" style="border-top:1.5px solid var(--line);padding-top:8px">🎮 ${how}${G.luck === 'dice' ? '<br>🎲 매 차례 주사위로 놓을 사분면이 정해져요.' : ''}<br>🏆 먼저 ${G.n}개를 한 줄로 놓으면 승리!</div></div>
-    <button class="btn pri full main" style="margin-top:14px" onclick="hideOv();startTurn()">알겠어요, 시작! ▶</button>`;
+    <button class="booth-btn primary" style="margin-top:14px" onclick="hideOv();startTurn()">알겠어요, 시작! ▶</button>`;
   $('#ov').classList.remove('side'); $('#ov').classList.add('on');
 }
 
@@ -608,8 +639,9 @@ function showEnd() {
   const top = Object.keys(mt).sort((a, b) => mt[b] - mt[a])[0];
   html += `<div class="booth-learn"><b class="t">💡 오늘의 수학 · 좌표</b>점의 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서로 써요. 원점 O에서 오른쪽·위쪽은 양수, 왼쪽·아래쪽은 음수예요. x축·y축 위의 점은 어느 사분면에도 속하지 않아요.
     ${top ? `<br>이번 판에 가장 많이 한 실수: <b>${MISS[top].name}</b> (${mt[top]}번) — ${MISS[top].tip}` : '<br>이번 판에는 좌표 실수가 하나도 없었어요! 👏'}</div>`;
-  html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="btn pri full main" onclick="hideOv();startGame(true)">한 판 더 ▶</button><button class="btn full" onclick="hideOv();show('scr-setup')">처음으로</button></div>`;
+  html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="hideOv();startGame(true)">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="hideOv();show('scr-setup')">처음으로</button></div>`;
   $('#ovBox').innerHTML = html; $('#ov').classList.add('on', 'side'); $('#ovBox').scrollTop = 0;
+  if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) snd('win');
   if (window.BOOTH) { if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
   const ro = $('#ruleOpts');
   if (ro) ro.onclick = e => {
@@ -622,7 +654,7 @@ function showEnd() {
 }
 function hideOv() { $('#ov').classList.remove('on', 'side'); }
 function confirmQuit() {
-  $('#ovBox').innerHTML = `<h2>그만할까요?</h2><div style="display:flex;gap:10px;margin-top:14px"><button class="btn full" onclick="G.phase === 'intro' ? showIntro() : hideOv()">계속하기</button><button class="btn pri full" onclick="hideOv();G.id=-1;show('scr-setup')">처음으로</button></div>`;
+  $('#ovBox').innerHTML = `<h2>그만할까요?</h2><div style="display:flex;gap:10px;margin-top:14px"><button class="booth-btn" style="flex:1" onclick="G.phase === 'intro' ? showIntro() : hideOv()">계속하기</button><button class="booth-btn primary" style="flex:1" onclick="hideOv();G.id=-1;show('scr-setup')">처음으로</button></div>`;
   $('#ov').classList.remove('side'); $('#ov').classList.add('on');
 }
 </script>

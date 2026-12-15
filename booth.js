@@ -142,10 +142,12 @@ window.BOOTH = (function(){
     if (head) return mountHead(head);
     const a = document.createElement('a'); a.className='booth-back'+(side?' side':''); a.href=home; a.textContent= side ? (phone ? '🏠' : '🏠 부스로') : '← 부스로'; a.title='부스 처음으로';
     document.body.appendChild(a);
+    // 머리띠를 스크립트가 나중에 만드는 페이지: 다 읽은 뒤 머리띠가 생겼으면 단추를 그 안으로 옮김
+    addEventListener('DOMContentLoaded', ()=>{ const h = document.querySelector('.booth-head'); if (h) adopt(h, a); });
     if (phone && side){
       // 폰: 모서리 단추가 아래 버튼을 가리지 않게 — 맨 아래에 여백, 스크롤하는 동안은 흐리게
       // 한 화면에 다 들어오는 페이지는 그대로, 스크롤이 생기는 페이지에만 아래 여백
-      const B=document.body, fit=()=>{ const has=B.classList.contains('booth-pad-end');
+      const B=document.body, fit=()=>{ if (B.classList.contains('booth-has-head')) return B.classList.remove('booth-pad-end'); const has=B.classList.contains('booth-pad-end');
         const h=document.documentElement.scrollHeight-(has?140:0); B.classList.toggle('booth-pad-end', h>innerHeight+4); };
       setTimeout(fit, 300); setInterval(fit, 1500);
       let tm; addEventListener('scroll', ()=>{ document.body.classList.add('booth-scrolling'); clearTimeout(tm);
@@ -183,15 +185,25 @@ window.BOOTH = (function(){
     if (M.open !== false && !phone) setTimeout(()=>box.classList.add('on'), 600);
     return box;
   }
+  function adopt(head, a){
+    document.body.classList.add('booth-has-head'); document.body.classList.remove('booth-pad-end');
+    a.className='booth-hbtn booth-home'; a.textContent = phone ? '🏠' : '🏠 부스로'; head.prepend(a);
+    head.appendChild(sndBtn());
+    const btn = document.querySelector('body > .booth-mis-btn');
+    if (btn){ btn.className='booth-hbtn booth-mis-btn'; head.appendChild(btn); }
+  }
+  function sndBtn(){
+    const snd = document.createElement('button'); snd.type='button'; snd.className='booth-hbtn booth-snd';
+    snd.addEventListener('click', ()=>{ BOOTH.setMute(!BOOTH.muted()); BOOTH.sound('tap'); });
+    setTimeout(()=>BOOTH.setMute(BOOTH.muted())); return snd;
+  }
   function mountHead(head){
     // 머리띠 안에: 🏠 부스로 (맨 앞) · 🔊 · 🎯 미션 (맨 뒤)
     document.body.classList.add('booth-has-head');
     const a = document.createElement('a'); a.className='booth-hbtn booth-home'; a.href=home; a.title='부스 처음으로';
     a.textContent = phone ? '🏠' : '🏠 부스로';
     head.prepend(a);
-    const snd = document.createElement('button'); snd.type='button'; snd.className='booth-hbtn booth-snd';
-    snd.addEventListener('click', ()=>{ BOOTH.setMute(!BOOTH.muted()); BOOTH.sound('tap'); });
-    head.appendChild(snd); BOOTH.setMute(BOOTH.muted());
+    head.appendChild(sndBtn());
     const M = window.BOOTH_MISSIONS;
     if (M && M.items && M.items.length){
       const btn = document.createElement('button'); btn.type='button'; btn.className='booth-hbtn booth-mis-btn'; btn.textContent = phone ? '🎯' : '🎯 미션'; btn.title='체험 미션';
@@ -212,5 +224,5 @@ window.BOOTH = (function(){
     ov.querySelector('button').addEventListener('click', arm);
     arm();
   }
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', mount); else mount();
+  if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);   // body 끝에 둔 스크립트는 바로 붙임(뒤 스크립트가 .booth-mis 를 바로 찾을 수 있게)
 })();
