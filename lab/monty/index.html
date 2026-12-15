@@ -1,107 +1,127 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>몬티홀 문제 시뮬레이터</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>몬티홀 문제</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>몬티홀 문제 시뮬레이터</h1>
+<div class="wrap">
+  <header>
+    <h1>🚪 몬티홀 문제</h1>
+    <button id="predChip" class="chip" type="button">내 예상: ?</button>
+  </header>
 
-        <div class="mode-selection">
-            <p>모드 선택:</p>
-            <input type="radio" id="modeInteractive" name="gameMode" value="interactive" checked>
-            <label for="modeInteractive">직접 플레이</label>
-            <input type="radio" id="modeSimulation" name="gameMode" value="simulation">
-            <label for="modeSimulation">시뮬레이션</label>
-        </div>
-        
-        <!-- 게임 설정 (두 모드에서 공통으로 사용) -->
-        <div class="game-settings">
-            <p>게임 설정:</p>
-            <label for="numDoors">총 문 개수:</label>
-            <input type="number" id="numDoors" value="3" min="3">
-            
-            <label for="numCars">자동차 수:</label>
-            <input type="number" id="numCars" value="1" min="1">
-            
-            <label for="numGoats">염소 수:</label>
-            <input type="number" id="numGoats" value="2" min="1">
-        </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="play" type="button">① 직접 해 보기</button>
+    <button class="tab" data-tab="sim" type="button">② 많이 해 보기</button>
+    <button class="tab" data-tab="why" type="button">③ 왜 그럴까?</button>
+  </nav>
 
-        <!-- 직접 플레이 모드 -->
-        <div id="interactiveMode" class="game-mode-section">
-            <p id="messageInteractive" class="message">게임을 시작하세요!</p>
-            <div class="doors" id="doorsContainer">
-                <!-- Doors will be dynamically generated here -->
-            </div>
-            <button id="resetButton">다시하기</button>
+  <!-- ① 직접 해 보기 -->
+  <section id="tab-play" class="pane on">
+    <p id="msg" class="msg">문을 하나 골라 보세요! 하나 뒤에 🚗 자동차가 있어요.</p>
+    <div id="doors" class="doors"></div>
+    <p id="whatif" class="whatif"></p>
+    <div id="actions" class="actions"></div>
 
-            <div class="host-knowledge-selection">
-                <p>사회자는 자동차의 위치를 아나요?</p>
-                <input type="radio" id="hostKnowsYesInteractive" name="hostKnowledgeInteractive" value="yes" checked>
-                <label for="hostKnowsYesInteractive">네</label>
-                <input type="radio" id="hostKnowsNoInteractive" name="hostKnowledgeInteractive" value="no">
-                <label for="hostKnowsNoInteractive">아니오</label>
-            </div>
-
-            <div class="statistics">
-                <h2>통계</h2>
-                <p>총 시도: <span id="totalGames">0</span></p>
-                <p>승리: <span id="wins">0</span></p>
-                <p>패배: <span id="losses">0</span></p>
-                <p>선택 변경 후 승리: <span id="switchedWins">0</span></p>
-                <p>선택 유지 후 승리: <span id="stayedWins">0</span></p>
-                <p>선택 변경 승률: <span id="switchedWinRate">0.00%</span></p>
-                <p>선택 유지 승률: <span id="stayedWinRate">0.00%</span></p>
-            </div>
-        </div>
-
-        <!-- 시뮬레이션 모드 -->
-        <div id="simulationMode" class="game-mode-section hidden">
-            <div class="simulation-count-selection">
-                <p>시뮬레이션 반복 횟수:</p>
-                <input type="radio" id="simCount10" name="simulationCount" value="10">
-                <label for="simCount10">10회</label>
-                <input type="radio" id="simCount100" name="simulationCount" value="100" checked>
-                <label for="simCount100">100회</label>
-                <input type="radio" id="simCount1000" name="simulationCount" value="1000">
-                <label for="simCount1000">1000회</label>
-            </div>
-
-            <div class="player-strategy-selection">
-                <p>참가자 전략:</p>
-                <input type="radio" id="playerStrategySwitch" name="playerStrategy" value="switch" checked>
-                <label for="playerStrategySwitch">선택 바꿈</label>
-                <input type="radio" id="playerStrategyStay" name="playerStrategy" value="stay">
-                <label for="playerStrategyStay">선택 유지</label>
-            </div>
-
-            <div class="host-knowledge-selection">
-                <p>사회자는 자동차의 위치를 아나요?</p>
-                <input type="radio" id="hostKnowsYesSimulation" name="hostKnowledgeSimulation" value="yes" checked>
-                <label for="hostKnowsYesSimulation">네</label>
-                <input type="radio" id="hostKnowsNoSimulation" name="hostKnowledgeSimulation" value="no">
-                <label for="hostKnowsNoSimulation">아니오</label>
-            </div>
-
-            <button id="runSimulationButton">시뮬레이션 실행</button>
-            <p id="messageSimulation" class="message">시뮬레이션을 실행하세요!</p>
-
-            <div class="simulation-results">
-                <h2>시뮬레이션 결과</h2>
-                <p>자동차 나온 횟수: <span id="carCount">0</span></p>
-                <p>염소 나온 횟수: <span id="goatCount">0</span></p>
-                <p>자동차 나올 확률: <span id="carProbability">0.00%</span></p>
-            </div>
-        </div>
+    <div class="score">
+      <div class="row"><span class="lab">🔄 바꿈</span><div class="bar"><i id="swBar"></i></div><span id="swTxt" class="val">0판</span></div>
+      <div class="row"><span class="lab">✋ 그대로</span><div class="bar"><i id="stBar" class="stay"></i></div><span id="stTxt" class="val">0판</span></div>
+      <p id="voidTxt" class="void"></p>
     </div>
-    <script src="script.js"></script>
+    <div id="playLearn" class="learn hidden"></div>
+
+    <details id="adv" class="adv">
+      <summary>⚙️ 도전 설정 (문 개수 · 사회자)</summary>
+      <div class="adv-grid">
+        <label>문 개수
+          <select id="optN"><option>3</option><option>4</option><option>5</option><option>10</option><option>100</option></select>
+        </label>
+        <label>자동차 수
+          <select id="optC"><option>1</option></select>
+        </label>
+        <div class="opt">사회자가 여는 문
+          <label><input type="radio" name="optOpen" value="one" checked> 염소 문 1개</label>
+          <label><input type="radio" name="optOpen" value="all"> <span id="allLabel">하나만 남기고 전부</span></label>
+        </div>
+        <div class="opt">사회자는 자동차 위치를
+          <label><input type="radio" name="optKnows" value="yes" checked> 알아요</label>
+          <label><input type="radio" name="optKnows" value="no"> 몰라요</label>
+        </div>
+      </div>
+      <p class="note">설정을 바꾸면 기록이 새로 시작돼요. ‘많이 해 보기’도 이 설정으로 돌아가요.</p>
+    </details>
+  </section>
+
+  <!-- ② 많이 해 보기 -->
+  <section id="tab-sim" class="pane">
+    <p class="setting-line" id="simSetting"></p>
+    <div class="sim-btns">
+      <span>바꿈과 그대로를 동시에</span>
+      <button class="big" data-count="100" type="button">100번</button>
+      <button class="big" data-count="1000" type="button">1000번</button>
+      <button class="big" data-count="10000" type="button">10000번</button>
+    </div>
+    <canvas id="chart" width="760" height="260"></canvas>
+    <div class="score">
+      <div class="row"><span class="lab">🔄 바꿈</span><div class="bar"><i id="simSwBar"></i><b id="simSwTh" class="th"></b></div><span id="simSwTxt" class="val">-</span></div>
+      <div class="row"><span class="lab">✋ 그대로</span><div class="bar"><i id="simStBar" class="stay"></i><b id="simStTh" class="th below"></b></div><span id="simStTxt" class="val">-</span></div>
+      <p id="simVoid" class="void"></p>
+    </div>
+    <div id="simLearn" class="learn hidden"></div>
+  </section>
+
+  <!-- ③ 왜 그럴까? -->
+  <section id="tab-why" class="pane">
+    <div class="card">
+      <h3>문 3개, 내가 <b>1번 문</b>을 골랐을 때 생길 수 있는 경우는 3가지</h3>
+      <table class="cases">
+        <thead><tr><th>🚗 위치</th><th>1번</th><th>2번</th><th>3번</th><th>사회자가 여는 문</th><th>그대로</th><th>바꾸면</th></tr></thead>
+        <tbody>
+          <tr><td>1번</td><td class="me">🚗</td><td>🐐</td><td>🐐</td><td>2번 또는 3번</td><td class="w">🚗 승</td><td class="l">🐐</td></tr>
+          <tr><td>2번</td><td class="me">🐐</td><td>🚗</td><td class="op">🐐 열림</td><td>3번 (2번은 못 열어요)</td><td class="l">🐐</td><td class="w">🚗 승</td></tr>
+          <tr><td>3번</td><td class="me">🐐</td><td class="op">🐐 열림</td><td>🚗</td><td>2번 (3번은 못 열어요)</td><td class="l">🐐</td><td class="w">🚗 승</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="5">세 경우는 일어날 가능성이 같아요 → 확률은</td><td><b>1/3</b></td><td><b>2/3</b></td></tr></tfoot>
+      </table>
+      <p>💡 처음 고른 문이 🚗일 확률은 <b>1/3</b>이에요. 사회자는 답을 <b>알고</b> 일부러 🐐 문만 열기 때문에, 내 문의 1/3은 그대로이고 나머지 <b>2/3</b>이 남은 문 하나에 모여요.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>❌ 흔한 생각: “문이 2개 남았으니 반반!”</h3>
+        <p>두 문이 <b>똑같은 사정</b>일 때만 반반이에요. 내 문은 아무렇게나 고른 문이고, 남은 문은 사회자가 <b>골라서 남겨 둔</b> 문이에요.</p>
+        <button class="big ghost" data-try="unknown" type="button">사회자가 모르고 열면? 해 보기</button>
+        <p class="small">사회자도 모른 채 우연히 🐐가 나왔다면 정보가 없어서 정말 반반이 돼요. 사회자가 ‘알고 있다’는 게 핵심!</p>
+      </div>
+      <div class="card">
+        <h3>🚪×100 문이 100개라면?</h3>
+        <p>100개 중 하나를 골랐어요(1/100). 사회자가 🐐 문 <b>98개</b>를 열고 딱 하나만 남겼어요. 남은 그 문은 무엇일까요? <b>99/100</b>!</p>
+        <button class="big ghost" data-try="hundred" type="button">문 100개로 해 보기</button>
+      </div>
+    </div>
+    <p class="curri">📚 중학교 2학년 <b>확률</b>: 경우의 수로 확률 구하기 · 많이 반복하면 상대도수가 확률에 가까워져요.</p>
+  </section>
+</div>
+
+<!-- 처음 예상 -->
+<div id="predModal" class="modal on">
+  <div class="sheet">
+    <h2>🤔 먼저 예상해 보세요!</h2>
+    <p>문 3개 중 하나 뒤에 🚗, 나머지 뒤에는 🐐가 있어요.<br>문을 하나 고르면, <b>답을 아는</b> 사회자가 나머지 문 중 🐐 문 하나를 열어 줘요.<br>이때 남은 다른 문으로 <b>바꾸면</b>…?</p>
+    <div class="pred-btns">
+      <button data-pred="switch" type="button">🔄 바꾸는 게 유리</button>
+      <button data-pred="stay" type="button">✋ 그대로가 유리</button>
+      <button data-pred="same" type="button">⚖️ 똑같다 (반반)</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
 
 <!-- 부스용 -->
-<script>window.BOOTH_MISSIONS={"title": "몬티홀 문제 미션", "items": ["문을 하나 골라 보세요. 사회자가 염소 문을 열어 주면… <b>바꿀까요, 그대로 둘까요?</b>", "바꾸기로 10번, 그대로 두기로 10번 해 보고 결과를 비교해 보세요.", "<b>시뮬레이션 실행</b>으로 아주 많이 해 보세요. 어느 쪽이 유리한가요?"]};</script>
+<script>window.BOOTH_MISSIONS={"title": "몬티홀 문제 미션", "open": false, "items": ["처음 화면에서 <b>내 예상</b>을 골라요. 바꾸면 유리할까요?", "<b>바꾸기 5번, 그대로 5번</b> 해 보세요. 매 판 ‘바꿨다면?’도 확인!", "<b>② 많이 해 보기</b>에서 1000번 돌려 보세요. 내 예상과 같나요?", "<b>③ 왜 그럴까?</b> 표를 보고 친구에게 설명해 보세요.", "도전! <b>문 100개</b> 또는 <b>사회자가 몰라요</b>로 해 보세요."]};</script>
 <script src="../../booth.js" data-id="monty" data-home="../../index.html#hands" data-pos="side"></script>
 </body>
 </html>

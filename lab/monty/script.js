@@ -1,377 +1,362 @@
-// Common Elements
-const numDoorsInput = document.getElementById('numDoors');
-const numCarsInput = document.getElementById('numCars');
-const numGoatsInput = document.getElementById('numGoats');
+// 몬티홀 문제 (부스용)
+// ① 직접 해 보기: 고르고 → 사회자가 염소 문을 열고 → [바꾼다]/[그대로] → 결과와 '만약 ~했다면'
+// ② 많이 해 보기: 같은 설정으로 '바꿈'과 '그대로'를 동시에 여러 번, 이론값과 비교
+// ③ 왜 그럴까?: 경우의 수 표, 흔한 오개념, 문 100개
+'use strict';
 
-// Mode Selection Elements
-const modeInteractive = document.getElementById('modeInteractive');
-const modeSimulation = document.getElementById('modeSimulation');
-const interactiveModeSection = document.getElementById('interactiveMode');
-const simulationModeSection = document.getElementById('simulationMode');
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 
-// Interactive Mode Elements
-const doorsContainer = document.getElementById('doorsContainer');
-const messageInteractive = document.getElementById('messageInteractive');
-const resetButton = document.getElementById('resetButton');
-const totalGamesDisplay = document.getElementById('totalGames');
-const winsDisplay = document.getElementById('wins');
-const lossesDisplay = document.getElementById('losses');
-const switchedWinsDisplay = document.getElementById('switchedWins');
-const stayedWinsDisplay = document.getElementById('stayedWins');
-const switchedWinRateDisplay = document.getElementById('switchedWinRate');
-const stayedWinRateDisplay = document.getElementById('stayedWinRate');
-const hostKnowsYesInteractive = document.getElementById('hostKnowsYesInteractive');
-const hostKnowsNoInteractive = document.getElementById('hostKnowsNoInteractive');
+// ---------- 설정 ----------
+const S = { n: 3, cars: 1, open: 'one', knows: true };
+// 사회자가 여는 문 수: 1개 또는 '하나만 남기고 전부'(자동차가 여러 대면 남는 문 = 자동차 수)
+const hostOpens = () => (S.open === 'one' ? 1 : S.n - S.cars - 1);
 
-// Simulation Mode Elements
-const runSimulationButton = document.getElementById('runSimulationButton');
-const messageSimulation = document.getElementById('messageSimulation');
-const carCountDisplay = document.getElementById('carCount');
-const goatCountDisplay = document.getElementById('goatCount');
-const carProbabilityDisplay = document.getElementById('carProbability');
-const hostKnowsYesSimulation = document.getElementById('hostKnowsYesSimulation');
-const hostKnowsNoSimulation = document.getElementById('hostKnowsNoSimulation');
-const simCount10 = document.getElementById('simCount10');
-const simCount100 = document.getElementById('simCount100');
-const simCount1000 = document.getElementById('simCount1000');
-const playerStrategySwitch = document.getElementById('playerStrategySwitch');
-const playerStrategyStay = document.getElementById('playerStrategyStay');
+function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+function frac(p, q) { const g = gcd(p, q); return `${p / g}/${q / g}`; }
+// 이론 확률 (사회자가 알 때: 그대로 c/n, 바꿈 c(n-1)/(n(n-1-k)) / 모를 때(염소만 나온 판만 보면): 닫힌 문 모두 c/(n-k))
+function theory() {
+  const n = S.n, c = S.cars, k = hostOpens();
+  if (S.knows) return { st: c / n, sw: c * (n - 1) / (n * (n - 1 - k)), stF: frac(c, n), swF: frac(c * (n - 1), n * (n - 1 - k)) };
+  return { st: c / (n - k), sw: c / (n - k), stF: frac(c, n - k), swF: frac(c, n - k) };
+}
+// 가장 좋은 전략 (예상과 비교용)
+function bestStrategy() { const t = theory(); return Math.abs(t.sw - t.st) < 1e-9 ? 'same' : (t.sw > t.st ? 'switch' : 'stay'); }
 
-// Common Variables
-let doors = []; // This will now be dynamically populated for interactive mode
-let carDoors = []; // For interactive mode
+function sample(arr, k) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, k);
+}
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const pct = (w, n) => (n ? (w / n * 100) : 0);
 
-// Interactive Mode Variables
-let selectedDoorIndex = null;
-let openedGoatDoorIndex = null;
-let interactiveGameState = 'settings'; // initial, first_choice_made, second_choice_made, settings
-let gameCount = 0;
-let winCount = 0;
-let lossCount = 0;
-let switchedWinCount = 0;
-let stayedWinCount = 0;
-let totalSwitchedAttempts = 0;
-let totalStayedAttempts = 0;
-
-// Utility Functions
-function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]];
-    }
+// 사회자가 열 문 고르기. 모르는 사회자는 아무 문이나 연다(자동차가 나오면 그 판은 무효)
+function hostChoose(cars, chosen) {
+  const others = range(S.n).filter((i) => i !== chosen);
+  const pool = S.knows ? others.filter((i) => !cars.has(i)) : others;
+  return sample(pool, hostOpens());
 }
 
-function validateGameSettings(numDoors, numCars, numGoats, isSimulationMode) {
-    if (isNaN(numDoors) || isNaN(numCars) || isNaN(numGoats) || numDoors < 3 || numCars < 1 || numGoats < 1) {
-        return "오류: 문은 최소 3개, 자동차와 염소는 각각 최소 1개 이상이어야 합니다. 숫자를 정확히 입력해주세요.";
-    }
-    if (numCars + numGoats !== numDoors) {
-        return "오류: 자동차 수와 염소 수의 합은 총 문 개수와 같아야 합니다.";
-    }
-    if (numGoats < 1) {
-        return "오류: 사회자가 염소 문을 열려면 염소가 최소 1마리 있어야 합니다.";
-    }
-    // For interactive mode, if host knows, there must be at least one goat door to open besides the selected one
-    if (!isSimulationMode && hostKnowsYesInteractive.checked) {
-        if (numDoors - numCars < 1) { // This means all non-car doors are goats, and there's at least one goat
-            // If selected door is car, there are numGoats goat doors to open.
-            // If selected door is goat, there are numGoats - 1 goat doors to open.
-            // We need at least one goat door to open.
-            if (numGoats === 0) return "오류: 사회자가 염소 문을 열려면 염소가 최소 1마리 있어야 합니다.";
-        }
-    }
-    return null; // No error
+// ---------- 예상 ----------
+const PRED_TXT = { switch: '🔄 바꾸는 게 유리', stay: '✋ 그대로가 유리', same: '⚖️ 똑같다' };
+let pred = null;
+function setPred(p) {
+  pred = p;
+  $('#predChip').textContent = '내 예상: ' + PRED_TXT[p];
+  $('#predModal').classList.remove('on');
+  setTimeout(() => { const m = document.querySelector('.booth-mis'); if (m) m.classList.add('on'); }, 300);
+}
+$$('.pred-btns button').forEach((b) => b.addEventListener('click', () => setPred(b.dataset.pred)));
+$('#predChip').addEventListener('click', () => $('#predModal').classList.add('on'));
+function predLine() {
+  if (!pred) return '';
+  const best = bestStrategy();
+  return pred === best
+    ? `내 예상 <b>${PRED_TXT[pred]}</b> → 맞았어요! 🎉`
+    : `내 예상은 <b>${PRED_TXT[pred]}</b>였는데… 결과는 <b>${PRED_TXT[best]}</b>!`;
 }
 
-// --- Interactive Mode Functions ---
-function generateDoorsInteractive() {
-    const numDoors = parseInt(numDoorsInput.value);
-    const numCars = parseInt(numCarsInput.value);
-    const numGoats = parseInt(numGoatsInput.value);
+// ---------- 탭 ----------
+function showTab(name) {
+  $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
+  $$('.pane').forEach((p) => p.classList.toggle('on', p.id === 'tab-' + name));
+  if (name === 'sim') { simSettingLine(); drawChart(); }
+  scrollTo(0, 0);
+}
+$$('.tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 
-    const validationError = validateGameSettings(numDoors, numCars, numGoats, false);
-    if (validationError) {
-        messageInteractive.textContent = validationError;
-        console.error(validationError);
-        return false;
-    }
+// ---------- ① 직접 해 보기 ----------
+const stats = { sw: { w: 0, n: 0 }, st: { w: 0, n: 0 }, void: 0 };
+let G = null;     // 지금 판
+let doorEls = [];
 
-    doorsContainer.innerHTML = ''; // Clear existing doors
-    doors = []; // Clear existing door references
-
-    for (let i = 0; i < numDoors; i++) {
-        const doorDiv = document.createElement('div');
-        doorDiv.classList.add('door');
-        doorDiv.id = `door${i + 1}`;
-        doorDiv.innerHTML = '<div class="door-front"></div><div class="door-back"></div>';
-        doorDiv.addEventListener('click', handleDoorClickInteractive);
-        doorsContainer.appendChild(doorDiv);
-        doors.push(doorDiv);
-    }
-    return true;
+function newRound() {
+  G = { cars: new Set(sample(range(S.n), S.cars)), first: null, chosen: null, opened: new Set(), phase: 'pick' };
+  const box = $('#doors');
+  box.className = 'doors' + (S.n > 10 ? ' many' : S.n > 5 ? ' mid' : '');
+  box.innerHTML = '';
+  doorEls = range(S.n).map((i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'door';
+    b.innerHTML = `<span class="prize">${G.cars.has(i) ? '🚗' : '🐐'}</span><span class="front">${i + 1}</span>`;
+    b.setAttribute('aria-label', `${i + 1}번 문`);
+    b.addEventListener('click', () => onDoor(i));
+    box.appendChild(b);
+    return b;
+  });
+  $('#msg').textContent = S.n > 10 ? `문 ${S.n}개 중 하나를 골라 보세요! 🚗는 ${S.cars}대예요.` : '문을 하나 골라 보세요! 하나 뒤에 🚗 자동차가 있어요.';
+  if (S.cars > 1 && S.n <= 10) $('#msg').textContent = `문을 하나 골라 보세요! 🚗 자동차가 ${S.cars}대 숨어 있어요.`;
+  $('#actions').innerHTML = '';
+  $('#whatif').innerHTML = '';
 }
 
-function initializeInteractiveGame() {
-    if (!generateDoorsInteractive()) {
-        interactiveGameState = 'settings';
-        return;
-    }
-
-    doors.forEach(door => {
-        door.classList.remove('selected', 'open', 'car', 'goat');
-        door.querySelector('.door-back').innerHTML = '';
-    });
-
-    const numDoors = doors.length;
-    const numCars = parseInt(numCarsInput.value);
-    const numGoats = parseInt(numGoatsInput.value);
-
-    let contents = Array(numCars).fill('car').concat(Array(numGoats).fill('goat'));
-    shuffleArray(contents);
-
-    carDoors = [];
-    for (let i = 0; i < numDoors; i++) {
-        if (contents[i] === 'car') {
-            doors[i].classList.add('car');
-            carDoors.push(i);
-        } else {
-            doors[i].classList.add('goat');
-        }
-    }
-
-    selectedDoorIndex = null;
-    openedGoatDoorIndex = null;
-    interactiveGameState = 'initial';
-    messageInteractive.textContent = '문을 선택하세요!';
-    updateInteractiveStatistics();
+function mark() {
+  doorEls.forEach((d, i) => {
+    d.classList.toggle('sel', i === G.chosen);
+    d.classList.toggle('first', G.first !== null && i === G.first && G.phase !== 'pick');
+    // 열린 문은 누를 수 없음 (열린 염소 문을 최종 선택하던 오류 수정)
+    d.disabled = G.phase === 'host' || G.phase === 'done' || d.classList.contains('open');
+  });
 }
 
-function handleDoorClickInteractive(event) {
-    if (interactiveGameState === 'settings') return; // Prevent clicks before game starts
-
-    const clickedDoor = event.currentTarget;
-    const doorIndex = doors.indexOf(clickedDoor);
-
-    if (interactiveGameState === 'initial') {
-        selectedDoorIndex = doorIndex;
-        doors.forEach(door => door.classList.remove('selected'));
-        clickedDoor.classList.add('selected');
-        messageInteractive.textContent = '선택을 바꾸시겠습니까? 다른 문을 선택하거나, 현재 문을 다시 클릭하세요.';
-        interactiveGameState = 'first_choice_made';
-        openDoorByHostInteractive();
-    } else if (interactiveGameState === 'first_choice_made') {
-        let finalChoiceSwitched = (doorIndex !== selectedDoorIndex);
-        selectedDoorIndex = doorIndex;
-        doors.forEach(door => door.classList.remove('selected'));
-        clickedDoor.classList.add('selected');
-        interactiveGameState = 'second_choice_made';
-        revealResultInteractive(finalChoiceSwitched);
-    }
+function onDoor(i) {
+  if (G.opened.has(i)) return;
+  if (G.phase === 'pick') {
+    G.first = G.chosen = i; G.phase = 'host';
+    mark();
+    $('#msg').textContent = '사회자가 🐐 문을 열고 있어요…';
+    setTimeout(hostOpen, 650);
+  } else if (G.phase === 'decide') {
+    finish(i);
+  }
 }
 
-function openDoorByHostInteractive() {
-    const hostKnows = hostKnowsYesInteractive.checked;
-    let doorsToConsider = [];
+function hostOpen() {
+  const opens = hostChoose(G.cars, G.first);
+  opens.forEach((i) => { G.opened.add(i); doorEls[i].classList.add('open'); });
+  if (opens.some((i) => G.cars.has(i))) {           // 모르는 사회자가 자동차를 열어 버림 → 무효
+    stats.void++;
+    G.phase = 'done'; mark(); updateScore();
+    $('#msg').innerHTML = '😱 사회자가 모르고 <b>자동차 문</b>을 열어 버렸어요! 이 판은 <b>무효</b>예요.';
+    $('#whatif').textContent = '무효 판은 기록에 넣지 않아요. 염소가 나온 판만 비교해야 공정해요.';
+    nextButton();
+    return;
+  }
+  G.phase = 'decide'; mark(); $('#doors').classList.add('decide');
+  const rest = closedOthers();
+  const who = S.knows ? '답을 아는 사회자가' : '아무것도 모르는 사회자가 우연히';
+  $('#msg').innerHTML = `${who} 🐐 문 ${opens.length}개를 열었어요. <b>바꿀까요?</b>`;
+  const a = $('#actions'); a.innerHTML = '';
+  const bs = document.createElement('button'); bs.type = 'button'; bs.className = 'big sw';
+  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'big st';
+  bt.textContent = `✋ 그대로 (${G.first + 1}번)`;
+  bt.addEventListener('click', () => finish(G.first));
+  if (rest.length === 1) {
+    bs.textContent = `🔄 바꾼다 (${rest[0] + 1}번으로)`;
+    bs.addEventListener('click', () => finish(rest[0]));
+  } else {
+    bs.textContent = '🔄 바꾼다';
+    bs.addEventListener('click', () => { $('#msg').innerHTML = '바꿀 <b>닫힌 문</b>을 눌러 주세요.'; doorEls.forEach((d, i) => { if (rest.includes(i)) d.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], 400); }); });
+  }
+  a.append(bs, bt);
+}
 
-    for (let i = 0; i < doors.length; i++) {
-        if (i !== selectedDoorIndex) {
-            doorsToConsider.push(i);
-        }
+function closedOthers() { return range(S.n).filter((i) => i !== G.first && !G.opened.has(i)); }
+
+function finish(final) {
+  const switched = final !== G.first;
+  const rest = closedOthers();
+  G.chosen = final; G.phase = 'done'; $('#doors').classList.remove('decide');
+  doorEls.forEach((d) => d.classList.add('open'));
+  mark();
+  const win = G.cars.has(final);
+  if (win) doorEls[final].classList.add('win');
+  const s = switched ? stats.sw : stats.st;
+  s.n++; if (win) s.w++;
+  updateScore();
+
+  $('#msg').innerHTML = (win ? '🎉 <b>🚗 자동차</b>를 얻었어요!' : '😅 <b>🐐 염소</b>가 나왔어요.') + (switched ? ' (바꿈)' : ' (그대로)');
+  // 만약 ~했다면?
+  const stayRes = G.cars.has(G.first) ? '🚗' : '🐐';
+  if (switched) {
+    $('#whatif').innerHTML = `만약 <b>그대로</b> 뒀다면 → ${stayRes}`;
+  } else if (rest.length === 1) {
+    $('#whatif').innerHTML = `만약 <b>바꿨다면</b> (${rest[0] + 1}번) → ${G.cars.has(rest[0]) ? '🚗' : '🐐'}`;
+  } else {
+    const k = rest.filter((i) => G.cars.has(i)).length;
+    $('#whatif').innerHTML = `만약 <b>바꿨다면</b> → 닫힌 다른 문 ${rest.length}개 중 🚗가 ${k}개 있었어요`;
+  }
+  if (win && window.BOOTH) BOOTH.confetti(50);
+  nextButton();
+  maybeLearn();
+}
+
+function nextButton() {
+  const a = $('#actions'); a.innerHTML = '';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'big next'; b.textContent = '다음 판 ▶';
+  b.addEventListener('click', newRound);
+  a.append(b);
+}
+
+function updateScore() {
+  const f = (s) => s.n ? `${s.w}/${s.n}판 승 · ${Math.round(pct(s.w, s.n))}%` : '0판';
+  $('#swBar').style.width = pct(stats.sw.w, stats.sw.n) + '%';
+  $('#stBar').style.width = pct(stats.st.w, stats.st.n) + '%';
+  $('#swTxt').textContent = f(stats.sw);
+  $('#stTxt').textContent = f(stats.st);
+  $('#voidTxt').textContent = stats.void ? `무효(사회자가 자동차를 연 판): ${stats.void}판` : '';
+}
+
+function maybeLearn() {
+  const box = $('#playLearn');
+  if (stats.sw.n >= 3 && stats.st.n >= 3) {
+    const a = Math.round(pct(stats.sw.w, stats.sw.n)), b = Math.round(pct(stats.st.w, stats.st.n));
+    box.innerHTML = `📊 지금까지 <b>바꿨을 때 ${a}%</b>, <b>그대로일 때 ${b}%</b> 이겼어요.` +
+      (pred ? `<br>내 예상은 <b>${PRED_TXT[pred]}</b>. 몇 판만으로는 우연이 클 수 있어요.` : '') +
+      '<div class="go"><button type="button" class="big ghost" id="goSim">② 1000번 돌려서 확인하기 ▶</button></div>';
+    box.classList.remove('hidden');
+    $('#goSim').addEventListener('click', () => showTab('sim'));
+  } else if (stats.sw.n + stats.st.n >= 2) {
+    const need = [];
+    if (stats.sw.n < 3) need.push(`바꾸기 ${3 - stats.sw.n}번`);
+    if (stats.st.n < 3) need.push(`그대로 ${3 - stats.st.n}번`);
+    box.innerHTML = `👉 비교하려면 ${need.join(', ')} 더 해 보세요.`;
+    box.classList.remove('hidden');
+  }
+}
+
+// ---------- 설정 바꾸기 ----------
+function syncCarsOptions() {
+  const sel = $('#optC'), max = Math.max(1, S.n - 2);
+  const keep = Math.min(S.cars, max);
+  sel.innerHTML = range(max).map((i) => `<option${i + 1 === keep ? ' selected' : ''}>${i + 1}</option>`).join('');
+  S.cars = keep;
+  $('#allLabel').textContent = S.cars === 1 ? '하나만 남기고 전부' : `${S.cars}개만 남기고 전부`;
+}
+function applySettings() {
+  S.n = +$('#optN').value;
+  S.cars = +$('#optC').value;
+  syncCarsOptions();
+  S.open = document.querySelector('input[name=optOpen]:checked').value;
+  S.knows = document.querySelector('input[name=optKnows]:checked').value === 'yes';
+  stats.sw = { w: 0, n: 0 }; stats.st = { w: 0, n: 0 }; stats.void = 0;
+  updateScore(); $('#playLearn').classList.add('hidden');
+  resetSim();
+  newRound();
+}
+['#optN', '#optC'].forEach((s) => $(s).addEventListener('change', applySettings));
+$$('input[name=optOpen], input[name=optKnows]').forEach((r) => r.addEventListener('change', applySettings));
+
+function setOptions(o) {
+  if (o.n) $('#optN').value = String(o.n);
+  syncCarsOptions();
+  if (o.cars) $('#optC').value = String(o.cars);
+  if (o.open) document.querySelector(`input[name=optOpen][value=${o.open}]`).checked = true;
+  if (o.knows !== undefined) document.querySelector(`input[name=optKnows][value=${o.knows ? 'yes' : 'no'}]`).checked = true;
+  applySettings();
+  $('#adv').open = true;
+}
+$$('[data-try]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.try === 'hundred') setOptions({ n: 100, cars: 1, open: 'all', knows: true });
+  else setOptions({ n: 3, cars: 1, open: 'one', knows: false });
+  showTab('play');
+}));
+
+// ---------- ② 많이 해 보기 ----------
+let simHist = { sw: [], st: [] };   // 누적 승률 기록 (그래프용)
+let simRunning = false;
+
+function settingText() {
+  const k = hostOpens();
+  return `지금 설정: 문 ${S.n}개 · 🚗 ${S.cars}대 · 사회자가 🐐 문 ${k}개를 열어요 · 사회자는 위치를 ${S.knows ? '<b>알아요</b>' : '<b>몰라요</b>'}`;
+}
+function simSettingLine() { $('#simSetting').innerHTML = settingText() + ' <small>(① 아래 ‘도전 설정’에서 바꿔요)</small>'; }
+
+function resetSim() {
+  simHist = { sw: [], st: [] };
+  ['#simSwBar', '#simStBar'].forEach((s) => { $(s).style.width = '0'; });
+  ['#simSwTh', '#simStTh'].forEach((s) => { $(s).style.display = 'none'; });
+  $('#simSwTxt').textContent = '-'; $('#simStTxt').textContent = '-'; $('#simVoid').textContent = '';
+  $('#simLearn').classList.add('hidden');
+  drawChart();
+}
+
+// 한 판: 같은 문 배치에서 '그대로'와 '바꿈' 결과를 함께 얻는다
+function trial() {
+  const cars = new Set(sample(range(S.n), S.cars));
+  const first = Math.floor(Math.random() * S.n);
+  const opens = hostChoose(cars, first);
+  if (opens.some((i) => cars.has(i))) return null;      // 무효 (모르는 사회자가 자동차를 엶)
+  const op = new Set(opens);
+  const rest = range(S.n).filter((i) => i !== first && !op.has(i));
+  return { st: cars.has(first), sw: cars.has(pick(rest)) };
+}
+
+function runSim(total) {
+  if (simRunning) return;
+  simRunning = true;
+  $$('.sim-btns button').forEach((b) => { b.disabled = true; });
+  resetSim();
+  const c = { sw: 0, st: 0, n: 0, void: 0, done: 0 };
+  const frames = 50, step = Math.ceil(total / frames);
+  const sampleEvery = Math.max(1, Math.floor(total / 300));
+  const t = theory();
+  (function tick() {
+    const end = Math.min(total, c.done + step);
+    for (; c.done < end; c.done++) {
+      const r = trial();
+      if (!r) { c.void++; continue; }
+      c.n++; if (r.sw) c.sw++; if (r.st) c.st++;
+      if (c.n % sampleEvery === 0 || c.n <= 30) { simHist.sw.push([c.n, c.sw / c.n]); simHist.st.push([c.n, c.st / c.n]); }
     }
-
-    if (hostKnows) {
-        let availableGoatDoors = doorsToConsider.filter(index => doors[index].classList.contains('goat'));
-        if (availableGoatDoors.length > 0) {
-            openedGoatDoorIndex = availableGoatDoors[Math.floor(Math.random() * availableGoatDoors.length)];
-            doors[openedGoatDoorIndex].classList.add('open');
-        } else {
-            messageInteractive.textContent = "사회자가 열 문이 없습니다. (오류)";
-            interactiveGameState = 'second_choice_made';
-        }
+    $('#simSwBar').style.width = pct(c.sw, c.n) + '%';
+    $('#simStBar').style.width = pct(c.st, c.n) + '%';
+    $('#simSwTxt').textContent = `${c.sw}/${c.n} · ${pct(c.sw, c.n).toFixed(1)}%`;
+    $('#simStTxt').textContent = `${c.st}/${c.n} · ${pct(c.st, c.n).toFixed(1)}%`;
+    $('#simVoid').textContent = c.void ? `무효(사회자가 자동차를 연 판) ${c.void}판은 빼고 계산했어요.` : '';
+    drawChart(c.n);
+    if (c.done < total) { requestAnimationFrame(tick); return; }
+    // 끝: 이론값 표시와 정리
+    [['#simSwTh', t.sw, t.swF], ['#simStTh', t.st, t.stF]].forEach(([s, v, f]) => { const e = $(s); e.style.left = (v * 100) + '%'; e.dataset.l = '이론 ' + f; e.style.display = 'block'; });
+    const best = bestStrategy();
+    let head;
+    if (best === 'switch') {
+      const ratio = t.sw / t.st;
+      head = `바꾸면 약 <b>${(c.sw / c.n * 100).toFixed(0)}%</b>, 그대로면 약 <b>${(c.st / c.n * 100).toFixed(0)}%</b>. 바꾸는 쪽이 ${ratio >= 1.9 && ratio <= 2.1 ? '약 <b>2배</b>' : '<b>더</b>'} 유리해요!`;
     } else {
-        openedGoatDoorIndex = doorsToConsider[Math.floor(Math.random() * doorsToConsider.length)];
-        doors[openedGoatDoorIndex].classList.add('open');
-
-        if (doors[openedGoatDoorIndex].classList.contains('car')) {
-            messageInteractive.textContent = '사회자가 실수로 자동차 문을 열었습니다! 게임 종료.';
-            gameCount++;
-            lossCount++;
-            updateInteractiveStatistics();
-            interactiveGameState = 'second_choice_made';
-        }
+      head = `바꾸든 그대로든 둘 다 약 <b>${(c.sw / c.n * 100).toFixed(0)}%</b> 안팎. 사회자가 모르고 연 거라면 정말 반반이에요.`;
     }
+    $('#simLearn').innerHTML = `${head}<br>이론값: 바꿈 <b>${t.swF}</b>, 그대로 <b>${t.stF}</b>. 많이 반복할수록 그래프가 점선(이론값)에 가까워져요.` +
+      (pred ? `<br>${predLine()}` : '') +
+      '<div class="go"><button type="button" class="big ghost" id="goWhy">③ 왜 그럴까? ▶</button></div>';
+    $('#simLearn').classList.remove('hidden');
+    $('#goWhy').addEventListener('click', () => showTab('why'));
+    if (pred === best && window.BOOTH) BOOTH.confetti(90);
+    simRunning = false;
+    $$('.sim-btns button').forEach((b) => { b.disabled = false; });
+  })();
+}
+$$('.sim-btns button').forEach((b) => b.addEventListener('click', () => runSim(+b.dataset.count)));
+
+// 누적 승률 그래프
+function drawChart(nMax) {
+  const cv = $('#chart'), g = cv.getContext('2d');
+  const W = cv.width, H = cv.height, L = 46, R = 14, T = 14, B = 30;
+  g.clearRect(0, 0, W, H);
+  g.font = '13px "Noto Sans KR", system-ui, sans-serif'; g.fillStyle = '#556'; g.strokeStyle = '#dde3ea'; g.lineWidth = 1;
+  const y = (v) => T + (1 - v) * (H - T - B);
+  for (let v = 0; v <= 1.0001; v += 0.25) {
+    g.beginPath(); g.moveTo(L, y(v)); g.lineTo(W - R, y(v)); g.stroke();
+    g.fillText(Math.round(v * 100) + '%', 6, y(v) + 4);
+  }
+  const last = nMax || (simHist.sw.length ? simHist.sw[simHist.sw.length - 1][0] : 0);
+  g.fillText('판 수 →', W - R - 52, H - 8);
+  if (!last) { g.fillStyle = '#889'; g.fillText('위 단추를 눌러 시작해요. 바꿈(빨강)과 그대로(파랑)의 승률이 어떻게 변하는지 보세요.', L + 8, H / 2); return; }
+  g.fillText(String(last), W - R - 52 - g.measureText(String(last)).width - 10, H - 8);
+  const x = (n) => L + (n / last) * (W - L - R);
+  const t = theory();
+  [[t.sw, '#e4572e'], [t.st, '#3a86ff']].forEach(([v, col]) => {
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = col; g.globalAlpha = .55; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(L, y(v)); g.lineTo(W - R, y(v)); g.stroke(); g.restore();
+  });
+  [[simHist.sw, '#e4572e'], [simHist.st, '#3a86ff']].forEach(([pts, col]) => {
+    if (!pts.length) return;
+    g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+    pts.forEach(([n, v], i) => (i ? g.lineTo(x(n), y(v)) : g.moveTo(x(n), y(v))));
+    g.stroke();
+  });
+  g.font = '800 14px "Noto Sans KR", system-ui, sans-serif';
+  [[simHist.sw, '#e4572e', '바꿈'], [simHist.st, '#3a86ff', '그대로']].forEach(([pts, col, name]) => {
+    if (!pts.length) return;
+    const [n, v] = pts[pts.length - 1];
+    g.fillStyle = col; g.fillText(name, Math.min(x(n) - 50, W - R - 54), y(v) + (v > 0.5 ? -8 : 18));
+  });
 }
 
-function revealResultInteractive(switched) {
-    if (interactiveGameState !== 'second_choice_made') return;
-
-    gameCount++;
-
-    if (switched) {
-        totalSwitchedAttempts++;
-    } else {
-        totalStayedAttempts++;
-    }
-
-    doors.forEach(door => {
-        door.classList.add('open');
-    });
-
-    if (carDoors.includes(selectedDoorIndex)) {
-        messageInteractive.textContent = '축하합니다! 자동차를 얻었습니다!';
-        winCount++;
-        if (switched) {
-            switchedWinCount++;
-        } else {
-            stayedWinCount++;
-        }
-    } else {
-        messageInteractive.textContent = '아쉽네요! 염소를 얻었습니다.';
-        lossCount++;
-    }
-    updateInteractiveStatistics();
-}
-
-function updateInteractiveStatistics() {
-    totalGamesDisplay.textContent = gameCount;
-    winsDisplay.textContent = winCount;
-    lossesDisplay.textContent = lossCount;
-    switchedWinsDisplay.textContent = switchedWinCount;
-    stayedWinsDisplay.textContent = stayedWinCount;
-
-    const switchedWinRate = totalSwitchedAttempts > 0 ? (switchedWinCount / totalSwitchedAttempts * 100).toFixed(2) : '0.00';
-    const stayedWinRate = totalStayedAttempts > 0 ? (stayedWinCount / totalStayedAttempts * 100).toFixed(2) : '0.00';
-
-    switchedWinRateDisplay.textContent = `${switchedWinRate}%`;
-    stayedWinRateDisplay.textContent = `${stayedWinRate}%`;
-}
-
-// --- Simulation Mode Functions ---
-function getSimulationCount() {
-    if (simCount10.checked) return 10;
-    if (simCount100.checked) return 100;
-    if (simCount1000.checked) return 1000;
-    return 100; // Default
-}
-
-function runSimulation() {
-    console.log("runSimulation function called.");
-
-    const numDoors = parseInt(numDoorsInput.value);
-    const numCars = parseInt(numCarsInput.value);
-    const numGoats = parseInt(numGoatsInput.value);
-    const simulationCount = getSimulationCount();
-    const hostKnows = hostKnowsYesSimulation.checked;
-    const playerSwitches = playerStrategySwitch.checked; // 참가자 전략
-
-    const validationError = validateGameSettings(numDoors, numCars, numGoats, true);
-    if (validationError) {
-        messageSimulation.textContent = validationError;
-        console.error(validationError);
-        return;
-    }
-
-    let totalCarOutcomes = 0;
-    let totalGoatOutcomes = 0;
-
-    messageSimulation.textContent = "시뮬레이션 중...";
-    runSimulationButton.disabled = true;
-
-    setTimeout(() => {
-        for (let i = 0; i < simulationCount; i++) {
-            let contents = Array(numCars).fill('car').concat(Array(numGoats).fill('goat'));
-            shuffleArray(contents);
-
-            const initialChoice = Math.floor(Math.random() * numDoors);
-
-            let openedDoorByHost = -1;
-            let doorsToConsiderForHost = [];
-
-            for (let j = 0; j < numDoors; j++) {
-                if (j !== initialChoice) {
-                    doorsToConsiderForHost.push(j);
-                }
-            }
-
-            if (hostKnows) {
-                let availableGoatDoors = doorsToConsiderForHost.filter(index => contents[index] === 'goat');
-                if (availableGoatDoors.length > 0) {
-                    openedDoorByHost = availableGoatDoors[Math.floor(Math.random() * availableGoatDoors.length)];
-                } else {
-                    continue; 
-                }
-            } else {
-                openedDoorByHost = doorsToConsiderForHost[Math.floor(Math.random() * doorsToConsiderForHost.length)];
-
-                if (contents[openedDoorByHost] === 'car') {
-                    totalGoatOutcomes++;
-                    continue;
-                }
-            }
-
-            let finalChoice = -1;
-            if (playerSwitches) {
-                // 참가자가 선택을 바꿈
-                let remainingDoorsForSwitch = [];
-                for (let j = 0; j < numDoors; j++) {
-                    if (j !== initialChoice && j !== openedDoorByHost) {
-                        remainingDoorsForSwitch.push(j);
-                    }
-                }
-
-                if (remainingDoorsForSwitch.length > 0) {
-                    finalChoice = remainingDoorsForSwitch[Math.floor(Math.random() * remainingDoorsForSwitch.length)];
-                } else {
-                    // 선택을 바꿀 문이 없으면 (예: 문이 3개이고 사회자가 1개 열었을 때) 처음 선택 유지
-                    finalChoice = initialChoice;
-                }
-            } else {
-                // 참가자가 선택을 유지
-                finalChoice = initialChoice;
-            }
-
-            if (contents[finalChoice] === 'car') {
-                totalCarOutcomes++;
-            } else {
-                totalGoatOutcomes++;
-            }
-        }
-
-        const totalOutcomes = totalCarOutcomes + totalGoatOutcomes;
-        const carProbability = totalOutcomes > 0 ? (totalCarOutcomes / totalOutcomes * 100).toFixed(2) : '0.00';
-
-        carCountDisplay.textContent = totalCarOutcomes;
-        goatCountDisplay.textContent = totalGoatOutcomes;
-        carProbabilityDisplay.textContent = `${carProbability}%`;
-        messageSimulation.textContent = "시뮬레이션 완료!";
-        runSimulationButton.disabled = false;
-    }, 10);
-}
-
-// --- Mode Switching Logic ---
-function switchMode() {
-    if (modeInteractive.checked) {
-        interactiveModeSection.classList.remove('hidden');
-        simulationModeSection.classList.add('hidden');
-        initializeInteractiveGame(); // Initialize interactive game when switching to it
-    } else if (modeSimulation.checked) {
-        interactiveModeSection.classList.add('hidden');
-        simulationModeSection.classList.remove('hidden');
-        messageSimulation.textContent = '시뮬레이션 설정을 입력하고 "시뮬레이션 실행" 버튼을 누르세요.';
-    }
-}
-
-// Event Listeners
-modeInteractive.addEventListener('change', switchMode);
-modeSimulation.addEventListener('change', switchMode);
-
-// Interactive Mode Event Listeners
-resetButton.addEventListener('click', initializeInteractiveGame);
-hostKnowsYesInteractive.addEventListener('change', initializeInteractiveGame);
-hostKnowsNoInteractive.addEventListener('change', initializeInteractiveGame);
-
-// Simulation Mode Event Listener
-runSimulationButton.addEventListener('click', runSimulation);
-
-// Initial setup: Set default mode and initialize
-switchMode();
+// ---------- 시작 ----------
+syncCarsOptions();
+newRound();
+updateScore();
+drawChart();
