@@ -1,20 +1,17 @@
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh; background: #eef2f7; color: #1d1d1f;
+  margin: 0; min-height: 100vh; background: var(--booth-bg, #f6f4ee); color: var(--booth-ink, #1d1d1f);
   font-family: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
   word-break: keep-all; -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; cursor: pointer; touch-action: manipulation; }
 .hidden { display: none !important; }
 
-.wrap { max-width: 860px; margin: 0 auto; padding: 14px 56px 30px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
-.chip { border: 2px solid #c9d3e0; background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 14px 16px 30px; }
 
 .tabs { display: flex; gap: 8px; margin: 10px 0 12px; }
-.tab { flex: 1; border: 0; border-radius: 14px; padding: 12px 6px; background: #dde4ee; color: #445; font-weight: 800; font-size: 17px; }
-.tab.on { background: #1d1d1f; color: #fff; }
+.tab { flex: 1; border: 0; border-radius: 14px; padding: 12px 6px; background: #e9e5da; color: var(--booth-ink, #1d1d1f); font-weight: 800; font-size: 17px; }
+.tab.on { background: var(--booth-accent, #2a7f62); color: #fff; }
 .pane { display: none; background: #fff; border-radius: 20px; padding: 16px 18px 18px; box-shadow: 0 2px 12px rgba(0,0,0,.06); text-align: center; }
 .pane.on { display: block; }
 
@@ -54,13 +51,6 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
 .doors.mid .door .prize { font-size: 42px; }
 
 .actions { display: flex; justify-content: center; gap: 14px; margin-top: 14px; min-height: 62px; flex-wrap: wrap; }
-.big { border: 0; border-radius: 16px; padding: 14px 26px; font-size: 21px; font-weight: 900; background: #3a86ff; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
-.big:active { transform: translateY(2px); box-shadow: none; }
-.big.sw { background: #e4572e; }
-.big.st { background: #3a86ff; }
-.big.next { background: #2e8b57; }
-.big.ghost { background: #fff; color: #1d1d1f; border: 2px solid #1d1d1f; box-shadow: none; font-size: 17px; padding: 10px 16px; }
-.big:disabled { opacity: .45; }
 
 /* 기록 막대 */
 .score { margin: 14px auto 0; max-width: 620px; text-align: left; }
@@ -79,45 +69,41 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
 .learn { margin: 14px auto 0; max-width: 680px; background: #fff8dc; border: 2px solid #f0c94a; border-radius: 16px; padding: 12px 16px; text-align: left; font-size: 17px; line-height: 1.55; }
 .learn .go { margin-top: 8px; }
 
-.adv { margin-top: 16px; text-align: left; background: #f6f8fb; border-radius: 14px; padding: 8px 14px; }
+.adv { margin-top: 16px; text-align: left; background: #f6f4ee; border-radius: 14px; padding: 8px 14px; }
 .adv summary { font-weight: 800; font-size: 17px; padding: 6px 0; cursor: pointer; }
 .adv-grid { display: flex; flex-wrap: wrap; gap: 14px 26px; padding: 6px 0; font-weight: 700; }
 .adv-grid select { font: inherit; font-size: 17px; padding: 6px 10px; border-radius: 10px; margin-left: 6px; }
 .adv .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .adv .opt label { font-weight: 400; }
 .adv input[type=radio] { width: 20px; height: 20px; vertical-align: -4px; }
-.note { font-size: 14px; color: #666; margin: 4px 0; }
+.note { font-size: 14px; color: #4f4f55; margin: 4px 0; }
 
 /* 많이 해 보기 */
-.setting-line { margin: 0 0 10px; font-size: 16px; color: #444; }
+.setting-line { margin: 0 0 10px; font-size: 16px; color: #4f4f55; }
 .sim-btns { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 800; }
-.sim-btns .big { padding: 10px 20px; font-size: 19px; background: #1d1d1f; }
 #chart { width: 100%; max-width: 760px; height: auto; margin-top: 12px; background: #fbfcfe; border-radius: 12px; }
 
 /* 왜 그럴까 */
-.card { background: #f8fafc; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; text-align: left; font-size: 17px; line-height: 1.55; }
+.card { background: #f6f4ee; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; text-align: left; font-size: 17px; line-height: 1.55; }
 .card h3 { margin: 0 0 8px; font-size: 18px; }
 .cases { width: 100%; border-collapse: collapse; font-size: 16px; text-align: center; margin: 4px 0 8px; }
 .cases th, .cases td { border: 1px solid #d5dbe3; padding: 6px 4px; }
 .cases th { background: #e8edf4; }
 .cases .me { background: #fff3c4; }
-.cases .op { color: #999; }
+.cases .op { color: #4f4f55; }
 .cases .w { color: #1d7a45; font-weight: 900; }
-.cases .l { color: #999; }
+.cases .l { color: #4f4f55; }
 .cases tfoot td { font-size: 17px; background: #fff8dc; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid2 .card { margin: 0; }
-.small { font-size: 15px; color: #555; }
-.curri { margin: 12px 0 0; font-size: 15px; color: #445; }
+.small { font-size: 15px; color: #4f4f55; }
+.curri { margin: 12px 0 0; font-size: 15px; color: #4f4f55; }
 
 /* 예상 창 */
-.modal { position: fixed; inset: 0; z-index: 10000; background: rgba(20,24,32,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
+.modal { position: fixed; inset: 0; z-index: 9980; background: rgba(20,24,32,.6); display: none; align-items: center; justify-content: center; padding: 20px; }
 .modal.on { display: flex; }
 .sheet { background: #fff; border-radius: 24px; padding: 24px 28px; max-width: 620px; text-align: center; font-size: 18px; line-height: 1.6; }
 .sheet h2 { margin: 0 0 8px; font-size: 26px; }
-.pred-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.pred-btns button { border: 2px solid #1d1d1f; background: #fff; border-radius: 16px; padding: 14px; font-size: 20px; font-weight: 800; }
-.pred-btns button:active { background: #ffd23f; }
 
 @media (max-width: 760px) {
   .wrap { padding: 10px 46px 24px; }
@@ -129,11 +115,7 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
 
 /* ---------- 폰 ---------- */
 @media (max-width: 600px) {
-  /* 부스·미션 단추는 아래 모서리의 둥근 단추(booth.js) → 양옆 여백은 작게, 아래는 넉넉히 */
-  .wrap { padding: 8px 10px 150px; }
-  header { gap: 6px; }
-  h1 { font-size: 21px; white-space: nowrap; }
-  .chip { font-size: 13px; padding: 4px 10px; white-space: nowrap; max-width: 52%; overflow: hidden; text-overflow: ellipsis; }
+  .wrap { padding: 8px 10px 30px; }
   .tabs { gap: 5px; margin: 8px 0 10px; }
   .tab { font-size: 16px; padding: 10px 4px; border-radius: 12px; }
   .long { display: none; }
@@ -160,8 +142,6 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
   .doors.many .door .prize { font-size: 15px; }
 
   .actions { gap: 8px; margin-top: 10px; min-height: 54px; }
-  .actions .big { flex: 1 1 0; font-size: 17px; padding: 12px 8px; border-radius: 14px; }
-  .actions .big.next { flex: 0 1 auto; padding: 12px 28px; }
 
   .score { margin-top: 10px; }
   .row { display: grid; grid-template-columns: 70px 1fr; gap: 2px 8px; margin: 8px 0; }
@@ -172,7 +152,6 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
   .whatif { min-height: 0; }
   .void { font-size: 13px; }
   .learn { font-size: 15px; padding: 10px 12px; }
-  .learn .big.ghost { font-size: 15px; width: 100%; }
 
   .adv summary { font-size: 16px; }
   .adv-grid { flex-direction: column; gap: 10px; font-size: 15px; }
@@ -180,55 +159,53 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
   .setting-line { font-size: 14px; text-align: left; }
   .simlab { width: 100%; font-size: 14px; }
   .sim-btns { gap: 6px; }
-  .sim-btns .big { flex: 1 1 0; font-size: 16px; padding: 10px 4px; }
 
   .card { font-size: 15px; padding: 10px 12px; }
   .card h3 { font-size: 16px; }
   .cases { font-size: 14px; }
   .cases .d { display: none; }
   .cases th, .cases td { padding: 6px 3px; }
-  .big.ghost { width: 100%; font-size: 15px; }
   .curri { font-size: 13px; text-align: left; }
 
   .sheet { padding: 18px 16px; font-size: 15px; border-radius: 20px; }
   .sheet h2 { font-size: 21px; }
-  .pred-btns button { font-size: 17px; padding: 12px; }
 }
 
-/* ---------- 버튼 크기 공통 규칙 (패드 / 폰 600px 이하) ----------
-   누르는 것 최소 48 / 44px · 글자 16 / 15px 이상
-   일반 버튼 56 / 48px · 글자 19 / 17px, 주 행동 버튼 64 / 56px · 글자 22 / 19px (가로 꽉 차게)
-   탭 48 / 44px, 버튼 사이 8px 이상 */
-.chip { min-height: 48px; font-size: 16px; padding: 6px 16px; }
-.tabs { gap: 8px; }
+/* ---------- 부스 공통 디자인 (booth.js: .booth-head, .booth-btn) ----------
+   크기: 탭·누르는 것 48 / 44px, 일반 버튼 56 / 48px, 주 행동 64 / 56px, 사이 8px 이상 */
+.pred-chip { flex: none; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: var(--booth-ink, #1d1d1f);
+  font: 800 16px var(--booth-font, inherit); white-space: nowrap; display: inline-flex; align-items: center; }
 .tab { min-height: 48px; }
 .adv summary { min-height: 48px; display: flex; align-items: center; }
 .adv-grid select { min-height: 48px; font-size: 17px; }
 .adv .opt label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px; font-size: 16px; cursor: pointer; }
-.adv input[type=radio] { width: 24px; height: 24px; margin: 0; }
+.adv input[type=radio] { width: 24px; height: 24px; margin: 0; accent-color: var(--booth-accent, #2a7f62); }
+
 .actions { gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto; }
-.actions .big { flex: 1 1 0; min-height: 64px; font-size: 22px; padding: 10px 12px; }
-.actions .big.next { flex: 1 1 100%; }
+.actions .booth-btn { flex: 1 1 0; width: auto; padding: 0 12px; }
+.actions .booth-btn.next { flex: 1 1 100%; }
+/* 바꿈(빨강)·그대로(파랑)는 기록 막대·그래프 색과 같게 */
+.booth-btn.primary.sw { background: #e4572e; border-color: #e4572e; }
+.booth-btn.primary.st { background: #3a86ff; border-color: #3a86ff; }
 .sim-btns { gap: 8px; }
-.sim-btns .big { min-height: 56px; font-size: 19px; padding: 8px 20px; }
-.big.ghost { min-height: 56px; font-size: 19px; padding: 8px 18px; }
-.pred-btns { gap: 10px; }
-.pred-btns button { min-height: 64px; font-size: 22px; }
+.sim-btns .booth-btn { min-width: 110px; }
+.learn .go .booth-btn, .card .booth-btn { margin-top: 4px; }
+.pred-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.pred-btns .booth-btn { min-height: 64px; font-size: 22px; width: 100%; }
+.pred-btns .booth-btn:active { background: var(--booth-yellow, #ffd23f); }
+.modal { padding-top: 84px; }
 
 @media (max-width: 600px) {
-  .chip { min-height: 44px; font-size: 15px; padding: 4px 12px; }
-  .tabs { gap: 8px; }
+  .pred-chip { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 20px; justify-content: center; }
   .tab { min-height: 44px; font-size: 16px; }
   .adv summary { min-height: 44px; }
   .adv-grid select { min-height: 44px; }
   .adv .opt label { min-height: 44px; font-size: 15px; }
   .actions { gap: 8px; }
-  .actions .big { min-height: 56px; font-size: 19px; padding: 8px 8px; }
-  .actions .big.next { flex: 1 1 100%; padding: 8px; }
-  .sim-btns { gap: 8px; }
-  .sim-btns .big { min-height: 48px; font-size: 17px; padding: 6px 4px; }
-  .big.ghost { min-height: 48px; font-size: 17px; width: 100%; }
-  .learn .big.ghost { font-size: 17px; }
+  .actions .booth-btn { padding: 0 6px; }
+  .sim-btns .booth-btn { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .booth-btn.ghost { width: 100%; }
   .pred-btns { gap: 8px; }
-  .pred-btns button { min-height: 56px; font-size: 19px; padding: 8px; }
+  .pred-btns .booth-btn { min-height: 56px; font-size: 19px; }
+  .modal { padding: 72px 12px 12px; }
 }

@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="booth-head">
+  <span class="ico">🚪</span>
+  <h1>몬티홀 문제<small>문을 바꿀까, 그대로 둘까?</small></h1>
+  <button id="predChip" class="pred-chip" type="button">🤔<span class="long"> 내 예상</span></button>
+</header>
 <div class="wrap">
-  <header>
-    <h1>🚪 몬티홀 문제</h1>
-    <button id="predChip" class="chip" type="button">내 예상: ?</button>
-  </header>
 
   <nav class="tabs" role="tablist">
     <button class="tab on" data-tab="play" type="button">① 직접<span class="long"> 해 보기</span></button>
@@ -60,9 +61,9 @@
     <p class="setting-line" id="simSetting"></p>
     <div class="sim-btns">
       <span class="simlab">바꿈과 그대로를 동시에</span>
-      <button class="big" data-count="100" type="button">100번</button>
-      <button class="big" data-count="1000" type="button">1000번</button>
-      <button class="big" data-count="10000" type="button">10000번</button>
+      <button class="booth-btn" data-count="100" type="button">100번</button>
+      <button class="booth-btn" data-count="1000" type="button">1000번</button>
+      <button class="booth-btn" data-count="10000" type="button">10000번</button>
     </div>
     <canvas id="chart"></canvas>
     <div class="score">
@@ -92,13 +93,13 @@
       <div class="card">
         <h3>❌ 흔한 생각: “문이 2개 남았으니 반반!”</h3>
         <p>두 문이 <b>똑같은 사정</b>일 때만 반반이에요. 내 문은 아무렇게나 고른 문이고, 남은 문은 사회자가 <b>골라서 남겨 둔</b> 문이에요.</p>
-        <button class="big ghost" data-try="unknown" type="button">사회자가 모르고 열면? 해 보기</button>
+        <button class="booth-btn ghost" data-try="unknown" type="button">사회자가 모르고 열면? 해 보기</button>
         <p class="small">사회자도 모른 채 우연히 🐐가 나왔다면 정보가 없어서 정말 반반이 돼요. 사회자가 ‘알고 있다’는 게 핵심!</p>
       </div>
       <div class="card">
         <h3>🚪×100 문이 100개라면?</h3>
         <p>100개 중 하나를 골랐어요(1/100). 사회자가 🐐 문 <b>98개</b>를 열고 딱 하나만 남겼어요. 남은 그 문은 무엇일까요? <b>99/100</b>!</p>
-        <button class="big ghost" data-try="hundred" type="button">문 100개로 해 보기</button>
+        <button class="booth-btn ghost" data-try="hundred" type="button">문 100개로 해 보기</button>
       </div>
     </div>
     <p class="curri">📚 중학교 2학년 <b>확률</b>: 경우의 수로 확률 구하기 · 많이 반복하면 상대도수가 확률에 가까워져요.</p>
@@ -111,9 +112,9 @@
     <h2>🤔 먼저 예상해 보세요!</h2>
     <p>문 3개 중 하나 뒤에 🚗, 나머지 뒤에는 🐐가 있어요.<br>문을 하나 고르면, <b>답을 아는</b> 사회자가 나머지 문 중 🐐 문 하나를 열어 줘요.<br>이때 남은 다른 문으로 <b>바꾸면</b>…?</p>
     <div class="pred-btns">
-      <button data-pred="switch" type="button">🔄 바꾸는 게 유리</button>
-      <button data-pred="stay" type="button">✋ 그대로가 유리</button>
-      <button data-pred="same" type="button">⚖️ 똑같다 (반반)</button>
+      <button class="booth-btn" data-pred="switch" type="button">🔄 바꾸는 게 유리</button>
+      <button class="booth-btn" data-pred="stay" type="button">✋ 그대로가 유리</button>
+      <button class="booth-btn" data-pred="same" type="button">⚖️ 똑같다 (반반)</button>
     </div>
   </div>
 </div>
