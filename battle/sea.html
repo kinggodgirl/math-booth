@@ -518,7 +518,7 @@ async function openRoom() {
     $('#ovBox').innerHTML = `<h2>친구와 대결을 열 수 없어요</h2><p>지금은 컴퓨터와 할 수 있어요.</p><button class="booth-btn primary" onclick="hideOv()">알겠어요</button>`;
     return $('#ov').classList.add('on');
   }
-  const room = await BoothRoom.lobby({ game: 'sea', title: '좌표평면 해전', settings: { lv: OPT.lv } });
+  const room = await BoothRoom.lobby({ game: 'sea', title: '좌표평면 해전', desc: LV[OPT.lv].nm + ' 단계', settings: { lv: OPT.lv } });
   if (!room) return;
   ROOM = room;
   room.on('msg', m => { if (ROOM === room) apply(m); });
