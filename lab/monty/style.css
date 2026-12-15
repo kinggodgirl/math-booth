@@ -194,3 +194,41 @@ h1 { margin: 4px 0; font-size: 28px; font-weight: 900; }
   .sheet h2 { font-size: 21px; }
   .pred-btns button { font-size: 17px; padding: 12px; }
 }
+
+/* ---------- 버튼 크기 공통 규칙 (패드 / 폰 600px 이하) ----------
+   누르는 것 최소 48 / 44px · 글자 16 / 15px 이상
+   일반 버튼 56 / 48px · 글자 19 / 17px, 주 행동 버튼 64 / 56px · 글자 22 / 19px (가로 꽉 차게)
+   탭 48 / 44px, 버튼 사이 8px 이상 */
+.chip { min-height: 48px; font-size: 16px; padding: 6px 16px; }
+.tabs { gap: 8px; }
+.tab { min-height: 48px; }
+.adv summary { min-height: 48px; display: flex; align-items: center; }
+.adv-grid select { min-height: 48px; font-size: 17px; }
+.adv .opt label { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px; font-size: 16px; cursor: pointer; }
+.adv input[type=radio] { width: 24px; height: 24px; margin: 0; }
+.actions { gap: 10px; max-width: 600px; margin-left: auto; margin-right: auto; }
+.actions .big { flex: 1 1 0; min-height: 64px; font-size: 22px; padding: 10px 12px; }
+.actions .big.next { flex: 1 1 100%; }
+.sim-btns { gap: 8px; }
+.sim-btns .big { min-height: 56px; font-size: 19px; padding: 8px 20px; }
+.big.ghost { min-height: 56px; font-size: 19px; padding: 8px 18px; }
+.pred-btns { gap: 10px; }
+.pred-btns button { min-height: 64px; font-size: 22px; }
+
+@media (max-width: 600px) {
+  .chip { min-height: 44px; font-size: 15px; padding: 4px 12px; }
+  .tabs { gap: 8px; }
+  .tab { min-height: 44px; font-size: 16px; }
+  .adv summary { min-height: 44px; }
+  .adv-grid select { min-height: 44px; }
+  .adv .opt label { min-height: 44px; font-size: 15px; }
+  .actions { gap: 8px; }
+  .actions .big { min-height: 56px; font-size: 19px; padding: 8px 8px; }
+  .actions .big.next { flex: 1 1 100%; padding: 8px; }
+  .sim-btns { gap: 8px; }
+  .sim-btns .big { min-height: 48px; font-size: 17px; padding: 6px 4px; }
+  .big.ghost { min-height: 48px; font-size: 17px; width: 100%; }
+  .learn .big.ghost { font-size: 17px; }
+  .pred-btns { gap: 8px; }
+  .pred-btns button { min-height: 56px; font-size: 19px; padding: 8px; }
+}
