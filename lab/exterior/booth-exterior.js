@@ -6,7 +6,7 @@
    5. 오목·별 모드는 '교과서 밖 도전', 외각 대신 '꺾은 각'이라고 부름
    6. 내각의 합 탐구실(interior/)로 이어 가기
    7·8. 위쪽 단추 줄이기, 미션 탭이 오른쪽 패널을 가리지 않게
-   9. 자주 쓰는 각도 단추, 패드 키보드가 저절로 뜨지 않게
+   9. 자주 쓰는 각도 단추, 패드 키보드가 저절로 뜨지 않게(코너에 닿을 때 focus 대신 입력 판이 보이게 굴림)
    10. 처음 틀리면 정답 대신 힌트, 두 번째부터 정답 단추 */
 (function(){
   const $ = id => document.getElementById(id);
@@ -244,6 +244,20 @@
       else inp.value = (parseFloat(inp.value) < 0 ? -1 : 1) * +b.dataset.v;
       const go = $('btn-turn-wheel'); go.classList.remove('bx-pulse'); void go.offsetWidth; go.classList.add('bx-pulse');
     });
+  }
+  /* 코너에 닿으면 원래 앱이 입력칸에 focus() 해서 (1) 패드 키보드가 뜨고 (2) 폰에서는 입력칸이 위에 고정된 그림 밑으로 숨었음.
+     focus 대신 입력 판 전체(입력칸·핸들 돌리기·각도 단추)가 고정 그림 바로 아래에 보이게 굴린다. 손님이 입력칸을 직접 누르면 키보드는 그대로 뜸 */
+  if (inp){
+    inp.focus = function(){
+      const panel = $('manual-steering-panel') || inp;
+      const sec = innerWidth <= 600 && document.querySelector('main > section');
+      const top = sec ? sec.getBoundingClientRect().bottom + 8 : 80;
+      const r = panel.getBoundingClientRect();
+      // 조금만 굴려서(그림은 되도록 화면에 남게) 입력 판이 다 보이게, 판이 너무 크면 판 윗부분부터
+      const need = Math.min(r.bottom, inp.getBoundingClientRect().bottom + 130);   // 입력칸 + 각도 단추 두 줄
+      const dy = r.top < top ? r.top - top : (need > innerHeight - 8 ? Math.min(r.top - top, need - innerHeight + 8) : 0);
+      if (dy) scrollBy({ top: dy, behavior: 'smooth' });
+    };
   }
   const origPrimary = W.handlePrimaryDriveAction;
   W.handlePrimaryDriveAction = function(){
