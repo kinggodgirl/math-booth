@@ -39,7 +39,27 @@
   .bx-pred button.wide{grid-column:span 2;font:800 20px "Noto Sans KR",system-ui,sans-serif}
   .bx-sum p{font:600 20px/1.6 "Noto Sans KR",system-ui,sans-serif;margin:0 0 12px;word-break:keep-all}
   .bx-sum b{font-weight:900}
-  .bx-sum .big{font-size:26px;font-weight:900;background:#fff8dc;border:2px solid #f0c94a;border-radius:14px;padding:12px 16px;text-align:center}`;
+  .bx-sum .big{font-size:26px;font-weight:900;background:#fff8dc;border:2px solid #f0c94a;border-radius:14px;padding:12px 16px;text-align:center}
+  /* ---------- 폰 (좁은 화면) ---------- */
+  @media (max-width: 600px){
+    #app{width:100%!important;padding-bottom:24px}   /* 🏠·🎯 단추는 booth.js 가 아래 모서리에 둠 */
+    header .w-8.h-8{display:none!important}
+    header{padding:8px 10px!important}
+    /* 그림은 위에 붙여 두고, 아래 조작판만 스크롤 → 각도를 넣는 동안에도 자동차가 보여요 */
+    main > section{position:sticky!important;top:0;z-index:15;height:46svh!important;min-height:0!important;padding:8px!important;border-bottom:2px solid #e2e8f0}
+    #gather-panel{padding:6px 10px!important;gap:8px!important}
+    #gather-panel button{padding:8px 10px!important;font-size:14px!important}
+    aside{padding:12px!important}
+    .bx-guide{width:100%;border-width:2px;padding:10px 12px;font-size:15px}
+    .bx-chips{gap:5px}
+    .bx-chips button{padding:10px 0;font-size:14px}
+    .bx-chips .w{display:none}
+    .bx-pred button{padding:16px 0;font-size:24px}
+    .bx-pred button.wide{font-size:17px}
+    .bx-pq{font-size:19px!important}
+    .bx-sum p{font-size:16px}
+    .bx-sum .big{font-size:19px;padding:10px}
+  }`;
   document.head.appendChild(css);
 
   /* ---------- 미션: 해내면 저절로 ✓ (1, 3) ---------- */
@@ -98,7 +118,13 @@
   /* ---------- 안내 카드 (지금 할 일 + 기록) ---------- */
   const guide = document.createElement('div'); guide.className = 'bx-guide';
   const row = $('gather-panel') && $('gather-panel').parentElement;
-  if (row) row.appendChild(guide);
+  const aside = document.querySelector('main > aside');
+  const phone = matchMedia('(max-width: 600px)');
+  function placeGuide(){                       // 폰: 그림 아래 조작판 맨 위 / 패드: 그림 아래쪽 오른편
+    if (phone.matches && aside) aside.prepend(guide); else if (row) row.appendChild(guide);
+  }
+  placeGuide();
+  phone.addEventListener('change', () => { placeGuide(); resizeCanvas(); initRegularPolygon(state.numSides); });
   let lapsDone = 0;
   function renderGuide(){
     const items = (W.BOOTH_MISSIONS && W.BOOTH_MISSIONS.items) || [];
@@ -127,7 +153,7 @@
     opts = [...new Set(opts)].sort((a, b) => a - b);
     const word = star ? '꺾은 각' : '외각';
     W.__bxPick = v => { predicted = v; predKey = curKey(); closeModal(); then(); };
-    openModal('🤔 먼저 예측해 보세요', `<p style="font:800 24px/1.5 'Noto Sans KR',sans-serif;margin:0 0 16px;word-break:keep-all">${shapeName()}의 ${word}을 한가운데 모두 모으면<br>몇 도가 될까요?</p>
+    openModal('🤔 먼저 예측해 보세요', `<p class="bx-pq" style="font:800 24px/1.5 'Noto Sans KR',sans-serif;margin:0 0 16px;word-break:keep-all">${shapeName()}의 ${word}을 한가운데 모두 모으면<br>몇 도가 될까요?</p>
       <div class="bx-pred">${opts.map(v => `<button onclick="__bxPick(${v})">${v}°</button>`).join('')}
       <button class="wide" onclick="__bxPick(0)">모양마다 달라서 모르겠어요</button></div>`);
   }
@@ -163,7 +189,7 @@
   if (adjRow){
     const chips = document.createElement('div'); chips.className = 'bx-chips';
     chips.innerHTML = [30, 45, 60, 72, 90, 108, 120, 135, 144].map(v => `<button type="button" data-v="${v}">${v}°</button>`).join('') +
-      '<button type="button" class="sg" data-v="sign">± 부호</button>';
+      '<button type="button" class="sg" data-v="sign">±<span class="w"> 부호</span></button>';
     adjRow.after(chips);
     chips.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
