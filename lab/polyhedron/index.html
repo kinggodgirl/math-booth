@@ -240,14 +240,26 @@ button.pick.wrong { opacity: .45; }
   #stage, #a1stage, #a2stage { height: 42vh; min-height: 260px; }
   #a1name, #a2name { top: 32px; bottom: auto; left: 10px; right: auto; }
 }
+#goal { font-size: clamp(14px, 1.8vw, 17px); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--edge); border-radius: 10px; padding: 6px 12px; line-height: 1.45; }
+#goal small { color: var(--muted); font-size: .88em; white-space: nowrap; }
+#rule { display: flex; flex-direction: column; gap: 6px; }
+#rule table { min-width: 0; font-size: clamp(14px, 1.7vw, 17px); } #rule th, #rule td { padding: 4px 8px; }
+#stage.pred { flex: 0 0 auto; height: 30vh; min-height: 200px; }
+#rule .eu, #rtable .eu { font-weight: 700; color: var(--ok); background: var(--ok-bg); }
+#rule .ask { font-weight: 700; }
+#pchoices { display: flex; gap: 8px; flex-wrap: wrap; }
+#pchoices button { flex: 1 1 90px; }
+#result .booth-learn ul { margin: 4px 0 0; padding-left: 1.2em; }
+#result details { margin-top: 6px; } #result summary { cursor: pointer; font-weight: 700; }
 </style>
 
-<div id="brand">입체도형 탐구 <small>다면체 · 기둥 · 뿔 · 뿔대 알아보기</small></div>
+<div id="brand">입체도형 탐구 <small>중1 입체도형의 성질 · 다면체 · 각뿔대 · 정다면체</small></div>
 <nav id="acts" aria-label="활동 고르기">
   <button type="button" class="tab on" data-act="1">활동 1 · 다면체일까?</button>
   <button type="button" class="tab" data-act="2">활동 2 · 기둥·뿔·뿔대</button>
   <button type="button" class="tab" data-act="3">활동 3 · 세어 보기</button>
 </nav>
+<div id="goal"></div>
 
 <section id="act1">
   <div class="stepwrap"><ol class="steps" id="a1steps"></ol><div class="pbar"><i id="a1pbar"></i></div></div>
@@ -301,7 +313,9 @@ button.pick.wrong { opacity: .45; }
     <div id="hint">손가락으로 밀면 도형이 돌아가요</div>
     <div id="count" aria-live="polite"></div>
   </div>
+  <div id="rule" hidden></div>
   <div id="msg" aria-live="polite"></div>
+  <div id="pchoices" hidden></div>
   <div id="choices" hidden></div>
   <div id="bar">
     <button type="button" id="reset">다시 세기</button>
@@ -311,23 +325,42 @@ button.pick.wrong { opacity: .45; }
 </section>
 
 <section id="result" hidden>
-  <h2>다 했어요! 🎉 부스 선생님께 보여 주면 확인해 드려요</h2>
-  <p>표를 보고 생각해 보기: 기둥은 꼭짓점의 수가 밑면 꼭짓점의 몇 배일까?</p>
+  <h2>다 했어요! 🎉 규칙을 찾았어요</h2>
   <div class="tablewrap"><table id="rtable"></table></div>
+  <div class="booth-learn"><b class="t">🔎 오늘 찾은 규칙</b>
+    구멍이 없는 다면체는 언제나 <b>꼭짓점 − 모서리 + 면 = 2</b> (오일러의 공식)
+    <ul><li><b>n각기둥</b>: 면 n+2, 모서리 3n, 꼭짓점 2n</li><li><b>n각뿔</b>: 면 n+1, 모서리 2n, 꼭짓점 n+1</li><li><b>n각뿔대</b>: 면 n+2, 모서리 3n, 꼭짓점 2n</li></ul>
+    <details><summary>도전! 십각기둥의 모서리는 몇 개일까요?</summary>밑면이 십각형이니 3 × 10 = <b>30개</b>. 면 12, 꼭짓점 20 → 20 − 30 + 12 = 2 ✓</details>
+  </div>
   <div id="errors"></div>
   <div><button type="button" id="again">처음부터 다시</button></div>
 </section>
+
+<script>
+// 부스 공통: 짧은 부스 모드, 미션 자동 체크
+window.__booth = {
+  shuffle: function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; },
+  // groups: [[항목들, 뽑을 수], ...] → 고르게 뽑아 섞는다
+  pick: function (groups) { var out = []; groups.forEach(function (g) { out = out.concat(window.__booth.shuffle(g[0]).slice(0, g[1])); }); return window.__booth.shuffle(out); },
+  mission: function (i) {
+    var li = document.querySelectorAll('.booth-mis li')[i];
+    if (!li || li.classList.contains('done')) return;
+    if (window.BOOTH) window.BOOTH.toast('🎯 미션 ' + (i + 1) + ' 완료!', 2000);
+    li.click();   // booth.js가 ✓ 표시와 도장을 처리한다
+  }
+};
+</script>
 
 <script>
 (function () {
   var NAMES = { 3: '삼각', 4: '사각', 5: '오각', 6: '육각' };
   var HANJA = { 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔' };
   var KIND = { prism: '기둥', pyramid: '뿔', frustum: '뿔대' };
-  // 순서: 익숙한 상자 → 삼각기둥 → 사각뿔 → 오각기둥 → 삼각뿔 → 사각뿔대
+  // 부스용: 기둥·뿔·뿔대를 하나씩 세고, 찾은 규칙으로 정팔면체의 모서리 수를 맞힌다
   var SOLIDS = [
-    { kind: 'prism', n: 4 }, { kind: 'prism', n: 3 }, { kind: 'pyramid', n: 4 },
-    { kind: 'prism', n: 5 }, { kind: 'pyramid', n: 3 }, { kind: 'frustum', n: 4 }
+    { kind: 'prism', n: 3 }, { kind: 'pyramid', n: 4 }, { kind: 'frustum', n: 4 }
   ];
+  var PRED = SOLIDS.length;   // st.si가 이 값이면 정팔면체 맞히기 단계
   var MODES = [
     { key: 'face', word: '면', cls: 'c-face', tip: '평평한 부분' },
     { key: 'edge', word: '모서리', cls: 'c-edge', tip: '면과 면이 만나는 선' },
@@ -346,6 +379,14 @@ button.pick.wrong { opacity: .45; }
       for (i = 0; i < n; i++) F.push([i, (i + 1) % n, n + (i + 1) % n, n + i]);
     }
     var bottom = []; for (i = 0; i < n; i++) bottom.push(i); F.push(bottom);
+    return finishGeo(V, F);
+  }
+  function octaGeo() {
+    var r = 1.15, V = [[r, 0, 0], [0, 0, r], [-r, 0, 0], [0, 0, -r], [0, r, 0], [0, -r, 0]], F = [];
+    for (var i = 0; i < 4; i++) { F.push([i, (i + 1) % 4, 4]); F.push([(i + 1) % 4, i, 5]); }
+    return finishGeo(V, F);
+  }
+  function finishGeo(V, F) {
     // 면의 꼭짓점 순서를 바깥을 향하게 맞춘다 (볼록한 도형이므로 중심에서 멀어지는 쪽이 바깥)
     F = F.map(function (f) {
       var c = [0, 0, 0]; f.forEach(function (k) { c[0] += V[k][0] / f.length; c[1] += V[k][1] / f.length; c[2] += V[k][2] / f.length; });
@@ -473,8 +514,8 @@ button.pick.wrong { opacity: .45; }
   function showTask() {
     var s = SOLIDS[st.si], counting = st.step >= 1;
     $('progress').textContent = '도형 ' + (st.si + 1) + ' / ' + SOLIDS.length;
-    $('pbar3').style.width = Math.round((st.si * 4 + st.step) / (SOLIDS.length * 4) * 100) + '%';
-    $('steps3').innerHTML = SOLIDS.map(function (x, k) { var r = st.results[k] || {}; return '<li role="button" tabindex="0" title="누르면 ' + (k + 1) + '번 도형으로 가요" data-k="' + k + '" class="' + (k === st.si ? 'on' : r.vertex ? 'done' : '') + '"></li>'; }).join('');
+    stepsNav();
+    $('stage').classList.remove('pred'); $('rule').hidden = true; $('pchoices').hidden = true;
     $('choices').hidden = counting; $('reset').hidden = !counting; $('done').hidden = !counting; $('next').hidden = true;
     $('count').textContent = '';
     if (counting) {
@@ -490,6 +531,48 @@ button.pick.wrong { opacity: .45; }
     draw();
   }
   function updateCount() { $('count').textContent = st.sel.length + '개'; }
+  function stepsNav() {
+    $('pbar3').style.width = Math.round((Math.min(st.si, PRED) * 4 + (st.si >= PRED ? 1 : st.step)) / (SOLIDS.length * 4 + 1) * 100) + '%';
+    $('steps3').innerHTML = SOLIDS.map(function (x, k) { var r = st.results[k] || {}; return '<li role="button" tabindex="0" title="누르면 ' + (k + 1) + '번 도형으로 가요" data-k="' + k + '" class="' + (k === st.si ? 'on' : r.vertex ? 'done' : '') + '"></li>'; }).join('') +
+      '<li role="button" tabindex="0" title="누르면 규칙 찾기로 가요" data-k="' + PRED + '" class="' + (st.si === PRED ? 'on' : st.predOk ? 'done' : '') + '"></li>';
+  }
+  function euler(r) { return (r && r.face && r.edge && r.vertex) ? r.vertex - r.edge + r.face : ''; }
+  // ---------- 규칙 찾기: 세 도형의 표를 보고 정팔면체의 모서리 수를 맞힌다 ----------
+  function showPredict() {
+    $('stage').classList.add('pred');
+    st.si = PRED; st.step = 0; st.sel = []; st.tries = 0; st.geo = octaGeo(); st.yaw = 0.5; st.pitch = 0.35;
+    stepsNav();
+    $('progress').textContent = '규칙 찾기';
+    $('task').textContent = '규칙을 찾아 정팔면체의 모서리를 맞혀 보세요';
+    $('hint').textContent = '정팔면체: 모든 면이 합동인 정삼각형이고, 꼭짓점마다 면이 4개씩 모여요';
+    $('count').textContent = ''; $('choices').hidden = true; $('reset').hidden = true; $('done').hidden = true; $('next').hidden = true;
+    // 세지 않고 건너뛴 도형도 실제 수로 채워 규칙을 볼 수 있게 한다
+    var rows = SOLIDS.map(function (s) { var g = build(s), r = { face: g.F.length, edge: g.E.length, vertex: g.V.length }; return '<tr><td>' + solidName(s) + '</td><td>' + r.vertex + '</td><td>' + r.edge + '</td><td>' + r.face + '</td><td class="eu">' + euler(r) + '</td></tr>'; }).join('');
+    $('rule').innerHTML = '<div class="tablewrap"><table><tr><th>도형</th><th>꼭짓점</th><th>모서리</th><th>면</th><th>꼭짓점 − 모서리 + 면</th></tr>' + rows +
+      '<tr><td>정팔면체</td><td>6</td><td><b>?</b></td><td>8</td><td class="eu">?</td></tr></table></div>' +
+      '<div class="ask">세 도형 모두 꼭짓점 − 모서리 + 면이 같아요! 정팔면체도 그렇다면 모서리는 몇 개일까요?</div>';
+    $('rule').hidden = false;
+    var box = $('pchoices'); box.innerHTML = ''; box.hidden = false;
+    [10, 12, 14, 16].forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = v + '개';
+      b.addEventListener('click', function () {
+        if (v === 12) {
+          st.predOk = true;
+          Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; }); b.classList.add('sel'); b.disabled = false;
+          say('맞아요! 6 − 12 + 8 = 2', true, '돌려 보며 세어 봐도 모서리는 12개예요. 구멍이 없는 다면체는 늘 꼭짓점 − 모서리 + 면 = 2 랍니다(오일러의 공식).');
+          $('rule').querySelector('table').innerHTML = $('rule').querySelector('table').innerHTML.replace('<b>?</b>', '<b>12</b>').replace('<td class="eu">?</td>', '<td class="eu">2</td>');
+          $('next').textContent = '결과 보기'; $('next').hidden = false;
+        } else {
+          st.log.push('정팔면체의 모서리를 ' + v + '개라고 함 (실제 12개)');
+          b.classList.add('wrong'); b.disabled = true; anim(b, 'shake');
+          say('다시 생각해 볼까요?', false, '6 − (모서리) + 8 = 2 가 되려면 모서리는 몇 개여야 할까요?');
+        }
+      });
+      box.appendChild(b);
+    });
+    say('표의 마지막 칸을 보고 규칙을 찾아보세요.');
+    draw(); window.scrollTo(0, 0);
+  }
 
   function renderChoices() {
     var box = $('choices'); box.innerHTML = '';
@@ -547,24 +630,26 @@ button.pick.wrong { opacity: .45; }
   }
   function onNext() {
     st.sel = []; st.tries = 0;
+    if (st.si === PRED) { $('next').textContent = '다음'; return showResult(); }
     if (st.step < 3) st.step++; else { st.si++; st.step = 0; if (st.si < SOLIDS.length) { st.geo = build(SOLIDS[st.si]); st.yaw = 0.6; st.pitch = 0.38; } }
-    if (st.si >= SOLIDS.length) return showResult();
+    if (st.si >= SOLIDS.length) return showPredict();
     showTask();
   }
 
   function showResult() {
     $('play').hidden = true; $('result').hidden = false;
     var cell = function (r, k) { return '<td>' + (r[k] || '') + (r[k + 'Miss'] ? '<span class="miss">처음엔 ' + r[k + 'Miss'].join(', ') + '개</span>' : '') + '</td>'; };
-    $('rtable').innerHTML = '<tr><th>도형</th><th>면</th><th>모서리</th><th>꼭짓점</th></tr>' + SOLIDS.map(function (s, i) {
+    $('rtable').innerHTML = '<tr><th>도형</th><th>면</th><th>모서리</th><th>꼭짓점</th><th>꼭짓점 − 모서리 + 면</th></tr>' + SOLIDS.map(function (s, i) {
       var r = st.results[i];
-      return '<tr><td>' + (s.preview ? '사각뿔대' : solidName(s)) + (r.nameMiss ? '<span class="miss">이름을 ' + r.nameMiss.join(', ') + '(이)라고 함</span>' : '') + '</td>' + cell(r, 'face') + cell(r, 'edge') + cell(r, 'vertex') + '</tr>';
-    }).join('');
+      return '<tr><td>' + (s.preview ? '사각뿔대' : solidName(s)) + (r.nameMiss ? '<span class="miss">이름을 ' + r.nameMiss.join(', ') + '(이)라고 함</span>' : '') + '</td>' + cell(r, 'face') + cell(r, 'edge') + cell(r, 'vertex') + '<td class="eu">' + euler(r) + '</td></tr>';
+    }).join('') + '<tr><td>정팔면체</td><td>8</td><td>12</td><td>6</td><td class="eu">2</td></tr>';
+    window.__booth.mission(2);
     var e = $('errors');
     if (!st.log.length) { e.className = 'clean'; e.textContent = '한 번도 틀리지 않았어요!'; }
     else { e.className = ''; e.innerHTML = '<b>다시 생각해 본 곳 ' + st.log.length + '군데</b><ul>' + st.log.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
   }
   function start() {
-    st.si = 0; st.step = 0; st.sel = []; st.tries = 0; st.log = []; st.results = SOLIDS.map(function () { return {}; });
+    st.si = 0; st.step = 0; st.sel = []; st.tries = 0; st.log = []; st.predOk = false; $('next').textContent = '다음'; st.results = SOLIDS.map(function () { return {}; });
     st.geo = build(SOLIDS[0]); st.yaw = 0.6; st.pitch = 0.38;
     $('play').hidden = false; $('result').hidden = true; showTask();
   }
@@ -590,7 +675,7 @@ button.pick.wrong { opacity: .45; }
   stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', function () { drag = null; });
 
   // 도형 번호를 눌러 원하는 도형으로 바로 간다 (이름은 미리 보여 주지 않는다)
-  function jump3(k) { st.si = k; st.step = 0; st.sel = []; st.tries = 0; st.geo = build(SOLIDS[k]); st.yaw = 0.6; st.pitch = 0.38; showTask(); window.scrollTo(0, 0); }
+  function jump3(k) { if (k === PRED) return showPredict(); $('next').textContent = '다음'; st.si = k; st.step = 0; st.sel = []; st.tries = 0; st.geo = build(SOLIDS[k]); st.yaw = 0.6; st.pitch = 0.38; showTask(); window.scrollTo(0, 0); }
   $('steps3').addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) jump3(Number(li.dataset.k)); });
   $('steps3').addEventListener('keydown', function (e) { var li = e.target.closest('li'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jump3(Number(li.dataset.k)); } });
   $('reset').addEventListener('click', function () { st.sel = []; updateCount(); say(''); draw(); });
@@ -837,7 +922,7 @@ button.pick.wrong { opacity: .45; }
   // ---------- 활동 1 흐름 ----------
   var $ = function (id) { return document.getElementById(id); };
   var BOARD = { yes: ['cube', 'triPrism', 'sqPyr', 'house'], no: ['cylinder', 'cone', 'sphere', 'hemisphere'] };
-  var GUESS = ['halfCyl', 'sqFrustum', 'coneFrustum', 'lPrism', 'openBox', 'octa'];
+  var GUESS = ['halfCyl', 'lPrism', 'octa'];   // 부스용: 헷갈리는 도형 3개만 (전체: halfCyl, sqFrustum, coneFrustum, lPrism, openBox, octa)
   var DEFINE = [
     { key: 'plane5', chip: 'solid', intro: '이 도형의 면은 오각형 하나예요. 면이 다각형인데 왜 다면체가 아닐까요?', choices: [
       ['두께가 없는 평면도형이라서', true, '맞아요! 다면체는 공간을 차지하는 입체도형이어야 해요.'],
@@ -854,6 +939,11 @@ button.pick.wrong { opacity: .45; }
   ];
   var SORT = ['cuboidFlat', 'hexPrism', 'pentPyr', 'oddTet', 'obliquePrism', 'stairPrism', 'starPrism', 'triFrustum', 'hexPyr', 'triPrismLying', 'pentPrism', 'crossPrism',
               'capsule', 'cone', 'hemisphere', 'cylinderLying', 'openTriBox', 'plane6', 'coneFrustum', 'sphere'];
+  var BOOTH_N = 6;   // 부스용 분류 문항 수 (다면체 3 + 아닌 도형 3)
+  function sortSet() {
+    if (A.full) return sortSet();
+    return window.__booth.pick([[SORT.filter(function (k) { return SH[k][1]; }), 3], [SORT.filter(function (k) { return !SH[k][1]; }), 3]]);
+  }
   var CHIPS = [['poly', '다각형인 면으로만', '원기둥 ✕'], ['closed', '둘러싸인', '뚜껑 없는 상자 ✕'], ['solid', '입체도형', '평면 오각형 ✕']];
   var A = { phase: 'look', i: 0, key: null, answered: false, unlocked: {}, order: [], score: 0, wrongs: [], yaw: 0.6, pitch: 0.42, spin: true };
   var tiles = [];
@@ -946,7 +1036,7 @@ button.pick.wrong { opacity: .45; }
       $('a1prog').textContent = '1단계 · 살펴보기';
       $('a1task').textContent = '다면체와 다면체가 아닌 도형을 살펴보세요';
       $('a1board').hidden = false;
-      say('두 묶음은 무엇이 다를까요? 도형을 잘 보고 짝과 이야기해 보세요.');
+      say('두 묶음은 무엇이 다를까요? 도형을 잘 보고 함께 온 사람과 이야기해 보세요.');
       setNext('맞혀 보러 가기');
     } else if (ph === 'guess') {
       $('a1prog').textContent = '2단계 · 맞혀 보기 ' + (A.i + 1) + ' / ' + GUESS.length;
@@ -962,7 +1052,7 @@ button.pick.wrong { opacity: .45; }
       $('a1prog').textContent = '3단계 · 뜻 만들기';
       $('a1task').textContent = '다면체의 뜻';
       renderDef(true);
-      say('아래 작은 글씨는 각 부분이 걸러 낸 도형이에요. 이제 이 뜻으로 도형 20개를 판단해 봐요.');
+      say('아래 작은 글씨는 각 부분이 걸러 낸 도형이에요. 이제 이 뜻으로 도형 ' + (A.full ? SORT.length : BOOTH_N) + '개를 판단해 봐요.');
       setNext('분류하러 가기');
     } else if (ph === 'sort') {
       $('a1prog').textContent = '4단계 · 분류하기 ' + (A.i + 1) + ' / ' + A.order.length;
@@ -970,15 +1060,17 @@ button.pick.wrong { opacity: .45; }
       renderDef(false); load(A.order[A.i]); $('a1stage').hidden = false; oxButtons();
     } else {
       var r = $('a1result'); r.hidden = false;
-      var nYes = SORT.filter(function (k) { return SH[k][1]; }).length;
+      var nYes = A.order.filter(function (k) { return SH[k][1]; }).length;
       r.innerHTML = '<h2>' + A.order.length + '개 중 ' + A.score + '개 맞혔어요!</h2>' +
-        '<p>다면체 ' + nYes + '개, 다면체가 아닌 도형 ' + (SORT.length - nYes) + '개가 섞여 있었어요. 선생님께 이 화면을 보여 주세요.</p>' +
+        '<p>다면체 ' + nYes + '개, 다면체가 아닌 도형 ' + (A.order.length - nYes) + '개가 섞여 있었어요.</p>' +
         '<div class="rgrid">' + A.res.map(function (r, k) { return '<div class="rcell ' + (r.ok ? 'ok' : 'no') + '"><canvas id="a1r' + k + '"></canvas><b>' + (r.ok ? '✓' : '✕') + '</b><span>' + SH[r.key][0] + '</span></div>'; }).join('') + '</div>' +
         (A.wrongs.length
           ? '<div class="wrongs"><b>다시 볼 도형 ' + A.wrongs.length + '개</b><ul>' + A.wrongs.map(function (k) { return '<li><b>' + SH[k][0] + '</b>: 다면체' + (SH[k][1] ? '예요. ' : '가 아니에요. ') + SH[k][2] + '</li>'; }).join('') + '</ul></div>'
           : '<div class="wrongs clean">하나도 틀리지 않았어요!</div>') +
-        '<div class="row"><button type="button" id="a1again">처음부터 다시</button><button type="button" id="a1go2" class="primary">활동 2: 각기둥·각뿔·각뿔대 →</button></div>';
-      $('a1again').addEventListener('click', function () { A.phase = 'look'; A.i = 0; A.unlocked = {}; show(); });
+        '<div class="row"><button type="button" id="a1again">처음부터 다시</button>' + (A.full ? '' : '<button type="button" id="a1more">더 풀어 보기 (' + SORT.length + '개 모두)</button>') + '<button type="button" id="a1go2" class="primary">활동 2: 각기둥·각뿔·각뿔대 →</button></div>';
+      $('a1again').addEventListener('click', function () { A.phase = 'look'; A.i = 0; A.unlocked = {}; A.full = false; show(); });
+      if ($('a1more')) $('a1more').addEventListener('click', function () { A.full = true; A.phase = 'sort'; A.i = 0; A.order = sortSet(); A.score = 0; A.wrongs = []; A.res = []; show(); window.scrollTo(0, 0); });
+      window.__booth.mission(0);
       $('a1go2').addEventListener('click', function () { showAct(2); });
       drawThumbs();
     }
@@ -996,7 +1088,7 @@ button.pick.wrong { opacity: .45; }
     if (k === 0) A.phase = 'look';
     else if (k === 1) A.phase = 'guess';
     else if (k === 2) { A.phase = 'define'; A.unlocked = {}; }
-    else { A.phase = 'sort'; A.order = shuffle(SORT); A.score = 0; A.wrongs = []; A.res = []; A.unlocked = { poly: true, closed: true, solid: true }; }
+    else { A.phase = 'sort'; A.order = sortSet(); A.score = 0; A.wrongs = []; A.res = []; A.unlocked = { poly: true, closed: true, solid: true }; }
     show(); window.scrollTo(0, 0);
   }
   function stepKeys(el, fn) {
@@ -1014,7 +1106,7 @@ button.pick.wrong { opacity: .45; }
     if (A.phase === 'look') { A.phase = 'guess'; A.i = 0; }
     else if (A.phase === 'guess') { if (++A.i >= GUESS.length) { A.phase = 'define'; A.i = 0; } }
     else if (A.phase === 'define') { if (++A.i >= DEFINE.length) A.phase = 'defined'; }
-    else if (A.phase === 'defined') { A.phase = 'sort'; A.i = 0; A.order = shuffle(SORT); A.score = 0; A.wrongs = []; A.res = []; }
+    else if (A.phase === 'defined') { A.phase = 'sort'; A.i = 0; A.order = sortSet(); A.score = 0; A.wrongs = []; A.res = []; }
     else if (A.phase === 'sort') { if (++A.i >= A.order.length) A.phase = 'done'; }
     show();
   });
@@ -1061,11 +1153,18 @@ button.pick.wrong { opacity: .45; }
     Array.prototype.forEach.call(document.querySelectorAll('#acts .tab'), function (b) { b.classList.toggle('on', b.dataset.act === String(n)); });
     if (!$('play').hidden) countView = 'play'; else if (!$('result').hidden) countView = 'result';
     $('play').hidden = true; $('result').hidden = true;
-    $('act1').hidden = n !== 1; $('act2').hidden = n !== 2;
+    $('act1').hidden = n !== 1; $('act2').hidden = n !== 2; goal(n);
     if (n === 3) { if (!countStarted) { countStarted = true; window.__count.start(); } else $(countView).hidden = false; }
     window.scrollTo(0, 0);
   }
   window.__showAct = showAct;
+  var GOALS = {
+    1: ['다면체의 뜻을 스스로 만들고, 어떤 도형이 다면체인지 판단할 수 있어요.', '중1 입체도형의 성질'],
+    2: ['각뿔을 잘라 각뿔대를 만들고, 각기둥·각뿔·각뿔대를 구별할 수 있어요.', '초6 각기둥·각뿔 → 중1 각뿔대'],
+    3: ['면·모서리·꼭짓점의 수에서 규칙을 찾고, 정다면체에 써 볼 수 있어요.', '중1 다면체 · 정다면체']
+  };
+  function goal(n) { $('goal').innerHTML = '🎯 <b>학습 목표</b> ' + GOALS[n][0] + ' <small>(' + GOALS[n][1] + ')</small>'; }
+  goal(1);
   window.__geo = { SH: SH, mesh: mesh, finish: finish, extrude: extrude, regular: regular, convex: convex, render: render, fit: fit, colors: colors };
   Array.prototype.forEach.call(document.querySelectorAll('#acts .tab'), function (b) { b.addEventListener('click', function () { showAct(Number(b.dataset.act)); }); });
 
@@ -1140,6 +1239,11 @@ button.pick.wrong { opacity: .45; }
   ];
   function fr(n, r, h, s) { return function () { var m = G.extrude(G.regular(n, r), h, { top: s }); var M = G.finish(m); M.extra = ext(m, n, 1 / (1 - s)); return M; }; }
   function fromSH(k) { return function () { return G.finish(G.SH[k][3]()); }; }
+  function sortSet2() {   // 부스용: 각기둥 1, 각뿔 1, 각뿔대 2, 셋 다 아님 2
+    if (B.full) return shuffle(ITEMS);
+    var by = function (c) { return ITEMS.filter(function (it) { return it.cat === c; }); };
+    return window.__booth.pick([[by(0), 1], [by(1), 1], [by(2), 2], [by(3), 2]]);
+  }
   var ITEMS = [
     { name: '삼각기둥', cat: 0, why: WHY[0], make: fromSH('triPrism') },
     { name: '육각기둥', cat: 0, why: WHY[0], make: fromSH('hexPrism') },
@@ -1311,7 +1415,7 @@ button.pick.wrong { opacity: .45; }
   function jump2(k) {
     if (k === 0) B.phase = 'cut';
     else if (k === 1) B.phase = 'slider';
-    else { B.phase = 'sort'; B.i = 0; B.order = shuffle(ITEMS); B.score = 0; B.wrongs = []; B.res = []; }
+    else { B.phase = 'sort'; B.i = 0; B.order = sortSet2(); B.score = 0; B.wrongs = []; B.res = []; }
     show(); window.scrollTo(0, 0);
   }
   window.__stepKeys($('a2steps'), jump2);
@@ -1351,13 +1455,15 @@ button.pick.wrong { opacity: .45; }
       def('');
       var r = $('a2result');
       r.innerHTML = '<h2>' + B.order.length + '개 중 ' + B.score + '개 맞혔어요!</h2>' +
-        '<p>각기둥 4개, 각뿔 4개, 각뿔대 4개, 셋 다 아닌 도형 6개가 섞여 있었어요. 선생님께 이 화면을 보여 주세요.</p>' +
+        '<p>' + CAT.map(function (c, k) { var n = B.order.filter(function (it) { return it.cat === k; }).length; return n ? (k === 3 ? '셋 다 아닌 도형' : c) + ' ' + n + '개' : ''; }).filter(Boolean).join(', ') + '가 섞여 있었어요.</p>' +
         '<div class="rgrid">' + B.res.map(function (r, k) { return '<div class="rcell ' + (r.ok ? 'ok' : 'no') + '"><canvas id="a2r' + k + '"></canvas><b>' + (r.ok ? '✓' : '✕') + '</b><span>' + r.it.name + '</span></div>'; }).join('') + '</div>' +
         (B.wrongs.length
           ? '<div class="wrongs"><b>다시 볼 도형 ' + B.wrongs.length + '개</b><ul>' + B.wrongs.map(function (it) { return '<li><b>' + it.name + '</b> → ' + CAT[it.cat] + ': ' + it.why.replace('(점선)', '') + '</li>'; }).join('') + '</ul></div>'
           : '<div class="wrongs clean">하나도 틀리지 않았어요!</div>') +
-        '<div class="row"><button type="button" id="a2again">처음부터 다시</button><button type="button" id="a2go3" class="primary">활동 3: 입체도형 세어 보기 →</button></div>';
-      $('a2again').addEventListener('click', function () { B.phase = 'cut'; show(); });
+        '<div class="row"><button type="button" id="a2again">처음부터 다시</button>' + (B.full ? '' : '<button type="button" id="a2more">더 풀어 보기 (' + ITEMS.length + '개 모두)</button>') + '<button type="button" id="a2go3" class="primary">활동 3: 입체도형 세어 보기 →</button></div>';
+      $('a2again').addEventListener('click', function () { B.phase = 'cut'; B.full = false; show(); });
+      if ($('a2more')) $('a2more').addEventListener('click', function () { B.full = true; B.phase = 'sort'; B.i = 0; B.order = sortSet2(); B.score = 0; B.wrongs = []; B.res = []; show(); window.scrollTo(0, 0); });
+      window.__booth.mission(1);
       $('a2go3').addEventListener('click', function () { window.__showAct(3); });
       drawThumbs();
     }
@@ -1365,7 +1471,7 @@ button.pick.wrong { opacity: .45; }
   $('a2next').addEventListener('click', function () {
     if (B.phase === 'cut') B.phase = 'slant';
     else if (B.phase === 'slant') B.phase = 'slider';
-    else if (B.phase === 'slider') { B.phase = 'sort'; B.i = 0; B.order = shuffle(ITEMS); B.score = 0; B.wrongs = []; B.res = []; }
+    else if (B.phase === 'slider') { B.phase = 'sort'; B.i = 0; B.order = sortSet2(); B.score = 0; B.wrongs = []; B.res = []; }
     else if (B.phase === 'sort') { if (++B.i >= B.order.length) B.phase = 'done'; }
     show();
   });
@@ -1396,6 +1502,6 @@ button.pick.wrong { opacity: .45; }
 
 
 <!-- 부스용 -->
-<script>window.BOOTH_MISSIONS={"title": "입체도형 탐구 미션", "items": ["활동 1: 도형을 손가락으로 돌려 보며 <b>다면체일까?</b> 맞혀 보세요.", "활동 2: 각뿔을 잘라 각기둥·각뿔·각뿔대를 만들어 보세요.", "활동 3: 면·모서리·꼭짓점의 수를 세어 보세요. 어떤 규칙이 보이나요?"]};</script>
+<script>window.BOOTH_MISSIONS={"title": "입체도형 탐구 미션", "open": false, "items": ["활동 1: 도형을 돌려 보며 <b>다면체의 뜻</b>을 만들고 6개를 분류해 보세요.", "활동 2: 각뿔을 잘라 <b>각뿔대</b>를 만들고 6개를 네 칸에 나눠 보세요.", "활동 3: 면·모서리·꼭짓점을 세어 <b>규칙</b>을 찾고, 정팔면체의 모서리 수를 맞혀 보세요."]};</script>
 <script src="../../booth.js" data-id="polyhedron" data-home="../../index.html#hands" data-pos="side"></script>
 </body></html>
