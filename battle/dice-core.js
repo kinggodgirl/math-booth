@@ -89,7 +89,7 @@ const PIPS={1:[[50,50]],2:[[27,27],[73,73]],3:[[27,27],[50,50],[73,73]],4:[[27,2
 DC.dieSVG = (v,size,cls) => `<svg class="die ${cls||''}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-label="주사위 ${v}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#1d2433" stroke-width="6"/>${(PIPS[v]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9.5" fill="${v===1?'#cf3f54':'#1d2433'}"/>`).join('')}</svg>`;
 
 /* 굴린 주사위 전체 (순서대로) */
-DC.allDiceHTML = (st,list) => `${list.length>120?`<div style="color:#6b6f78;font-size:14px">${list.length}번 중 처음 120번만 보여요</div>`:''}<div class="alld s${st}">${list.slice(0,120).map((x,i)=>`<span class="ad" title="${i+1}번째">${st===2?DC.dieSVG(x.a,26)+DC.dieSVG(x.b,26)+`<i>${x.v}</i>`:DC.dieSVG(x.a,30)}</span>`).join('')}</div>`;
+DC.allDiceHTML = (st,list) => `${list.length>120?`<div style="color:#4f4f55;font-size:14px">${list.length}번 중 처음 120번만 보여요</div>`:''}<div class="alld s${st}">${list.slice(0,120).map((x,i)=>`<span class="ad" title="${i+1}번째">${st===2?DC.dieSVG(x.a,26)+DC.dieSVG(x.b,26)+`<i>${x.v}</i>`:DC.dieSVG(x.a,30)}</span>`).join('')}</div>`;
 /* 막대 판: chips(내 칩, 없으면 null), counts(실제, 없으면 null), opt.max(눈금 최대), opt.theory(N: 이론값 점선), opt.edit(칩 놓기 가능) */
 DC.boardHTML = (st,chips,counts,opt) => {
   opt=opt||{}; const o=DC.outs(st);
@@ -129,9 +129,9 @@ DC.css = `
 .bbtn button{padding:8px 0;font-size:22px;line-height:1;border-radius:10px}
 .bbtn .pl{background:#d9930f}.bbtn .mi{background:#fff;color:#1d2433;border:2px solid #ddd6c8}
 .bbtn .fine{display:flex;gap:3px}.bbtn .fine button{flex:1;padding:9px 0;font-size:16px;border-radius:8px}
-.bbtn .pl1{background:#f3c46b;color:#1d2433}.bbtn .mi1{background:#fff;color:#6b6f78;border:1px solid #ddd6c8}
+.bbtn .pl1{background:#f3c46b;color:#1d2433}.bbtn .mi1{background:#fff;color:#4f4f55;border:1px solid #ddd6c8}
 .board.s2 .bnum{font-size:14px}.board.s2 .blab{font-size:18px}.board.s2 .bbtn button{font-size:19px;padding:7px 0}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#6b6f78;margin-top:8px;align-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:#4f4f55;margin-top:8px;align-items:center}
 .legend i{display:inline-block;width:16px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .legend .lc{border:3px solid #d9930f;background:rgba(255,214,120,.6)}.legend .la{background:#9fb9de}.legend .lo{background:rgba(46,139,87,.75)}.legend .lt{border-top:3px dashed #cf3f54;height:0;width:18px;border-radius:0}
 .die{display:inline-block;vertical-align:middle}
