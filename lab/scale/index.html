@@ -33,6 +33,8 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--body); background: var(--board); color: var(--ink); overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    #root { flex: 1; min-height: 0; }
     button { font-family: inherit; color: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
     button:focus-visible, input:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
     #root { width: 100%; height: 100vh; height: 100dvh; display: flex; }
@@ -44,7 +46,7 @@
       font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .dock-btn:active:not(:disabled), .num-chip:active:not(:disabled), .icon-btn:active, .mini-btn:active, .hint-btn:active, .mode-chip:active { transform: translateY(3px); box-shadow: none; }
-    .dock-btn:disabled, .num-chip:disabled { opacity: 0.4; cursor: not-allowed; }
+    .dock-btn:disabled, .num-chip:disabled { opacity: 0.35; filter: grayscale(1); cursor: not-allowed; }
 
     /* 1. 칠판 머리줄 */
     .header-bar { background: var(--board); color: var(--chalk); --key: var(--board-d); display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 10px; flex-shrink: 0; gap: 8px 14px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); }
@@ -79,7 +81,7 @@
     .goal-sub { font-size: 0.8rem; color: #45544f; margin-top: 3px; line-height: 1.4; }
     .goal-law { font-size: 0.82rem; font-weight: 700; color: #1d5c46; background: #e6f4ec; border-radius: 8px; padding: 4px 8px; margin-top: 5px; line-height: 1.4; }
     .course-strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; flex-shrink: 0; }
-    .course-strip span { font-size: 0.8rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 2px solid #c9d2ce; color: #7a8783; background: #fff; }
+    .course-strip span { font-size: 0.8rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 2px solid #c9d2ce; color: #4f4f55; background: #fff; }
     .course-strip span.on { border-color: var(--ink); color: var(--ink); background: #ffe27a; }
     .course-strip span.done { border-color: #2e8b57; color: #2e8b57; }
     .world-card.course-card { background: #fff3c4; border-width: 3px; }
@@ -215,7 +217,7 @@
     .world-card.here { background: #fff7df; }
     .world-card.here .wn { background: var(--hl); }
     .world-card.clear .wn { background: var(--ok); color: #fff; }
-    .world-card.soon { border-style: dashed; box-shadow: none; color: #7c8a85; cursor: default; background: transparent; }
+    .world-card.soon { border-style: dashed; box-shadow: none; color: #4f4f55; cursor: default; background: transparent; }
     .world-card.soon .wn { border-style: dashed; }
     .legacy-link { background: none; border: none; text-decoration: underline; color: #51615c; font-size: 0.8rem; cursor: pointer; padding: 8px; }
     .menu-list { display: flex; flex-direction: column; gap: 10px; }
@@ -342,7 +344,7 @@
 
     .badge-toast { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--hl); border: 2px solid var(--ink); border-radius: 12px; padding: 9px 16px; font-weight: 700; font-size: 0.92rem; max-width: 92%; width: max-content; text-align: center; cursor: pointer; box-shadow: 0 4px 0 var(--ink); animation: bannerIn 0.25s ease-out; }
     .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .badge-card { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 2px dashed #a9b5b0; color: #6c7a75; }
+    .badge-card { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 2px dashed #a9b5b0; color: #4f4f55; }
     .badge-card.got { border: 2px solid var(--ink); background: #fff7df; color: var(--ink); }
     .badge-card .ico { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 1.05rem; padding-top: 2px; }
     .badge-card.got .ico { background: var(--hl); border-color: var(--ink); }
@@ -426,7 +428,7 @@
       .clear-banner .sub { font-size: 0.9rem; }
       .clear-banner .dock-btn { font-size: 1rem; padding: 10px 16px; }
       .dock-btn { font-size: 0.92rem; padding: 9px 10px; min-height: 46px; }
-      .floating-dock { padding-left: 46px; padding-right: 46px; gap: 6px 2px; }      /* 아래 모서리의 🏠·🎯 단추와 겹치지 않게 */
+      .floating-dock { padding-left: 8px; padding-right: 8px; gap: 6px 2px; }      /* 🏠·🎯 는 이제 위 머리띠 안에 있다 */
       .dock-section { padding: 0 1px; }
       .dock-section.opt-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
       .opt-list .dock-btn.opt { width: 100%; font-size: 0.86rem; padding: 8px 4px; white-space: normal; line-height: 1.25; word-break: keep-all; }
@@ -492,6 +494,30 @@
       .badge-toast { font-size: 16px; }
     }
 
+    /* ── 부스 공통 디자인: 머리띠 안 내 단추, booth-btn 맞춤 ── */
+    .booth-head { flex-shrink: 0; }
+    .head-slot { display: flex; align-items: center; gap: 8px; flex: none; }
+    .head-slot .hb { min-height: 48px; min-width: 48px; padding: 0 16px; border-radius: 999px; border: 0; background: rgba(255,255,255,.2); color: #fff; font: 800 17px var(--booth-font, var(--body)); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .head-slot .hb:active { transform: translateY(2px); }
+    .head-slot .hb-i { font-size: 18px; }
+    .head-slot .hb-stars { font: 800 17px var(--booth-font, var(--body)); color: #fff; white-space: nowrap; padding: 0 4px; }
+    .head-slot .hb > .hb-i + .hb-t { display: none; }
+    @media (min-width: 601px) { .head-slot .hb > .hb-i:has(+ .hb-t) { display: none; } .head-slot .hb > .hb-i + .hb-t { display: inline; } }
+    .legacy-bar { justify-content: flex-start; }
+    .booth-btn.next-btn { width: auto; flex-shrink: 0; }
+    .booth-btn.danger { border-color: #c2412d; color: #c2412d; }
+    .menu-list .booth-btn { width: 100%; }
+    .modal-actions .booth-btn.primary { width: auto; min-width: 140px; }
+    .floating-dock .booth-btn.ghost { background: #f3f1e7; border-color: #f3f1e7; }
+    .floating-dock .booth-btn.ghost:disabled { filter: grayscale(1); }
+    @media (max-width: 600px) {
+      .booth-head .ico, .head-slot .hb-stars, .head-slot .hb-badge { display: none; }
+      .head-slot { gap: 8px; }
+      .head-slot .hb { min-height: 44px; min-width: 44px; width: 44px; padding: 0; font-size: 20px; }
+      .head-slot .hb-i { font-size: 20px; }
+      .clear-banner .booth-btn.next-btn { width: 100%; }
+    }
+
     @keyframes itemDrop { 0% { transform: translateY(-22px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
     @keyframes floatBalloon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes poofAnim { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -513,6 +539,7 @@
   </style>
 </head>
 <body>
+  <header class="booth-head"><span class="ico" aria-hidden="true">⚖️</span><h1>양팔저울 방정식<small id="head-sub">저울로 푸는 일차방정식</small></h1><div class="head-slot" id="head-slot"></div></header>
   <div id="root"></div>
   <noscript>이 학습 도구는 자바스크립트가 켜져 있어야 동작합니다.</noscript>
 
@@ -579,14 +606,15 @@
           osc.start(); osc.stop(t + dur);
         } catch (e) {}
       },
-      select() { this.tone(500, 'sine', 0.06, 600, 0.1); },
-      drop() { this.tone(180, 'triangle', 0.14, 70, 0.25); },
-      float() { this.tone(350, 'sine', 0.16, 650, 0.15); },
-      move() { this.tone(420, 'sine', 0.1, 580, 0.15); },
-      poof() { this.tone(520, 'sawtooth', 0.22, 120, 0.2); },
-      magic() { [440, 554, 659].forEach((f, i) => setTimeout(() => this.tone(f, 'sine', 0.2, null, 0.12), i * 70)); },
-      error() { this.tone(150, 'sawtooth', 0.25, 110, 0.2); },
-      win() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.35, null, 0.2), i * 110)); }
+      booth(n) { if (window.BOOTH && BOOTH.sound) { BOOTH.sound(n); return true; } return false; },   // 부스 공통 효과음 (🔊 로 끄고 켬)
+      select() { if (!this.booth('tap')) this.tone(500, 'sine', 0.06, 600, 0.1); },
+      drop() { if (this.booth('tap')) return; this.tone(180, 'triangle', 0.14, 70, 0.25); },
+      float() { if (this.booth('tap')) return; this.tone(350, 'sine', 0.16, 650, 0.15); },
+      move() { if (this.booth('tap')) return; this.tone(420, 'sine', 0.1, 580, 0.15); },
+      poof() { if (this.booth('tap')) return; this.tone(520, 'sawtooth', 0.22, 120, 0.2); },
+      magic() { if (this.booth('ok')) return; [440, 554, 659].forEach((f, i) => setTimeout(() => this.tone(f, 'sine', 0.2, null, 0.12), i * 70)); },
+      error() { if (this.booth('no')) return; this.tone(150, 'sawtooth', 0.25, 110, 0.2); },
+      win() { if (this.booth('ok')) return; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.35, null, 0.2), i * 110)); }
     };
 
     /* ───────────────────────── 색종이 (외부 라이브러리 없이) ───────────────────────── */
@@ -1283,7 +1311,7 @@
       const newProblem = () => {
         if (course != null) {     // 부스 코스: 다음 문제로, 끝나면 완주 화면
           if (course + 1 < COURSE.length) return startCourse(course + 1);
-          setCourse(null); setView('map'); setModal('courseDone');
+          setCourse(null); setView('map'); setModal('courseDone'); SoundFX.booth('win');
           grantBadges(['course']);
           try { window.BOOTH && BOOTH.stamp('scale', '양팔저울 방정식'); } catch (e) {}
           return;
@@ -1871,18 +1899,24 @@
 
       const tutAllDone = TUTORIAL.every((_, i) => store.tut[i]);
       const nextLabel = course != null ? (course + 1 < COURSE.length ? `다음 문제 (${course + 2}/${COURSE.length}) ▶` : '코스 완주! ▶') : simple ? (mini.lv != null && mini.lv + 1 >= lvList.length ? '월드 완료! 지도로 ▶' : '다음 ▶') : step ? (g.tutIdx < TUTORIAL.length - 1 ? `다음 미션 (${g.tutIdx + 2}/${TUTORIAL.length}) ▶` : 'Stage 1 출발! ▶') : '다음 문제 ▶';
+      // 부스 머리띠(booth-head) 안의 내 단추: 지도 · 별 · 배지 · 메뉴 (🏠·🔊·🎯 는 booth.js 가 넣는다)
+      useEffect(() => {
+        const slot = document.getElementById('head-slot'), sub = document.getElementById('head-sub');
+        if (sub) sub.textContent = view === 'map' ? '저울로 푸는 일차방정식' : (course != null ? `부스 코스 ${course + 1}/${COURSE.length}` : (simple ? REG[g.stage].name : '방정식 연습'));
+        if (!slot) return;
+        render(html`
+          ${view !== 'map' && html`<button class="hb" aria-label="지도" onClick=${() => setView('map')}><span class="hb-i" aria-hidden="true">🗺️</span><span class="hb-t">지도</span></button>`}
+          <span class="hb-stars" title="모은 별">★ ${store.stars}</span>
+          <button class="hb hb-badge" aria-label=${'배지 ' + badgeCount + '개'} onClick=${() => setModal('badges')}>🏅<span class="hb-t"> ${badgeCount}/${BADGES.length}</span></button>
+          <button class="hb" aria-label="메뉴" aria-haspopup="dialog" onClick=${() => { setAskReset(false); setModal('menu'); }}><span class="hb-i" aria-hidden="true">☰</span><span class="hb-t">메뉴</span></button>`, slot);
+      });
       const starRow = n => [1, 2, 3].map(i => html`<span class=${n >= i ? 'star-on' : 'star-off'}>★</span>`);
       const pick = fn => () => { SoundFX.select(); fn(); setMsg(null); };
 
       return html`
         <div class="game-window">
-          <header class="header-bar">
-            ${view === 'map' ? html`<div class="brand">양팔저울 방정식</div>` : html`
-              <div class="head-left">
-                <button class="icon-btn" onClick=${() => setView('map')}>◂ 지도</button>
-                <div class="brand">${simple ? REG[g.stage].name : '방정식 연습'}</div>
-              </div>`}
-            ${view !== 'map' && !simple && html`
+          ${view !== 'map' && !simple && html`
+            <div class="header-bar legacy-bar">
               <nav class="stage-nav" aria-label="스테이지 선택">
                 ${STAGES.filter(s => s.id !== EQ && (!s.adv || store.showAdv || g.stage >= 4)).map(s => html`
                   <button key=${s.id} class=${'stage-pill' + (s.tutorial ? ' tutorial-pill' : '') + (g.stage === s.id && !g.custom ? ' active' : '')}
@@ -1890,14 +1924,9 @@
                     ${s.name}${s.tutorial ? (tutAllDone ? html`<span class="done">✓</span>` : null) : (store.solved[s.id] ? html`<span class="done">✓${store.solved[s.id]}</span>` : null)}
                   </button>`)}
                 ${g.stage < 4 && html`<button class="stage-pill adv-toggle" aria-expanded=${!!store.showAdv} onClick=${() => setStore(s => ({ ...s, showAdv: !s.showAdv }))}>${store.showAdv ? '◂ 도전 접기' : '도전 ▸'}</button>`}
-              </nav>`}
-            <div class="header-stats">
-              <div class="stat-chip" title="모은 별"><span class="star">★</span> ${store.stars}</div>
-              <button class="icon-btn" aria-label=${'배지 ' + badgeCount + '개'} onClick=${() => setModal('badges')}>배지 ${badgeCount}/${BADGES.length}</button>
-              ${view !== 'map' && !simple && html`<button class="icon-btn mobile-only-btn" onClick=${() => setShowNote(true)}>노트 ${g.log.length - 1}</button>`}
-              <button class="icon-btn" aria-haspopup="dialog" onClick=${() => { setAskReset(false); setModal('menu'); }}>메뉴</button>
-            </div>
-          </header>
+              </nav>
+              <button class="icon-btn mobile-only-btn" onClick=${() => setShowNote(true)}>노트 ${g.log.length - 1}</button>
+            </div>`}
 
           ${view === 'map' && html`
             <div class="map-view">
@@ -1986,7 +2015,7 @@
                       ${!step && !simple && html`<div class="sub">${challengeResult || `기울임 ${g.tilts}회 · 조작 ${g.moves}회${g.hintUsed ? ' · 힌트 사용' : ''}`}</div>`}
                     </div>
                     ${!step && !simple && earned < 3 && !g.hintUsed && html`<button class="dock-btn d-xpos" onClick=${handleReset}>별3 재도전</button>`}
-                    <button class="dock-btn d-green pulse-highlight" onClick=${handleNext}>${nextLabel}</button>
+                    <button class="booth-btn primary next-btn" onClick=${handleNext}>${nextLabel}</button>
                   </div>`}
                 ${awaiting && html`
                   <div class="clear-banner open-box" role="group" aria-label="상자 열기">
@@ -2070,22 +2099,22 @@
                         <button key=${n} class="dock-btn tray-btn pick d-pos" aria-label=${`추 ${n}개 올리기`} disabled=${g.eq.done || g.eq.guess !== 0 || g.eq.tried.includes(n)} onClick=${() => eqPick(n)}><i class="gi w"></i><span class="num">${n}</span></button>`)}
                     </div>`}
                   <div class="dock-section">
-                    ${g.eq.mode === 'tap' && html`<button class="dock-btn d-util" disabled=${g.eq.done} onClick=${eqRetry}>처음으로</button>`}
-                    ${g.eq.lv == null && html`<button class="dock-btn d-util" onClick=${newProblem}>새 문제</button>`}
+                    ${g.eq.mode === 'tap' && html`<button class="booth-btn ghost" disabled=${g.eq.done} onClick=${eqRetry}>처음으로</button>`}
+                    ${g.eq.lv == null && html`<button class="booth-btn ghost" onClick=${newProblem}>새 문제</button>`}
                   </div>`}
                 ${isW6 && html`
                   <div class="dock-section opt-list">
                     ${g.w6.opts.map(o => html`
                       <button key=${o.id} class="dock-btn tray-btn opt d-light" disabled=${g.w6.done || !!g.w6.trial || g.w6.tried.includes(o.id)} onClick=${() => w6Choose(o.id)}>${o.label}</button>`)}
                   </div>
-                  ${g.w6.lv == null && html`<div class="dock-section"><button class="dock-btn d-util" onClick=${newProblem}>새 문제</button></div>`}`}
+                  ${g.w6.lv == null && html`<div class="dock-section"><button class="booth-btn ghost" onClick=${newProblem}>새 문제</button></div>`}`}
                 ${isW3 && (g.w3.phase === 'ask' ? html`
                   <div class="dock-section">
                     <span class="dock-label">${g.w3.check ? 'x 는?' : '상자 안에는 추가'}</span>
                     ${g.w3.xOpts.map(n => html`
                       <button key=${n} class="dock-btn tray-btn pick d-xpos" aria-label=${`${n}개`} disabled=${g.w3.done || g.w3.trial != null || g.w3.triedX.includes(n)} onClick=${() => w3Answer(n)}><span class="num">${n}</span></button>`)}
                   </div>
-                  ${g.w3.lv == null && html`<div class="dock-section"><button class="dock-btn d-util" onClick=${newProblem}>새 문제</button></div>`}
+                  ${g.w3.lv == null && html`<div class="dock-section"><button class="booth-btn ghost" onClick=${newProblem}>새 문제</button></div>`}
                 ` : g.w3.mode === 'plan' ? html`
                   ${g.w3.A > 0 ? html`
                     <div class="dock-section">
@@ -2098,7 +2127,7 @@
                       ${g.w3.splitOpts.map(m => html`
                         <button key=${m} class="dock-btn tray-btn pick d-div" aria-label=${`저울 ${m}대로 나누기`} disabled=${!!g.w3.splitShow || g.w3.triedS.includes(m)} onClick=${() => w3Split(m)}><span class="num">${m}대</span></button>`)}
                     </div>`}
-                  ${g.w3.lv == null && html`<div class="dock-section"><button class="dock-btn d-util" onClick=${newProblem}>새 문제</button></div>`}
+                  ${g.w3.lv == null && html`<div class="dock-section"><button class="booth-btn ghost" onClick=${newProblem}>새 문제</button></div>`}
                 ` : html`
                   ${g.w3.a > 0 && html`
                     <div class="dock-section">
@@ -2109,7 +2138,7 @@
                       ${g.w3.splitOpts.map((m, k) => html`
                         <button key=${m} class=${'dock-btn tray-btn d-div' + (g.w3.a === 0 && !g.w3.touched && k === 0 ? ' nudge' : '')} aria-label=${`저울 ${m}대로 나누기`} disabled=${g.w3.N === 1 || !!g.w3.splitShow || g.w3.triedS.includes(m)} onClick=${() => w3Split(m)}>저울 ${m}대로 나누기</button>`)}
                     </div>`}
-                  <div class="dock-section"><button class="dock-btn d-util" onClick=${w3Retry}>처음으로</button></div>`)}
+                  <div class="dock-section"><button class="booth-btn ghost" onClick=${w3Retry}>처음으로</button></div>`)}
                 ${isW2 && (g.w2.phase === 'predict' ? html`
                   <div class="dock-section">
                     <button class="dock-btn tray-btn d-pos" disabled=${g.w2.shown} onClick=${() => w2Predict('>')}>왼쪽이 내려가요</button>
@@ -2117,7 +2146,7 @@
                     <button class="dock-btn tray-btn d-pos" disabled=${g.w2.shown} onClick=${() => w2Predict('<')}>오른쪽이 내려가요</button>
                   </div>
                   ${g.w2.shown && !g.w2.done && html`<div class="dock-section"><button class="dock-btn tray-btn d-light nudge" onClick=${w2Retry}>다시 해 보기</button></div>`}
-                  ${g.w2.lv == null && html`<div class="dock-section"><button class="dock-btn d-util" onClick=${newProblem}>새 문제</button></div>`}
+                  ${g.w2.lv == null && html`<div class="dock-section"><button class="booth-btn ghost" onClick=${newProblem}>새 문제</button></div>`}
                 ` : g.w2.phase === 'weigh' ? html`
                   <div class="dock-section">
                     <span class="dock-label">상자 반대쪽에</span>
@@ -2135,7 +2164,7 @@
                     <div class="dock-section">
                       <button class=${'dock-btn tray-btn link-btn' + (g.w2.linked ? ' on' : '') + (!g.w2.linked && g.w2.A === g.w2.a ? ' nudge' : '')} aria-pressed=${g.w2.linked} disabled=${g.w2.done} onClick=${w2Link}>${g.w2.linked ? '양쪽 묶임' : '양쪽 묶기'}</button>
                     </div>`}
-                  <div class="dock-section"><button class="dock-btn d-util" disabled=${g.w2.done} onClick=${w2Retry}>처음으로</button></div>`)}
+                  <div class="dock-section"><button class="booth-btn ghost" disabled=${g.w2.done} onClick=${w2Retry}>처음으로</button></div>`)}
                 ${simple ? null : !multi ? html`
                   <div class=${'dock-section' + (!targetSide && !locked ? ' needs-select' : '')}>
                     <span class="dock-label">① 대상:</span>
@@ -2164,13 +2193,13 @@
                 ` : html`
                   <div class="dock-section">
                     <button class="dock-btn d-div" disabled=${scales.length >= MAX_SCALES} onClick=${handleAddScale}>빈 저울 더 가져오기 (지금 ${scales.length}대)</button>
-                    <button class="dock-btn d-util" onClick=${cancelSplit}>나누기 취소</button>
+                    <button class="booth-btn ghost" onClick=${cancelSplit}>나누기 취소</button>
                   </div>`}
                 ${!simple && html`
                   <div class="dock-section">
                     <button class="dock-btn d-light" disabled=${animating || !g.past.length || cleared} onClick=${handleUndo}>↩ 되돌리기</button>
-                    <button class="dock-btn d-util" disabled=${animating} onClick=${handleReset}>리셋</button>
-                    ${(!step) && html`<button class="dock-btn d-util" disabled=${animating} onClick=${newProblem}>새 문제</button>`}
+                    <button class="booth-btn ghost" disabled=${animating} onClick=${handleReset}>리셋</button>
+                    ${(!step) && html`<button class="booth-btn ghost" disabled=${animating} onClick=${newProblem}>새 문제</button>`}
                   </div>`}
               </div>
             </main>
@@ -2225,7 +2254,7 @@
                   : html`<div class="preview-row">${fmt(customProb.l)} = ${fmt(customProb.r)}</div>`}
                 ${shareLink && html`<input class="link-box" readonly value=${shareLink} aria-label="문제 링크" onFocus=${e => e.target.select()} />`}
                 <div class="modal-actions">
-                  <button class="dock-btn d-util" onClick=${() => setModal(null)}>취소</button>
+                  <button class="booth-btn ghost" onClick=${() => setModal(null)}>취소</button>
                   <button class="dock-btn d-light" disabled=${!!customProb.error} onClick=${makeLink}>링크 만들기</button>
                   <button class="dock-btn d-pos" disabled=${!!customProb.error} onClick=${applyCustom}>이 문제로 시작</button>
                 </div>
@@ -2250,7 +2279,7 @@
                 <p>저울을 기울이지 않으려고 <b>양쪽에 똑같이</b> 했죠? 그게 바로 중학교 1학년에서 배우는 <b>등식의 성질</b>이에요.</p>
                 <div class="steps">2x + 1 = 7<br /><small>양변에서 1 빼기</small><br />2x = 6<br /><small>양변을 2로 나누기</small><br />x = 3</div>
                 <p>그래서 저울이 없어도 식만 보고 방정식을 풀 수 있어요. 더 해 보고 싶으면 지도에서 다른 단계를 골라 보세요!</p>
-                <div class="modal-actions"><button class="dock-btn d-pos" onClick=${() => setModal(null)}>지도 보기</button></div>
+                <div class="modal-actions"><button class="booth-btn primary" onClick=${() => setModal(null)}>지도 보기</button></div>
               </div>
             </div>`}
 
@@ -2265,7 +2294,7 @@
                       <div><div class="nm">${b.name}</div><div class="how">${b.how}</div></div>
                     </div>`)}
                 </div>
-                <div class="modal-actions"><button class="dock-btn d-pos" onClick=${() => setModal(null)}>닫기</button></div>
+                <div class="modal-actions"><button class="booth-btn primary" onClick=${() => setModal(null)}>닫기</button></div>
               </div>
             </div>`}
 
@@ -2287,7 +2316,7 @@
                   <p style="margin:0;font-size:0.78rem">링크를 복사했어요. 복사가 안 됐다면 아래 주소를 눌러 직접 복사하세요.</p>
                   <input class="link-box" readonly value=${challengeLink} aria-label="도전장 링크" onFocus=${e => e.target.select()} />`}
                 <div class="modal-actions">
-                  <button class="dock-btn d-util" onClick=${() => setModal(null)}>닫기</button>
+                  <button class="booth-btn ghost" onClick=${() => setModal(null)}>닫기</button>
                   <button class="dock-btn d-pos" onClick=${makeChallenge}>도전장 링크 만들기</button>
                 </div>
               </div>
@@ -2303,11 +2332,11 @@
               <div class="modal-card menu-card" role="dialog" aria-label="메뉴" onClick=${e => e.stopPropagation()}>
                 <h3>메뉴</h3>
                 <div class="menu-list">
-                  <button class="dock-btn d-light" onClick=${() => setStore(s => ({ ...s, muted: !s.muted }))}>${store.muted ? '소리 켜기' : '소리 끄기'}</button>
-                  <button class="dock-btn d-light" onClick=${() => setModal('help')}>도움말</button>
+                  <button class="booth-btn" onClick=${() => setModal('badges')}>🏅 내 배지 보기 (${badgeCount}/${BADGES.length})</button>
+                  <button class="booth-btn" onClick=${() => setModal('help')}>도움말</button>
                   ${askReset
-                    ? html`<button class="dock-btn d-neg" onClick=${resetRecords}>정말 지울까요? 한 번 더 누르면 지워져요</button>`
-                    : html`<button class="dock-btn d-util" onClick=${() => setAskReset(true)}>초기화 (처음부터 다시)</button>`}
+                    ? html`<button class="booth-btn danger" onClick=${resetRecords}>정말 지울까요? 한 번 더 누르면 지워져요</button>`
+                    : html`<button class="booth-btn ghost" onClick=${() => setAskReset(true)}>초기화 (처음부터 다시)</button>`}
                 </div>
                 <div class="menu-small">
                   <button onClick=${() => { setShareLink(''); setModal('custom'); setView('play'); }}>문제 만들기</button>
@@ -2315,7 +2344,7 @@
                   <button aria-pressed=${!!store.openAll} onClick=${() => setStore(st => ({ ...st, openAll: !st.openAll }))}>${store.openAll ? '레벨 잠그기' : '모든 레벨 열기'}</button>
                   <button disabled=${view === 'map' || simple || !!step || !cleared} title="방정식 연습에서 문제를 푼 직후에 보낼 수 있어요" onClick=${() => { setChallengeLink(''); setModal('challenge'); }}>도전장 보내기</button>
                 </div>
-                <div class="modal-actions"><button class="dock-btn d-pos" onClick=${() => setModal(null)}>닫기</button></div>
+                <div class="modal-actions"><button class="booth-btn primary" onClick=${() => setModal(null)}>닫기</button></div>
               </div>
             </div>`}
 
@@ -2339,7 +2368,7 @@
                   ${[['auto', '자동 (풀수록 줄어듦)'], ['full', '항상 자세히'], ['none', '항상 스스로']].map(([v, label]) => html`
                     <button key=${v} class=${'mode-chip' + (store.helpMode === v ? ' active' : '')} aria-pressed=${store.helpMode === v} onClick=${() => setStore(s => ({ ...s, helpMode: v }))}>${label}</button>`)}
                 </div>
-                <p style="margin:6px 0 12px;font-size:0.78rem;color:#64748b">자동: 스테이지마다 처음 3문제는 방법까지, 다음 3문제는 목표만, 그다음부터는 안내 없이 풉니다. 막히면 [힌트] 버튼으로 한 단계씩 펼칠 수 있어요. (힌트를 쓴 문제는 ★ 최대 2개)</p>
+                <p style="margin:6px 0 12px;font-size:0.9rem;color:#4f4f55">자동: 스테이지마다 처음 3문제는 방법까지, 다음 3문제는 목표만, 그다음부터는 안내 없이 풉니다. 막히면 [힌트] 버튼으로 한 단계씩 펼칠 수 있어요. (힌트를 쓴 문제는 ★ 최대 2개)</p>
                 <p style="margin:0"><b>선생님께:</b> [문제 만들기]에서 만든 문제는 [링크 만들기]로 학생에게 그대로 보낼 수 있어요. 별·기록은 이 기기의 브라우저에만 저장됩니다.</p>
                 <div class="modal-actions">
                   <button class="dock-btn d-neg" onClick=${resetRecords}>내 기록 지우기</button>
