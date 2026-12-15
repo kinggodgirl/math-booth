@@ -47,6 +47,11 @@ h1{font-size:44px;font-weight:900;text-align:center}
 .die.spin{animation:spin .45s ease-out}
 @keyframes spin{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
 .rollsum{margin-top:14px}
+.stab{display:grid;grid-template-columns:repeat(7,40px);gap:3px}
+.stab div{height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:"Times New Roman",serif;font-weight:700;font-size:19px}
+.stab .sh{color:var(--muted)}
+.stab .sc{background:#fff;border:1px solid var(--line);cursor:pointer}
+.stab .sc.on{background:#f0c94a;border-color:#b8730a}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
 </style>
 </head>
@@ -59,7 +64,7 @@ h1{font-size:44px;font-weight:900;text-align:center}
   <div class="card"><h2>누구와 할까요?</h2>
     <div class="opts" data-k="who"><button data-v="pvp" class="sel"><b>👥 두 사람</b><small>패드 하나로 번갈아</small></button><button data-v="cpu"><b>🤖 컴퓨터와</b><small>혼자 왔을 때</small></button></div></div>
   <div class="card"><h2>어떤 대결?</h2>
-    <div class="opts" data-k="st"><button data-v="1" class="sel"><b>눈 대결</b><small>주사위 한 개의 눈 (1~6) · 12번</small></button><button data-v="2"><b>합 대결</b><small>두 주사위 눈의 합 (1~12) · 33번</small></button></div></div>
+    <div class="opts" data-k="st"><button data-v="2" class="sel"><b>합 대결 ⭐</b><small>두 주사위 눈의 합 (1~12) · 33번</small></button><button data-v="1"><b>눈 대결</b><small>주사위 한 개의 눈 (1~6) · 12번</small></button></div></div>
   <div class="card"><h2>방법</h2>
     <p>① 굴리는 횟수만큼 칩을 받아, 어떤 수가 몇 번 나올지 생각해서 칸에 놓아요. (상대에게는 끝날 때까지 안 보여요)</p>
     <p>② 주사위를 굴려서 나온 수 칸에 내 칩이 남아 있으면 ✔ 하나!</p>
@@ -89,20 +94,19 @@ h1{font-size:44px;font-weight:900;text-align:center}
 <script>
 document.head.insertAdjacentHTML('beforeend','<style>'+DC.css+'</style>');
 const $ = id => document.getElementById(id);
-const OPT = {who:'pvp', st:'1'};
+const OPT = {who:'pvp', st:'2'};
 document.querySelectorAll('.opts').forEach(box=>box.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; OPT[box.dataset.k]=b.dataset.v; [...box.children].forEach(x=>x.classList.toggle('sel',x===b)); }));
 function show(id){ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); scrollTo(0,0); }
 function overlay(h){ $('ovCard').innerHTML=h; $('ov').classList.add('on'); }
 function hideOv(){ $('ov').classList.remove('on'); }
 
-let G=null, DRAFT=null, timer=null;
+let G=null, DRAFT=null, timer=null, PLAYED=0;   // PLAYED: 이번에 끝낸 판 수 (첫 판에는 전략 그림을 숨겨 스스로 생각하게)
 const NAMES={pvp:['🔴 빨강','🔵 파랑'], cpu:['🙂 나','🤖 컴퓨터']};
 function startGame(){
   clearTimeout(timer);
   const st=+OPT.st, n=DC.duelN(st)[0];
   G={st, n, R:DC.rows(st,n), who:OPT.who, names:NAMES[OPT.who], c:[null,null], list:[], k:0, bot:null};
-  if(G.who==='cpu'){ G.bot=DC.botPlan(st,n); G.c[1]=G.bot.c; }
   place(0);
 }
 function place(p){
@@ -113,15 +117,18 @@ function renderPlace(){
   const p=G.placing, st=G.st, n=G.n, left=n-DC.sum(DRAFT);
   $('placeCard').innerHTML=`<h2><span class="who p${p}">${G.names[p]}</span>: 칩 ${n}개를 놓으세요</h2>
     <p class="muted">${st===2?'두 주사위 눈의 합':'주사위 눈'}이 몇 번 나올지 생각해서 칸을 눌러 칩을 놓아요. 다시 누르면 빠져요.${G.who==='pvp'?' 상대는 보지 마세요! 🙈':''}</p>
-    <p style="margin-top:8px;font-weight:700">🧭 전략 그림을 누르면 그 모양대로 놓여요 (고친 뒤 칸을 눌러 바꿔도 돼요)</p>
-    ${DC.stratPics(st,n,G.sp,'pickStrat')}
+    <p style="margin-top:6px" class="muted">👆 칸을 누르면 그 높이까지 칩이 쌓여요. 맨 위 칩을 다시 누르면 하나 빠져요.</p>
+    ${PLAYED ? `<p style="margin-top:8px;font-weight:700">🧭 전략 그림을 누르면 그 모양대로 놓여요 (고친 뒤 칸을 눌러 바꿔도 돼요)</p>
+    ${DC.stratPics(st,n,G.sp,'pickStrat')}` : `<p class="think" style="margin-top:8px">🤔 첫 판은 <b>스스로 생각해서</b> 놓아 보세요. ${st===2?'합이 1부터 12까지 모두 똑같이 잘 나올까요?':'어떤 눈이 더 잘 나올까요?'} (한 판을 마치면 전략 그림이 열려요)</p>`}
     <div id="tabw" style="margin-top:12px">${DC.tableHTML(st,G.R,DRAFT,null,{edit:true})}</div>
     <div class="left"><span class="big ${left?'':'full'}">${left?`남은 칩 ${left}개`:'✔ 다 놓았어요'}</span><span class="sp"></span>
       <button class="ghost" onclick="DRAFT=DRAFT.map(()=>0);G.sp=null;renderPlace()">모두 지우기</button>
       <button class="acc" ${left?'disabled':''} onclick="placeDone()">놓기 끝 ▶</button></div>`;
   $('tabw').querySelectorAll('.dcell').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i, r=+el.dataset.r;
-    if(r<DRAFT[i]) DRAFT[i]--; else if(DC.sum(DRAFT)>=n) return; else if(DRAFT[i]<G.R) DRAFT[i]++;
+    let t = r+1===DRAFT[i] ? r : r+1;                     // 누른 높이까지 채우기 (맨 위를 다시 누르면 하나 빼기)
+    t = Math.min(t, DRAFT[i] + n - DC.sum(DRAFT), G.R);   // 남은 칩·표 높이만큼만
+    if(t===DRAFT[i]) return; DRAFT[i]=t;
     renderPlace(); });
 }
 function pickStrat(id){ G.sp=id; DRAFT=DC.fitRows(DC.stratChips(id,G.st,G.n),G.R,G.st); renderPlace(); }
@@ -131,7 +138,13 @@ function placeDone(){
     overlay(`<div style="font-size:72px">🔄</div><h2>패드를 <span class="who p1">${G.names[1]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${G.names[0]}의 칩은 끝날 때까지 가려져요.</p><button class="full" onclick="hideOv();place(1)">${G.names[1]} 준비 완료</button>`);
     return;
   }
+  if(G.who==='cpu') G.c[1]=(G.bot=botDiff(G.st,G.n,G.c[0])).c;
   startRoll();
+}
+/* 컴퓨터 전략은 손님과 똑같은 모양이 되지 않게 (똑같으면 반드시 비겨서 비교가 안 됨) */
+function botDiff(st,n,mine){
+  let b; for(let k=0;k<30;k++){ b=DC.botPlan(st,n); if(b.c.some((x,i)=>x!==mine[i])) break; }
+  return b;
 }
 function startRoll(){
   G.list=[]; G.k=0; $('endBox').innerHTML=''; $('auto').checked=false;
@@ -167,7 +180,36 @@ function manyRolls(k){
   $('manyBox').innerHTML=`<div style="--bh:110px">${DC.boardHTML(st,null,c,{max:Math.max(...c),theory:k})}</div>
     <p class="muted" style="margin-top:6px">${k.toLocaleString()}번 중 가장 많이 나온 수: <b>${o[c.indexOf(Math.max(...c))]}</b> · 막대가 점선(이론값)에 아주 가까워졌나요?</p>`;
 }
+/* 기대 횟수 = 굴린 횟수 × 확률 */
+function expect(st,n){ return DC.outs(st).map(v=> st===2 ? n*Math.max(0,6-Math.abs(v-7))/36 : n/6); }
+/* 손님이 놓은 칩을 기대 횟수와 비교해 한두 줄로 짚어 주기 */
+function feedback(){
+  const st=G.st, n=G.n, o=DC.outs(st), E=expect(st,n), unit=st===2?'합 ':'눈 ', f=x=>(Math.round(x*10)/10).toString();
+  const ps = G.who==='cpu' ? [0] : [0,1];
+  const lines = ps.map(p=>{
+    const c=G.c[p], who=`<span class="who p${p}">${G.names[p]}</span>`, out=[];
+    const i1=o.indexOf(1);
+    if(st===2 && c[i1]) out.push(`합 <b>1</b>에 칩 ${c[i1]}개를 놓았어요. 두 주사위의 합은 가장 작아도 2라서 합 1은 <b>절대 나올 수 없어요</b> (확률 0).`);
+    const d=c.map((x,i)=>x-E[i]);
+    const hi=d.indexOf(Math.max(...d.map((x,i)=>st===2&&i===i1?-99:x))), lo=d.indexOf(Math.min(...d));
+    if(d[hi]>=2) out.push(`${unit}<b>${o[hi]}</b>에 칩 ${c[hi]}개를 놓았는데, ${n}번 굴리면 평균 <b>${f(E[hi])}번</b>쯤 나와요.`);
+    if(d[lo]<=-2) out.push(`${unit}<b>${o[lo]}</b>은 평균 <b>${f(E[lo])}번</b>쯤 나오는데 칩이 ${c[lo]}개뿐이었어요.`);
+    if(!out.length) out.push('기대 횟수와 아주 비슷하게 놓았어요! 확률을 잘 생각했네요 👍');
+    return `<p style="margin-top:4px">${who}: ${out.join(' ')}</p>`;
+  });
+  return `<div class="think" style="margin-top:12px"><b>🧐 내 칩 돌아보기</b> <span class="muted">(평균 = ${n} × 확률)</span>${lines.join('')}</div>`;
+}
+/* 두 주사위 합 표 (6×6): 칸을 누르면 같은 합인 칸이 모두 빛나요 */
+function sumTable(){
+  let h='<div class="stab"><div class="sh">+</div>'+[1,2,3,4,5,6].map(b=>`<div class="sh">${b}</div>`).join('');
+  for(let a=1;a<=6;a++){ h+=`<div class="sh">${a}</div>`; for(let b=1;b<=6;b++) h+=`<div class="sc ${a+b===7?'on':''}" data-s="${a+b}" onclick="pickSum(${a+b})">${a+b}</div>`; }
+  return `<p style="margin-top:10px;font-weight:700">👆 표의 칸을 눌러 보세요. 같은 합이 몇 칸인지 세면 확률이 보여요.</p>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px">${h}</div><div id="sumMsg" style="font-size:20px">${sumMsg(7)}</div></div>`;
+}
+function sumMsg(s){ const k=6-Math.abs(s-7); return `합 <b>${s}</b>: <b>${k}칸</b> → 확률 <b>${k}/36</b>${s===7?'<br><span class="muted">(3, 4)와 (4, 3)은 다른 칸이에요!</span>':''}`; }
+function pickSum(s){ document.querySelectorAll('.stab .sc').forEach(x=>x.classList.toggle('on',+x.dataset.s===s)); $('sumMsg').innerHTML=sumMsg(s); }
 function endGame(){
+  PLAYED++;
   const st=G.st, h=[0,1].map(p=>DC.sum(DC.hits(st,G.c[p],G.list)));
   const w = h[0]>h[1]?0:h[1]>h[0]?1:null;
   const cnt=DC.counts(st,G.list);
@@ -178,14 +220,16 @@ function endGame(){
     ${G.bot?`<p class="muted" style="text-align:center">컴퓨터의 전략: ${G.bot.name}</p>`:''}
     <div style="text-align:center;font-size:16px"><span>✔ 맞힌 주사위</span> · <span style="color:var(--x)">✖ 놓친 주사위 (그 칸에 칩이 모자랐어요)</span></div>
     <div class="rollsum"><b>실제로 나온 횟수</b> <span class="muted">(점선: 이론상 기대 횟수 = ${G.n} × 확률)</span><div style="--bh:110px">${DC.boardHTML(st,null,cnt,{max:Math.max(3,...cnt),theory:G.n})}</div></div>
+    ${feedback()}
     <div class="booth-learn"><b class="t">💡 오늘의 수학 · 확률</b>${st===2
       ? '두 주사위의 합이 7이 되는 경우는 (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)의 <b>6가지</b>로 가장 많아요. 그래서 확률이 6/36로 가장 커요. 합 2와 12는 1가지뿐이고, 합 1은 일어나지 않아요.'
-      : '주사위의 각 눈이 나올 확률은 모두 <b>1/6</b>로 같아요. 그래서 칩을 고르게 놓는 것이 유리해요. 하지만 12번은 적은 횟수라 운도 크게 작용해요.'}</div>
+      : '주사위의 각 눈이 나올 확률은 모두 <b>1/6</b>로 같아요. 그래서 칩을 고르게 놓는 것이 유리해요. 하지만 12번은 적은 횟수라 운도 크게 작용해요.'}${st===2?sumTable():''}</div>
     <div class="card" style="margin-top:12px;background:#f7f9fc"><b>🔬 아주 많이 굴리면?</b> <span class="muted">한 판은 운이지만, 많이 굴리면 확률이 보여요.</span>
       <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap">${[100,1000,10000].map(k=>`<button class="ghost" onclick="manyRolls(${k})">${k.toLocaleString()}번 굴리기</button>`).join('')}</div>
-      <div id="manyBox"></div></div>
+      <div id="manyBox"></div>
+      <p class="muted" style="margin-top:6px">🎰 이번 판에 ${st===2?'합 7':'6'}이 적게 나왔다고 다음 판에 더 나오지는 않아요. 주사위는 지난 결과를 기억하지 못하거든요!</p></div>
     <div class="think">🤔 ${st===2?'많이 나온 합은 무엇인가요? 왜 그 합이 많이 나올까요? (합이 7이 되는 경우를 세어 보세요)':'두 사람의 칩 모양을 비교해 보세요. 한 칸에 많이 몰아 놓으면 어떻게 될까요?'}</div>
-    <div style="display:flex;gap:10px;margin-top:14px"><button class="ghost full" onclick="show('sSetup')">처음으로</button><button class="acc full" onclick="startGame()">🔁 한 판 더</button></div></div>`;
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="ghost full" onclick="PLAYED=0;show('sSetup')">처음으로</button><button class="acc full" onclick="startGame()">🔁 한 판 더</button></div></div>`;
   $('endBox').scrollIntoView({behavior:'smooth'});
 }
 </script>
