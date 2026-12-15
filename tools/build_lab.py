@@ -6,7 +6,7 @@
 - sector, monty, probability: 부스용으로 새로 짰다. 이 스크립트에 없다.
 - polyhedron, scale: lab/<이름>/index.html 을 직접 고쳤다. 다시 빌드하면 고친 내용이 사라지므로
   이름을 직접 적고 --force 를 붙여야만 다시 만든다.  예) python3 build_lab.py ../src polyhedron --force"""
-import json, os, re, shutil, sys
+import json, os, re, shutil, sys, textwrap
 
 SRC = sys.argv[1]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab')
@@ -19,7 +19,7 @@ APPS = {
               '<b>+</b>를 눌러 다른 다각형으로도 돌거나 모아 보세요. 꼭짓점을 끌어 모양을 바꿔도 돼요. 합이 달라지나요?',
               '<b>확인 문제</b>를 2개 맞혀 보세요.',
               '👩‍🏫 선생님과 함께 도전: <b>응용</b>에서 별다각형을 모아 보세요. 꺾은 각의 합은? (교과서 밖 내용)'],
-    open=False, extra='exterior.js',
+    open=False, extra='exterior.js', split=True,   # split: index.html 에서 tailwind.css·style.css·app.js 를 따로 뺌
     css='button[onclick="openPpt()"],#btn-board{display:none!important}',
     # 같은 저장소 안의 내각의 합 탐구실: 부스 버튼과 '외각의 합으로' 돌아가기만 붙임
     sub={'interior/index.html': '<style>#btn-board,button[onclick="toggleFullscreen()"],#app > header .w-8.h-8{display:none!important}'
@@ -45,6 +45,30 @@ APPS = {
   # monty(몬티홀)는 부스용으로 새로 짰으므로 여기 없음 (lab/monty 직접 수정)
   # probability(확률 체험)는 부스용으로 새로 짰으므로 이 스크립트로 다시 만들지 않음 (덮어쓰기 방지)
 }
+
+def split_files(path):
+    """원래 앱의 한 파일(index.html)을 고치기 쉽게 나눈다: 큰 <style> → tailwind.css·style.css, 큰 <script> → app.js.
+    동작은 그대로(같은 자리에서 같은 순서로 불러옴). 부스용으로 붙인 짧은 <style>·<script>는 그대로 둔다."""
+    d = os.path.dirname(path); s = open(path, encoding='utf-8').read(); used = set()
+    def name(base, ext):
+        n, k = f'{base}.{ext}', 2
+        while n in used: n, k = f'{base}{k}.{ext}', k + 1
+        used.add(n); return n
+    def style(m):
+        body = m.group(2)
+        if len(body) < 2000: return m.group(0)
+        n = name('tailwind' if 'tailwind' in m.group(1) else 'style', 'css')
+        open(os.path.join(d, n), 'w', encoding='utf-8').write(textwrap.dedent(body).strip('\n') + '\n')
+        return f'<link rel="stylesheet" href="{n}">'
+    def script(m):
+        body = m.group(2)
+        if 'src=' in m.group(1) or len(body) < 2000: return m.group(0)
+        n = name('app', 'js')
+        open(os.path.join(d, n), 'w', encoding='utf-8').write(textwrap.dedent(body).strip('\n') + '\n')
+        return f'<script src="{n}"></script>'
+    s = re.sub(r'<style([^>]*)>(.*?)</style>', style, s, flags=re.S)
+    s = re.sub(r'<script([^>]*)>(.*?)</script>', script, s, flags=re.S)
+    open(path, 'w', encoding='utf-8').write(s)
 
 def build(slug, a):
     src = os.path.join(SRC, a['repo']); dst = os.path.join(OUT, slug)
@@ -75,6 +99,8 @@ def build(slug, a):
         q = os.path.join(dst, rel); t = open(q, encoding='utf-8').read()
         j = t.lower().rfind('</body>'); t = t[:j] + '\n<!-- 부스용 -->\n' + sub_inject + t[j:]
         open(q, 'w', encoding='utf-8').write(t)
+    if a.get('split'):   # 한 파일에 몰린 CSS·JS를 따로 빼기 (부스용 코드를 붙인 뒤에 함)
+        for rel in ['index.html', *a.get('sub', {})]: split_files(os.path.join(dst, rel))
     print('ok', slug)
 
 args = [x for x in sys.argv[2:] if not x.startswith('--')]

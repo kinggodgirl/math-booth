@@ -1,0 +1,67 @@
+* {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.font-mono-num {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+/* 수업용 밝은 화면 하나로 고정 (어두운 테마에서도 같은 모습) */
+:root { color-scheme: light; --page-bg: #F8FAFC; --ink: #0F172A; }
+html, body { height: 100%; }
+body { background: var(--page-bg); color: var(--ink); }
+@media (max-width: 1023px) { html, body { height: auto; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+button:focus-visible, input:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+/* 칠판 모드: 화면 전체 글자·버튼을 키움 (rem 기준) */
+html { font-size: 16px; }
+html.board { font-size: clamp(15px, 1.04vw, 24px); }
+.section-label { font-size: 0.75rem; font-weight: 800; color: #475569; letter-spacing: 0.02em; }
+.icon { display: inline-block; flex-shrink: 0; }
+#modal-backdrop { background: rgba(15, 23, 42, 0.55); }
+.choice-btn { transition: transform .12s ease, background-color .15s ease, border-color .15s ease; }
+.choice-btn:active { transform: scale(0.97); }
+.rule-cell { cursor: pointer; }
+.rule-cell.hidden-val { color: #64748B; background: repeating-linear-gradient(45deg, #E2E8F0 0 8px, #F1F5F9 8px 16px); }
+.bg-math-grid {
+    background-color: #F8FAFC;
+    background-image: 
+        radial-gradient(#CBD5E1 1.25px, transparent 1.25px),
+        linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+    background-size: 24px 24px, 96px 96px, 96px 96px;
+    background-position: -1px -1px;
+}
+input[type=range].gather-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    outline: none;
+}
+input[type=range].gather-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: #0F172A;
+    cursor: pointer;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+input[type=range].gather-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: #2563EB;
+}
+@keyframes pulseBorder {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+.pulse-highlight {
+    animation: pulseBorder 1.6s infinite ease-in-out;
+}
