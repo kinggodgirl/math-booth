@@ -394,6 +394,51 @@
       .badge-grid { grid-template-columns: 1fr; }
     }
 
+    /* 폰용 날씬한 저울: 팔 320px, 접시 150px (가운데 310px는 그대로) */
+    .scale-area.slim .scale-beam { left: 150px; width: 320px; }
+    .scale-area.slim .plate-wrapper { width: 150px; }
+    .scale-area.slim .plate-wrapper.left { left: -75px; }
+    .scale-area.slim .plate-wrapper.right { right: -75px; }
+    .scale-area.slim .plate, .scale-area.slim .items-box { width: 146px; }
+    .scale-area.slim .scale-base { left: 230px; width: 160px; }
+
+    /* 폰 (600px 이하): 글씨 키우고, 위쪽을 한 줄로 줄여 저울 자리를 넓힌다 */
+    @media (max-width: 600px) {
+      .header-bar { flex-wrap: nowrap; padding: 6px 8px; }
+      .head-left { min-width: 0; flex: 1; }
+      .head-left .brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .header-stats { width: auto; flex-shrink: 0; gap: 5px; }
+      .icon-btn { padding: 0 9px; font-size: 0.85rem; }
+      .equation-hud { font-size: 1.7rem; }
+      .goal-badge { font-size: 0.78rem; }
+      .goal-title { font-size: 1.02rem; line-height: 1.4; }
+      .goal-sub { font-size: 0.88rem; }
+      .goal-law { font-size: 0.9rem; }
+      .course-strip { gap: 4px; flex-wrap: nowrap; }
+      .course-strip span { font-size: 0.85rem; padding: 6px 9px; }
+      .course-strip span:not(.on) { font-size: 0; padding: 0; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
+      .course-strip span:not(.on)::before { content: attr(data-n); font-size: 0.85rem; }
+      .course-strip span.done:not(.on)::before { content: '✓'; }
+      .lv-strip { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 2px 4px 4px; scrollbar-width: none; align-self: stretch; width: 100%; max-width: 100%; }
+      .lv-strip::-webkit-scrollbar { display: none; }
+      .lv-strip .lv { flex-shrink: 0; min-width: 40px; height: 40px; font-size: 0.95rem; }
+      .clear-banner .main { font-size: 1.1rem; }
+      .clear-banner .sub { font-size: 0.9rem; }
+      .clear-banner .dock-btn { font-size: 1rem; padding: 10px 16px; }
+      .dock-btn { font-size: 0.92rem; padding: 9px 10px; min-height: 46px; }
+      .floating-dock { padding-left: 46px; padding-right: 46px; gap: 6px 2px; }      /* 아래 모서리의 🏠·🎯 단추와 겹치지 않게 */
+      .dock-section { padding: 0 1px; }
+      .dock-section.opt-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+      .opt-list .dock-btn.opt { width: 100%; font-size: 0.86rem; padding: 8px 4px; white-space: normal; line-height: 1.25; word-break: keep-all; }
+      .world-card { padding: 12px; }
+      .world-card .wt { font-size: 1.15rem; }
+      .world-card .ws { font-size: 0.9rem; }
+      .world-card .wgo { font-size: 0.85rem; }
+      .map-view { padding-bottom: 90px; }
+      .badge-toast { top: auto; bottom: 150px; }
+      .modal-card { max-height: 86vh; overflow-y: auto; }
+    }
+
     @keyframes itemDrop { 0% { transform: translateY(-22px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
     @keyframes floatBalloon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes poofAnim { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -934,9 +979,10 @@
 
     /* ───────────────────────── 저울 그림 ───────────────────────── */
     const BASE_W = 620, BASE_H = 380;
+    const SLIM_X = 72, SLIM_W = 476;      // 폰: 팔 320px·접시 150px로 줄인 저울의 그림 범위 (72~548)
     const MINI_CROP = 90;   // 작은 저울은 위쪽 빈 공간을 잘라 내고 그린다
 
-    function ScaleView({ left, right, secret, tilt, cleared, poof, temp = ZERO_TEMP, onItem, gift, roleTags, scale = 1, crop = 0, mark = true, fly = ZERO_TEMP, groups = null, mine = null, held = false, lock = null, sign = null, planTags = null, exprTags = null, cover = false, hl = null, seeBox = null }) {
+    function ScaleView({ left, right, secret, tilt, cleared, poof, temp = ZERO_TEMP, onItem, gift, roleTags, scale = 1, crop = 0, mark = true, fly = ZERO_TEMP, groups = null, mine = null, held = false, lock = null, sign = null, planTags = null, exprTags = null, cover = false, hl = null, seeBox = null, slim = false }) {
       const renderItems = (plate, side) => {
         const items = [];
         const opened = cleared && plate.x === 1 && plate.num === 0;
@@ -986,8 +1032,8 @@
             ${roleTags[side] === 'x' ? `목표: ${gift ? '상자' : 'x'} 1개만 남기기` : '목표: 숫자만 남기기'}</div>`}
         </div>`;
       return html`
-        <div class="scale-sizer" style=${{ width: BASE_W * scale + 'px', height: (BASE_H - crop) * scale + 'px' }}>
-          <div class="scale-area" style=${{ top: -crop * scale + 'px', transform: `scale(${scale})` }}>
+        <div class="scale-sizer" style=${{ width: (slim ? SLIM_W : BASE_W) * scale + 'px', height: (BASE_H - crop) * scale + 'px' }}>
+          <div class=${'scale-area' + (slim ? ' slim' : '')} style=${{ top: -crop * scale + 'px', left: (slim ? -SLIM_X * scale : 0) + 'px', transform: `scale(${scale})` }}>
             <div class="scale-beam" style=${{ transform: `rotate(${tilt}deg)` }}>
               <div class="scale-pointer"></div>
               <div class="scale-center-cap"></div>
@@ -1105,6 +1151,8 @@
       const undoRef = useRef(null), closeRef = useRef(null);
 
       useEffect(() => { saveStore(store); SoundFX.muted = !!store.muted; }, [store]);
+      // 폰: 레벨 줄이 옆으로 넘치면 지금 레벨이 보이게 굴린다
+      useEffect(() => { const el = document.querySelector('.lv-strip .lv.on'), bar = el && el.parentElement; if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = el.offsetLeft - bar.clientWidth / 2 + el.offsetWidth / 2; }, [g.pid, view]);
 
       // 저울 영역의 실제 크기를 재서 배율을 정한다 (폭·높이 둘 다 넘치지 않게)
       useLayoutEffect(() => {
@@ -1140,6 +1188,7 @@
       const isW2 = g.stage === W2 && !!g.w2;
       const isW3 = (g.stage === W3 || g.stage === W4 || g.stage === W5) && !!g.w3;     // 상자 월드(3·4·5)
       const isW6 = g.stage === W6 && !!g.w6;
+      const slimS = box.w < 560;      // 폰: 저울을 날씬하게 그려 더 크게
       const simple = isEq || isW2 || isW3 || isW6;          // 새 방식(월드): 화면을 단순하게 쓴다
       const mini = isEq ? g.eq : (isW2 ? g.w2 : (isW3 ? g.w3 : (isW6 ? g.w6 : null)));
       const atGoal = !simple && !step && !multi && !animating && balanced && solvedForm;
@@ -1575,7 +1624,7 @@
         if (showTilt) setTimeout(() => setG(cur => cur.pid !== pid || !cur.w6 || !cur.w6.trial ? cur : withW6(cur, { ...cur.w6, trial: null })), 2000);
       };
       const w6Show = isW6 && g.w6.b <= 12 && (g.w6.scale === 'always' || g.w6.peek || !!g.w6.trial || (g.w6.done && g.w6.scale !== 'never'));
-      const w6F = isW6 ? clamp(Math.min(box.w / (BASE_W + 20), (box.h - 30 - (g.w6.lines.length + (g.w6.done ? 1 : 0)) * 50) / (BASE_H - MINI_CROP)), 0.2, 0.7) : 0.4;
+      const w6F = isW6 ? clamp(Math.min(box.w / ((slimS ? SLIM_W : BASE_W) + 20), (box.h - 30 - (g.w6.lines.length + (g.w6.done ? 1 : 0)) * 50) / (BASE_H - MINI_CROP)), 0.2, 0.7) : 0.4;
       const w6ClearText = isW6 ? `풀었어요! x = ${g.w6.x}` : '', w6Why = isW6 ? `검산: ${checkText}` : '';
 
       const miniClearText = isEq ? eqClearText : isW3 ? w3ClearText : isW6 ? w6ClearText : w2ClearText, miniWhy = isEq ? eqWhy : isW3 ? w3Why : isW6 ? w6Why : w2Why;
@@ -1718,7 +1767,7 @@
       })() : null;
 
       /* ── 저울 배율 ── */
-      const mainScale = clamp(Math.min(box.w / (BASE_W + 10), (box.h - 26) / BASE_H), 0.3, 1.15);
+      const mainScale = clamp(Math.min(box.w / ((slimS ? SLIM_W : BASE_W) + 10), (box.h - 26) / BASE_H), 0.3, 1.15);
       const miniScale = (() => {
         if (!scales) return 0.4;
         const n = scales.length;
@@ -1830,7 +1879,7 @@
               <div class="canvas-hud">
                 <div class=${'goal-guide-card ' + (guide.kind === 'tutorial' ? 'tutorial-card' : guide.kind === 'split' ? 'split-card' : guide.kind === 'warn' ? 'warn-card' : guide.kind === 'solo' ? 'solo-card' : '')} aria-live="polite">
                   <div class="goal-text">
-                    <div class="goal-badge">${course != null ? `🎯 부스 코스 ${course + 1}/${COURSE.length} · ` : ''}${guide.badge}</div>
+                    <div class="goal-badge">${course != null && guide.kind !== 'warn' ? `🎯 부스 코스 ${course + 1}/${COURSE.length}` : guide.badge}</div>
                     <div class="goal-title">${guide.title}</div>
                     ${guide.sub && html`<div class="goal-sub">${guide.sub}</div>`}
                     ${canHint && html`<button class="hint-btn" onClick=${showHint}>${help === 0 && fullGuide.kind !== 'warn' ? '힌트: 지금 목표 보기' : '힌트: 방법 보기'}${g.hintUsed ? '' : ' (쓰면 ★ 최대 2개)'}</button>`}
@@ -1860,7 +1909,7 @@
 
               ${simple && course != null && html`
                 <div class="course-strip" aria-label="부스 코스 진행">
-                  ${COURSE.map((c, i) => html`<span key=${i} class=${i === course ? 'on' : (i < course ? 'done' : '')}>${i < course ? '✓ ' : ''}${i + 1}. ${c.name}</span>`)}
+                  ${COURSE.map((c, i) => html`<span key=${i} data-n=${i + 1} class=${i === course ? 'on' : (i < course ? 'done' : '')}>${i < course ? '✓ ' : ''}${i + 1}. ${c.name}</span>`)}
                 </div>`}
               ${simple && course == null && html`
                 <div class="lv-strip" role="group" aria-label="레벨">
@@ -1917,7 +1966,7 @@
                       ${g.w6.done && html`<div class="ln chk"><span class="e">${checkText}</span><span class="nt">검산</span></div>`}
                     </div>
                     ${w6Show && html`<${ScaleView} left=${left} right=${right} secret=${secret} tilt=${tiltOf(left, right, secret)} sign=${cmp(left, right, secret)}
-                      lock=${g.w6.done || g.w6.trial ? null : 'closed'} cleared=${g.w6.done} scale=${w6F} crop=${MINI_CROP} mark=${false} />`}
+                      lock=${g.w6.done || g.w6.trial ? null : 'closed'} cleared=${g.w6.done} scale=${w6F} crop=${MINI_CROP} mark=${false} slim=${slimS} />`}
                   </div>
                 ` : isW3 && g.w3.splitShow ? html`
                   <div class="mini-scales-container split-show">
@@ -1931,7 +1980,7 @@
                     held=${isEq && g.eq.held} groups=${isEq ? { left: eqTerms(g.eq, 'left'), right: eqTerms(g.eq, 'right') } : null} mine=${isEq ? g.eq.blank : null} sign=${isEq ? eqShownSign : null} cover=${eqCover} hl=${eqHl}
                     exprTags=${isEq ? { left: eqSide('left'), right: eqSide('right') } : null}
                     cleared=${cleared && (hasBoxes || gift)} poof=${poof} temp=${temp} fly=${fly} lock=${hasBoxes && !step ? (awaiting ? 'open' : 'closed') : null} onItem=${handleItemClick}
-                    gift=${gift} roleTags=${roleTags} scale=${mainScale} mark=${help >= 1} ...${w3Sv} ...${w2Sv} />
+                    gift=${gift} roleTags=${roleTags} scale=${mainScale} slim=${slimS} mark=${help >= 1} ...${w3Sv} ...${w2Sv} />
                 ` : html`
                   <div class="multi-scales-workspace">
                     <div class="mini-scales-container">
