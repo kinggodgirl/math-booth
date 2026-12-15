@@ -117,7 +117,6 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   .score>div{padding:4px 8px;font-size:15px;gap:5px}
   .zoneline{padding:4px 8px;font-size:16px;border-width:1.5px}
   .die{width:36px;height:36px;font-size:24px;border-radius:9px;border-width:2px}
-  #rollBtn{min-height:48px}
   #luckBox>div[style]{font-size:13px!important;margin-top:4px!important}
   #instr{font-size:16px;line-height:1.45}
   .callbig{font-size:34px;margin:2px 0}
@@ -128,8 +127,6 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   .nums{gap:4px}
   .nums button{min-height:44px;font-size:20px;padding:0}
   .btn{min-height:48px;font-size:17px}
-  #pad .btn{min-height:46px}
-  #pad>div[style]{margin-top:6px!important}
   #fb{position:fixed;left:8px;right:8px;bottom:8px;z-index:40;margin:0!important}
   #fb .msg{box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px;padding:10px 12px}
   .log{max-height:120px}
@@ -147,6 +144,44 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
 @keyframes land{0%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}
 .die.rolling{animation:tumble .32s linear infinite;background:#fffaf0}
 .die.land{animation:land .45s ease-out;background:#ffd23f}
+/* 버튼 크기 공통 규칙: 누르는 것 최소 48px(폰 44px), 일반 버튼 56px(폰 48px), 주 행동 버튼은 가로 꽉 차게 64px(폰 56px), 선택 카드 100px(폰 88px) 이하, 간격 8px 이상 */
+.btn{min-height:56px;font-size:19px}
+.btn.main{width:100%;min-height:64px;font-size:22px}
+.panel .box{margin:0;padding:14px 16px}
+#okBtn{margin-top:10px}
+.callrow{display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+.callrow #clrBtn{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:48px;padding:0 14px;font-size:17px}
+.calldisp b.slot{display:inline-block;min-height:48px;line-height:48px;vertical-align:middle}
+.nums{gap:8px!important}
+.nums button{min-height:50px}
+details.box summary{padding:10px 0;min-height:48px;box-sizing:border-box}
+.quick{gap:12px}
+.quick button{min-height:96px;max-height:100px}
+.opts{gap:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.opts button{min-height:64px;max-height:100px;padding:10px 14px}
+.opts button small{font-size:16px}
+#ruleOpts{grid-template-columns:1fr 1fr!important}
+.opts[data-k=lv]{grid-template-columns:repeat(3,1fr)}
+#ruleOpts button{min-height:64px}
+@media (max-width:600px){
+  .btn{min-height:48px;font-size:17px}
+  .btn.main{min-height:56px;font-size:19px}
+  .callrow #clrBtn{min-height:44px;font-size:15px;padding:0 10px}
+  #okBtn{margin-top:8px}
+  .padrow{margin-top:2px!important}
+  #scr-game{padding-top:44px!important}
+  .calldisp b.slot{min-height:44px;line-height:44px}
+  .nums button{min-height:44px}
+  /* 처음 선택 카드: 아이콘 왼쪽 한 줄 */
+  .quick{grid-template-columns:1fr;gap:8px}
+  .quick button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:72px;max-height:88px;padding:0 18px;font-size:21px;text-align:left}
+  .quick button small{font-size:15px;margin-left:auto}
+  .opts,.opts[data-k=lv]{grid-template-columns:1fr}
+  .opts button{min-height:56px;max-height:88px;padding:8px 12px}
+  .opts button b{font-size:17px;display:inline;margin-right:8px}
+  .opts button small{font-size:15px}
+  #ruleOpts button{min-height:52px;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -163,10 +198,10 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
     <div class="sub">놓는 방법</div>
     <div class="opts" data-k="dir">
       <button data-v="read" class="sel"><b>👀 점 → 좌표</b><small>점을 누르고 그 점의 좌표를 골라요</small></button>
-      <button data-v="find"><b>📣 좌표 부르기</b><small>좌표를 부르면 상대가 그 점을 찾아 놓아 줘요</small></button>
+      <button data-v="find"><b>📣 좌표 부르기</b><small>부른 좌표를 상대가 찾아 놓아요</small></button>
     </div>
     <div class="sub">단계</div>
-    <div class="opts" data-k="lv"><button data-v="low"><b>하</b><small>제1사분면 (0~5), 틀리면 한 번 더</small></button><button data-v="mid" class="sel"><b>중</b><small>네 사분면</small></button><button data-v="high"><b>상</b><small>눈금 숫자 없이, 순서대로 입력</small></button></div>
+    <div class="opts" data-k="lv"><button data-v="low"><b>하</b><small>제1사분면만, 다시 할 기회</small></button><button data-v="mid" class="sel"><b>중</b><small>네 사분면</small></button><button data-v="high"><b>상</b><small>눈금 숫자 없이</small></button></div>
     <div class="sub">몇 목</div>
     <div class="opts" data-k="n"><button data-v="4" class="sel"><b>4목</b><small>부스용, 빨리 끝나요</small></button><button data-v="5"><b>5목</b><small>오래 걸려요</small></button></div>
     <div class="sub">사분면 주사위</div>
@@ -182,11 +217,11 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
       <div class="box" id="luckBox"></div>
       <div class="box" id="playBox"><div id="instr"></div>
         <div id="pad">
-          <div class="calldisp m">( <b id="cdx" class="slot">&nbsp;</b> , <b id="cdy" class="slot">&nbsp;</b> )</div>
+          <div class="callrow"><div class="calldisp m">( <b id="cdx" class="slot">&nbsp;</b> , <b id="cdy" class="slot">&nbsp;</b> )</div><button class="btn" id="clrBtn">지우기</button></div>
           <div id="padRows"></div>
-          <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="clrBtn" style="flex:none">지우기</button><button class="btn pri" id="okBtn" style="flex:1">확인</button></div>
+          <button class="btn pri full main" id="okBtn">확인</button>
         </div>
-        <button class="btn acc full hidden" id="pickBtn">📍 여기에 놓기</button>
+        <button class="btn acc full main hidden" id="pickBtn">📍 여기에 놓기</button>
         <div id="fb" style="margin-top:10px"></div>
       </div>
       <div class="box"><b>놓은 기록</b><div class="log" id="log"></div></div>
@@ -456,7 +491,7 @@ function render() {
     lb.classList.remove('hidden');
     lb.innerHTML = G.rolling ? `<div class="zoneline"><div class="die rolling">${1 + Math.floor(Math.random() * 6)}</div><div>🎲 데구르르… 어느 구역이 나올까?</div></div>`
       : G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
-      : `<button class="btn acc full" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
+      : `<button class="btn acc full main" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
     const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die && !G.rolling) roll(); };
   } else lb.classList.add('hidden');
   // 안내
@@ -539,7 +574,7 @@ function showIntro() {
   $('#ovBox').innerHTML = `<div class="demo"><div class="big" style="font-size:30px">좌표 읽는 법</div>${svg}
     <div class="how">원점 O에서 <b style="color:#d2452f">오른쪽으로 3, 위로 2</b> → <span class="m"><b>(3, 2)</b></span><br>${low ? '' : `<b style="color:#1f4e8c">왼쪽·아래쪽은 음수</b>: 왼쪽으로 2, 아래로 3 → <span class="m"><b>(−2, −3)</b></span><br>`}<b>앞의 수가 x좌표(가로), 뒤의 수가 y좌표(세로)</b>예요.</div>
     <div class="how" style="border-top:1.5px solid var(--line);padding-top:8px">🎮 ${how}${G.luck === 'dice' ? '<br>🎲 매 차례 주사위로 놓을 사분면이 정해져요.' : ''}<br>🏆 먼저 ${G.n}개를 한 줄로 놓으면 승리!</div></div>
-    <button class="btn pri full" style="margin-top:14px;min-height:62px;font-size:21px" onclick="hideOv();startTurn()">알겠어요, 시작! ▶</button>`;
+    <button class="btn pri full main" style="margin-top:14px" onclick="hideOv();startTurn()">알겠어요, 시작! ▶</button>`;
   $('#ov').classList.remove('side'); $('#ov').classList.add('on');
 }
 
@@ -573,7 +608,7 @@ function showEnd() {
   const top = Object.keys(mt).sort((a, b) => mt[b] - mt[a])[0];
   html += `<div class="booth-learn"><b class="t">💡 오늘의 수학 · 좌표</b>점의 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서로 써요. 원점 O에서 오른쪽·위쪽은 양수, 왼쪽·아래쪽은 음수예요. x축·y축 위의 점은 어느 사분면에도 속하지 않아요.
     ${top ? `<br>이번 판에 가장 많이 한 실수: <b>${MISS[top].name}</b> (${mt[top]}번) — ${MISS[top].tip}` : '<br>이번 판에는 좌표 실수가 하나도 없었어요! 👏'}</div>`;
-  html += `<div style="display:flex;gap:10px;margin-top:14px"><button class="btn full" onclick="hideOv();show('scr-setup')">처음으로</button><button class="btn pri full" onclick="hideOv();startGame(true)">한 판 더</button></div>`;
+  html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="btn pri full main" onclick="hideOv();startGame(true)">한 판 더 ▶</button><button class="btn full" onclick="hideOv();show('scr-setup')">처음으로</button></div>`;
   $('#ovBox').innerHTML = html; $('#ov').classList.add('on', 'side'); $('#ovBox').scrollTop = 0;
   if (window.BOOTH) { if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
   const ro = $('#ruleOpts');
