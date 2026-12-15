@@ -212,7 +212,7 @@ details.box summary{padding:10px 0;min-height:48px;box-sizing:border-box}
     <div><span>⚫⚫⚫⚫</span><b>③ 한 줄 만들기</b><small>먼저 4개를 이으면 승리!</small></div>
   </div>
   <div class="quick">
-    <button class="pri" onclick="quick('pvp')">👥 두 사람<small>패드 하나로 번갈아</small></button>
+    <button class="pri" onclick="quick('net')">👥 친구와<small>각자 패드로 · 방 만들기</small></button>
     <button onclick="quick('cpu')">🤖 컴퓨터와<small>혼자 왔을 때</small></button>
   </div>
   <details class="box" id="teacher"><summary>선생님 설정 (놓는 방법 · 단계 · 몇 목 · 주사위)</summary>
@@ -264,7 +264,7 @@ const other = t => (t === 'A' ? 'B' : 'A');
 const stone = t => `<span class="st ${t === 'A' ? 'b' : 'w'}"></span>`;
 
 /* ----- 설정: 바로 시작 + 선생님 설정 ----- */
-const OPT = { who: 'pvp', dir: 'read', lv: 'mid', n: '4', luck: 'dice' };
+const OPT = { who: 'net', dir: 'read', lv: 'mid', n: '4', luck: 'dice' };
 $$('.opts').forEach(box => box.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   OPT[box.dataset.k] = b.dataset.v; [...box.children].forEach(x => x.classList.toggle('sel', x === b));
@@ -277,7 +277,38 @@ $$('.opts').forEach(box => box.addEventListener('click', e => {
   st += `<line x1="${x(-1)}" y1="${y(-1)}" x2="${x(2)}" y2="${y(2)}" stroke="#e4572e" stroke-width="8" stroke-linecap="round" opacity=".8"/>`;
   $('#hero').innerHTML = `<svg viewBox="0 0 ${sz} ${sz}">${planeSVG({ part: 'base', r, cell: c, margin: m, fs: 18 })}${st}${planeSVG({ part: 'labels', r, cell: c, margin: m, fs: 18 })}</svg>`;
 })();
-function quick(who) { OPT.who = who; startGame(false, true); }
+async function quick(who) {
+  OPT.who = who;
+  if (who === 'net') {
+    leaveRoom();
+    const r = await BoothRoom.lobby({ game: 'omok', title: '좌표평면 오목', desc: `${OPT.n}목 · ${{ low: '하', mid: '중', high: '상' }[OPT.lv]} 단계`, settings: { dir: OPT.dir, lv: OPT.lv, n: OPT.n, luck: OPT.luck } });
+    if (!r) return;
+    ROOM = r; Object.assign(OPT, r.settings); netWire(r); G = null;
+  }
+  startGame(false, true);
+}
+/* ----- 친구와: 각자 패드로 (room.js) -----
+   방을 만든 사람이 흑돌(A), 들어온 사람이 백돌(B). 내가 한 행동(주사위·좌표 읽기·부르기·찾기)을 보내고,
+   양쪽이 같은 순서로 같은 행동을 적용해서 판을 똑같이 맞춘다. 주사위 눈은 굴린 사람이 정해서 보낸다. */
+let ROOM = null;
+const MINE = () => (G && G.who === 'net' ? (ROOM && ROOM.me === 1 ? 'B' : 'A') : null);
+const remote = t => G.who === 'net' && t !== MINE();
+function leaveRoom() { if (ROOM) { ROOM.leave(); ROOM = null; } }
+function act(m) { if (G.who === 'net' && ROOM) ROOM.send(Object.assign({ no: G.no }, m)); }
+function netWire(r) {
+  r.on('msg', m => {
+    if (m.t === 'again') { if (G && m.no <= G.no) return; hideOv(); startGame(true, false, m.no); return; }
+    if (!G || m.no !== G.no) return;
+    if (G.phase === 'intro') { hideOv(); startTurn(); }
+    if (G.pendingWait) G.pendingWait();          // 상대 쪽 '틀린 뒤 잠깐'이 먼저 끝났으면 바로 넘김
+    if (G.rolling) G.rollNow();
+    if (m.t === 'roll') roll(m.f);
+    else if (m.t === 'read') doRead(m.s, m.cx, m.cy);
+    else if (m.t === 'call') startCall(m.x, m.y);
+    else if (m.t === 'find') tryFind({ x: m.x, y: m.y }, true);
+  });
+  r.on('left', () => { if (ROOM !== r) return; ROOM = null; if (G) G.id = -1; hideOv(); BoothRoom.leftNotice(() => show('scr-setup')); });
+}
 
 /* ----- 원래 앱의 규칙 그대로 ----- */
 const inR = (x, y) => Number.isInteger(x) && Number.isInteger(y) && Math.abs(x) <= R && Math.abs(y) <= R;
@@ -383,12 +414,13 @@ $('#board').addEventListener('pointerdown', e => {
 let G = null;
 const snd = n => { if (window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
 const UI = { sel: null, cx: null, cy: null, slot: 0 };
-const NAMES = { pvp: { A: '흑돌', B: '백돌' }, cpu: { A: '나 (흑돌)', B: '🤖 컴퓨터 (백돌)' } };
-function startGame(keepFirst, intro) {
+const NAMES = { cpu: { A: '나 (흑돌)', B: '🤖 컴퓨터 (백돌)' } };
+const netNames = () => (ROOM && ROOM.me === 1 ? { A: '친구 (흑돌)', B: '나 (백돌)' } : { A: '나 (흑돌)', B: '친구 (백돌)' });
+function startGame(keepFirst, intro, no) {
   const first = G && keepFirst ? other(G.first) : 'A';
-  G = { id: Math.random(), who: OPT.who, dir: OPT.dir, lv: OPT.lv, n: +OPT.n, luck: OPT.luck === 'dice' && OPT.lv !== 'low' ? 'dice' : 'none',
+  G = { no: no || (G ? G.no + 1 : 1), id: Math.random(), who: OPT.who, dir: OPT.dir, lv: OPT.lv, n: +OPT.n, luck: OPT.luck === 'dice' && OPT.lv !== 'low' ? 'dice' : 'none',
     board: {}, turn: first, first, zone: 'free', die: null, phase: 'play', log: [], winner: null, line: null, last: null, call: null, hint: null, retry: 0,
-    ok: { A: 0, B: 0 }, tries: { A: 0, B: 0 }, names: NAMES[OPT.who] };
+    ok: { A: 0, B: 0 }, tries: { A: 0, B: 0 }, names: OPT.who === 'net' ? netNames() : NAMES[OPT.who] };
   buildBoard(); show('scr-game');
   if (intro) { G.phase = 'intro'; render(); showIntro(); } else startTurn();
 }
@@ -396,7 +428,7 @@ const later = (fn, ms) => { const id = G.id; setTimeout(() => { if (G && G.id ==
 function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
 const isCpu = t => G.who === 'cpu' && t === 'B';
 const actor = () => (G.phase === 'call' ? other(G.turn) : G.turn);
-const canAct = () => G && (G.phase === 'play' || G.phase === 'call') && !isCpu(actor()) && !(G.phase === 'play' && G.luck === 'dice' && !G.die);
+const canAct = () => G && (G.phase === 'play' || G.phase === 'call') && !isCpu(actor()) && !remote(actor()) && !(G.phase === 'play' && G.luck === 'dice' && !G.die);
 function startTurn() {
   UI.sel = null; UI.cx = null; UI.cy = null; UI.slot = 0; G.die = null; G.zone = 'free'; G.call = null; G.retry = 0; G.phase = 'play';
   render();
@@ -412,13 +444,15 @@ function startTurn() {
   }
 }
 /* 주사위: 약 1초 동안 굴러가며 눈이 바뀌다가 멈춰요 */
-function roll() {
-  if (G.rolling) return;
-  const final = 1 + Math.floor(Math.random() * 6), id = G.id;
+function roll(given) {
+  if (G.rolling || G.die) return;
+  const final = given || 1 + Math.floor(Math.random() * 6), id = G.id;
+  if (!given) act({ t: 'roll', f: final });
   G.rolling = true; render();
   let face = final, delay = 45;
+  G.rollNow = () => { delay = 999; tick(); };
   const tick = () => {
-    if (!G || G.id !== id) return;
+    if (!G || G.id !== id || !G.rolling) return;
     if (delay > 190) {
       G.rolling = false; G.die = final;
       let z = ZONES[G.die - 1], full = false;
@@ -464,7 +498,8 @@ function miss(f, said, got, how, after) {
   setHint(said, got, true);
   flash(missMsg(how, said, got, mt, false) + (after ? '' : '<br>차례가 넘어가요.'), 'bad', true);
   G.phase = 'wait'; render();
-  later(() => { G.hint = null; $('#fb').innerHTML = ''; after ? after() : endTurn(); }, 3200);
+  const id = G.id, go = () => { if (!G || G.id !== id || G.pendingWait !== go) return; G.pendingWait = null; G.hint = null; $('#fb').innerHTML = ''; after ? after() : endTurn(); };
+  G.pendingWait = go; setTimeout(go, 3200);
 }
 function readyXY() { return UI.cx != null && UI.cy != null; }
 function submit() {
@@ -473,9 +508,14 @@ function submit() {
 }
 function submitRead() {
   if (!UI.sel || !readyXY()) return;
-  const t = G.turn, s = UI.sel; G.tries[t]++;
-  if (s.x === UI.cx && s.y === UI.cy) { G.ok[t]++; G.hint = null; snd('ok'); flash(`✓ 맞았어요! <span class="m">${P(s.x, s.y)}</span>에 놓았어요.`, 'ok'); put(t, s.x, s.y, true); }
-  else miss(t, s, { x: UI.cx, y: UI.cy }, 'read');
+  act({ t: 'read', s: UI.sel, cx: UI.cx, cy: UI.cy });
+  doRead(UI.sel, UI.cx, UI.cy);
+}
+function doRead(s, cx, cy) {
+  const t = G.turn; G.tries[t]++;
+  if (!remote(t)) { UI.cx = cx; UI.cy = cy; }
+  if (s.x === cx && s.y === cy) { G.ok[t]++; G.hint = null; snd('ok'); flash(`✓ 맞았어요! <span class="m">${P(s.x, s.y)}</span>에 놓았어요.`, 'ok'); put(t, s.x, s.y, true); }
+  else miss(t, s, { x: cx, y: cy }, 'read');
 }
 /* 좌표 부르기: 부른 좌표가 놓을 수 있는 자리인지 먼저 확인 (시도 횟수에는 넣지 않아요) */
 function submitCall() {
@@ -484,13 +524,15 @@ function submitCall() {
   if (G.board[K(x, y)]) return flash(`<span class="m">${P(x, y)}</span>에는 이미 돌이 있어요. 다른 좌표를 부르세요.`, 'bad');
   if (!inLv(G.lv, x, y)) return flash('이번 단계에서는 제1사분면과 축 위에만 놓아요.', 'bad');
   if (!inZone(G.zone, x, y)) return flash(`<span class="m">${P(x, y)}</span>은 주사위가 정한 구역(${ZONE_NAME[G.zone]})이 아니에요.`, 'bad');
+  act({ t: 'call', x, y });
   startCall(x, y);
 }
 function startCall(x, y) {
   UI.pick = null; G.call = { x, y }; G.phase = 'call'; G.retry = 0; G.hint = null; $('#fb').innerHTML = ''; render();
   if (isCpu(other(G.turn))) later(() => { flash(`🤖 컴퓨터가 <span class="m">${P(x, y)}</span>을 찾아 놓았어요.`, 'ok'); put(G.turn, x, y); }, 1000);
 }
-function tryFind(p) {
+function tryFind(p, fromNet) {
+  if (!fromNet) act({ t: 'find', x: p.x, y: p.y });
   const f = other(G.turn), c = G.call; G.tries[f]++;
   if (p.x === c.x && p.y === c.y) {
     G.ok[f]++; G.hint = null; snd('ok');
@@ -522,14 +564,16 @@ function render() {
     lb.classList.remove('hidden');
     lb.innerHTML = G.rolling ? `<div class="zoneline"><div class="die rolling">${1 + Math.floor(Math.random() * 6)}</div><div>🎲 데구르르… 어느 구역이 나올까?</div></div>`
       : G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
-      : `<button class="booth-btn primary" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
-    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die && !G.rolling) roll(); };
+      : `<button class="booth-btn primary" id="rollBtn" ${isCpu(t) || remote(t) || G.phase !== 'play' ? 'disabled' : ''}>${remote(t) ? '🎲 친구가 굴릴 차례' : '🎲 주사위 굴리기'}</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
+    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !remote(G.turn) && !G.die && !G.rolling) roll(); };
   } else lb.classList.add('hidden');
   // 안내
   const pad = $('#pad'), ok = $('#okBtn');
   pad.classList.add('hidden');
   if (over) $('#instr').innerHTML = '판이 끝났어요.';
   else if (G.phase === 'intro') $('#instr').innerHTML = '';
+  else if (callNow && remote(other(t))) $('#instr').innerHTML = `<b>${G.names[t]}:</b> 여기에 둘게요!<div class="callbig m">${P(G.call.x, G.call.y)}</div>친구가 이 점을 찾는 중… 맞게 찾는지 지켜보세요 👀`;
+  else if (!callNow && remote(t)) $('#instr').innerHTML = `<b>${G.names[t]}</b> 차례예요. 친구가 ${G.luck === 'dice' && !G.die ? '주사위를 굴리는' : G.dir === 'read' ? '점을 고르고 좌표를 읽는' : '좌표를 부르는'} 중… 👀`;
   else if (callNow) {
     const caller = G.names[t], c = G.call;
     $('#instr').innerHTML = isCpu(other(t)) ? `🤖 컴퓨터가 점을 찾는 중…<div class="callbig m">${P(c.x, c.y)}</div>`
@@ -546,7 +590,7 @@ function render() {
     $('#instr').innerHTML = `<b>① 놓고 싶은 자리의 좌표를 골라 [부르기]를 누르세요.</b><br>② 그러면 ${G.names[other(t)]}${isCpu(other(t)) ? '가' : '이'} 그 점을 찾아 놓아 줘요. 좌표를 잘못 부르면 엉뚱한 곳에 놓여요!`;
     ok.disabled = !readyXY() || G.phase !== 'play';
   }
-  $('#pickBtn').classList.toggle('hidden', !(G.phase === 'call' && narrow() && !isCpu(a)));
+  $('#pickBtn').classList.toggle('hidden', !(G.phase === 'call' && narrow() && !isCpu(a) && !remote(a)));
   $('#pickBtn').disabled = !UI.pick;
   $('#cdx').innerHTML = UI.cx == null ? '&nbsp;' : fmt(UI.cx);
   $('#cdy').innerHTML = UI.cy == null ? '&nbsp;' : fmt(UI.cy);
@@ -601,11 +645,11 @@ function showIntro() {
   svg += '</svg>';
   const how = G.who === 'cpu'
     ? (G.dir === 'read' ? '내 차례: 판에서 점을 누르고 그 점의 좌표를 골라요. 틀리면 차례가 넘어가요.' : '내 차례: 좌표를 부르면 컴퓨터가 그 자리에 놓아 줘요.') + '<br>컴퓨터 차례: 컴퓨터는 좌표만 말해요. 그 점을 찾아 컴퓨터 돌을 놓아 주세요.'
-    : (G.dir === 'read' ? '판에서 점을 누르고 그 점의 좌표를 골라요. 틀리면 차례가 상대에게 넘어가요.' : '좌표를 부르면 상대가 그 점을 찾아 놓아 줘요. 잘못 부르면 엉뚱한 곳에 놓여요!');
+    : (G.dir === 'read' ? '판에서 점을 누르고 그 점의 좌표를 골라요. 틀리면 차례가 친구에게 넘어가요.' : '좌표를 부르면 친구가 자기 패드에서 그 점을 찾아 놓아 줘요. 잘못 부르면 엉뚱한 곳에 놓여요!') + `<br>나는 <b>${G.names[MINE()]}</b>이에요. ${G.first === MINE() ? '내가 먼저 해요.' : '친구가 먼저 해요.'}`;
   $('#ovBox').innerHTML = `<div class="demo"><div class="big" style="font-size:30px">좌표 읽는 법</div>${svg}
     <div class="how">원점 O에서 <b style="color:#d2452f">오른쪽으로 3, 위로 2</b> → <span class="m"><b>(3, 2)</b></span><br>${low ? '' : `<b style="color:#1f4e8c">왼쪽·아래쪽은 음수</b>: 왼쪽으로 2, 아래로 3 → <span class="m"><b>(−2, −3)</b></span><br>`}<b>앞의 수가 x좌표(가로), 뒤의 수가 y좌표(세로)</b>예요.</div>
     <div class="how" style="border-top:1.5px solid var(--line);padding-top:8px">🎮 ${how}${G.luck === 'dice' ? '<br>🎲 매 차례 주사위로 놓을 사분면이 정해져요.' : ''}<br>🏆 먼저 ${G.n}개를 한 줄로 놓으면 승리!</div></div>
-    <button class="booth-btn primary" style="margin-top:14px" onclick="hideOv();startTurn()">알겠어요, 시작! ▶</button>`;
+    <button class="booth-btn primary" style="margin-top:14px" onclick="hideOv();if(G.phase==='intro')startTurn()">알겠어요, 시작! ▶</button>`;
   $('#ov').classList.remove('side'); $('#ov').classList.add('on');
 }
 
@@ -626,7 +670,7 @@ function lineRule(L) {
 }
 function showEnd() {
   const w = G.winner;
-  let html = `<div class="big">${w === 'draw' ? '무승부!' : `${stone(w)} ${G.names[w]} 승리! 🎉`}</div>`;
+  let html = `<div class="big">${w === 'draw' ? '무승부!' : G.who === 'net' ? `${stone(w)} ${w === MINE() ? '내가 이겼어요! 🎉' : '친구가 이겼어요!'}` : `${stone(w)} ${G.names[w]} 승리! 🎉`}</div>`;
   if (G.line) {
     G.rule = lineRule(G.line);
     html += `<p style="margin:6px 0">판 위의 빨간 줄: <span class="m">${G.line.map(p => P(p.x, p.y)).join(', ')}</span></p>
@@ -639,10 +683,11 @@ function showEnd() {
   const top = Object.keys(mt).sort((a, b) => mt[b] - mt[a])[0];
   html += `<div class="booth-learn"><b class="t">💡 오늘의 수학 · 좌표</b>점의 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서로 써요. 원점 O에서 오른쪽·위쪽은 양수, 왼쪽·아래쪽은 음수예요. x축·y축 위의 점은 어느 사분면에도 속하지 않아요.
     ${top ? `<br>이번 판에 가장 많이 한 실수: <b>${MISS[top].name}</b> (${mt[top]}번) — ${MISS[top].tip}` : '<br>이번 판에는 좌표 실수가 하나도 없었어요! 👏'}</div>`;
-  html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="hideOv();startGame(true)">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="hideOv();show('scr-setup')">처음으로</button></div>`;
+  html += `<div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="hideOv();again()">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="hideOv();toSetup()">처음으로</button></div>`;
   $('#ovBox').innerHTML = html; $('#ov').classList.add('on', 'side'); $('#ovBox').scrollTop = 0;
-  if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) snd('win');
-  if (window.BOOTH) { if (w !== 'draw' && !(G.who === 'cpu' && w === 'B')) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
+  const won = w !== 'draw' && (G.who === 'net' ? w === MINE() : !(G.who === 'cpu' && w === 'B'));
+  snd(won ? 'win' : 'no');
+  if (window.BOOTH) { if (won) BOOTH.confetti(); setTimeout(() => BOOTH.stamp('omok', '좌표평면 오목'), 2600); }
   const ro = $('#ruleOpts');
   if (ro) ro.onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const r = G.rule, ok = +b.dataset.i === r.ans;
@@ -652,12 +697,18 @@ function showEnd() {
       : `<div class="msg bad">다시 생각해 볼까요? 판의 빨간 줄을 보며 점들의 <b>x좌표끼리</b>, <b>y좌표끼리</b> 비교해 보세요. 똑같은 수가 있나요, 1씩 변하나요?</div>`;
   };
 }
+function again() {
+  if (G.who === 'net') { if (!ROOM) return toSetup(); startGame(true); act({ t: 'again' }); }
+  else startGame(true);
+}
+function toSetup() { leaveRoom(); if (G) G.id = -1; show('scr-setup'); }
 function hideOv() { $('#ov').classList.remove('on', 'side'); }
 function confirmQuit() {
-  $('#ovBox').innerHTML = `<h2>그만할까요?</h2><div style="display:flex;gap:10px;margin-top:14px"><button class="booth-btn" style="flex:1" onclick="G.phase === 'intro' ? showIntro() : hideOv()">계속하기</button><button class="booth-btn primary" style="flex:1" onclick="hideOv();G.id=-1;show('scr-setup')">처음으로</button></div>`;
+  $('#ovBox').innerHTML = `<h2>그만할까요?</h2><div style="display:flex;gap:10px;margin-top:14px"><button class="booth-btn" style="flex:1" onclick="G.phase === 'intro' ? showIntro() : hideOv()">계속하기</button><button class="booth-btn primary" style="flex:1" onclick="hideOv();toSetup()">처음으로</button></div>`;
   $('#ov').classList.remove('side'); $('#ov').classList.add('on');
 }
 </script>
+<script src="room.js"></script>
 <script src="../booth.js" data-home="../index.html#battle"></script>
 </body>
 </html>

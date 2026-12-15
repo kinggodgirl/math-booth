@@ -19,7 +19,7 @@
   const NS = 'kgg-mathbooth/v1/';
   const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   // 선생님 Firebase Realtime Database 주소(있으면 공용 MQTT 서버와 함께 씀). 규칙: {"rules":{"rooms":{"$room":{".read":true,".write":true}}}}
-  const FIREBASE = '';
+  const FIREBASE = 'https://daicheong-math-default-rtdb.asia-southeast1.firebasedatabase.app';   // 선생님 daicheong-math (규칙에 booth 칸 필요: database.rules.json)
   const HB_MS = 2000, LOST_MS = 7000, LEFT_MS = 45000, RESEND_MS = 1500, FIND_MS = 9000;
   const qs = new URLSearchParams(location.search);
   const testing = qs.getAll('broker').length > 0;
@@ -89,11 +89,13 @@
     const subs = new Map();   // topic -> EventSource
     let upN = 0;
     const key = t => t.replace(/^.*?\/v1\//, 'v1/').replace(/[.#$\[\]\/]/g, '_');
-    const url = (t, rest) => `${base}/rooms/${key(t)}${rest || ''}.json`;
+    const url = (t, rest) => `${base}/booth/${key(t)}${rest || ''}.json`;
     function subscribe(t){
       if (subs.has(t)) return;
-      const es = new EventSource(url(t)); let first = true, open = false;
+      let first = true, open = false, es;
       const mark = v => { if (open !== v){ open = v; upN += v ? 1 : -1; onState(); } };
+      const start = () => { first = true; es = new EventSource(url(t)); wire(); };
+      const wire = () => {
       es.addEventListener('put', e => {
         mark(true);
         let x; try { x = JSON.parse(e.data); } catch(_) { return; }
@@ -103,17 +105,20 @@
       });
       es.addEventListener('patch', e => { try { const x = JSON.parse(e.data); Object.values(x.data || {}).forEach(m => onMsg(t, m)); } catch(_) {} });
       es.onopen = () => mark(true);
-      es.onerror = () => mark(false);
+      es.onerror = () => { mark(false); if (es.readyState === 2 && subs.get(t) === sub) setTimeout(() => { if (subs.get(t) === sub){ es.close(); start(); } }, 5000); };   // 규칙 거부 등으로 끊기면 5초 뒤 다시
       es.addEventListener('cancel', () => mark(false));
-      subs.set(t, {es, mark});
+      };
+      const sub = {close: () => es.close(), mark};
+      subs.set(t, sub); start();
     }
     return {
       get up(){ return upN > 0; },
       subscribe,
-      unsubscribe(t){ const s = subs.get(t); if (s){ s.mark(false); s.es.close(); subs.delete(t); } },
+      unsubscribe(t){ const s = subs.get(t); if (s){ subs.delete(t); s.mark(false); s.close(); } },
       publish(t, m){
-        const fixed = /^(hb|hi|join|ack)$/.test(m.k);   // 자주 보내는 것은 한 칸에 덮어써서 쌓이지 않게
-        fetch(fixed ? url(t, '/' + m.k + '_' + m.f) : url(t), {method: fixed ? 'PUT' : 'POST', body: JSON.stringify(m), keepalive: true}).catch(() => {});
+        const fixed = /^(hb|hi|join|ack|room|closed)$/.test(m.k);   // 자주 보내는 것은 한 칸에 덮어써서 쌓이지 않게
+        const slot = /^(room|closed)$/.test(m.k) ? 'r' : m.k;
+        fetch(fixed ? url(t, '/' + slot + '_' + m.f) : url(t), {method: fixed ? 'PUT' : 'POST', body: JSON.stringify(m), keepalive: true}).catch(() => {});
       },
       remove(t){ fetch(url(t), {method: 'DELETE'}).catch(() => {}); }
     };
@@ -147,8 +152,13 @@
   }
 
   /* ---------- 방 ---------- */
-  function Room(game, code, isHost, settings){
+  const ANIMALS = ['🐯 호랑이', '🐰 토끼', '🐼 판다', '🦊 여우', '🐧 펭귄', '🐨 코알라', '🦁 사자', '🐸 개구리', '🐙 문어', '🦄 유니콘', '🐳 고래', '🐿️ 다람쥐', '🐢 거북', '🦒 기린'];
+  const lobbyTopic = game => NS + game + '/lobby';   // 기다리는 방 목록: 방장이 2초마다 '방 있어요'를 알림
+  function Room(game, code, isHost, settings, info){
     const n = net(), topic = NS + game + '/' + code, me = rid();
+    info = info || {};
+    const announce = k => n.pub(lobbyTopic(game), {k, f: me, code, a: info.animal, d: info.desc});
+    if (isHost) setTimeout(() => { if (alive && !partner) announce('room'); }, 300);
     const ev = {}, out = [];
     let partner = null, seq = 0, got = 0, early = new Map(), lastSeen = 0, lost = false, gone = false, alive = true;
     let onPartner = null, onFound = null;
@@ -171,7 +181,7 @@
     n.sub(topic, m => {
       if (!alive || m.f === me || (m.to && m.to !== me)) return;
       if (isHost && m.k === 'join'){
-        if (!partner || partner === m.f){ if (!partner){ partner = m.f; heard(); if (onPartner) onPartner(); } say({k: 'welcome', to: m.f, set: R.settings}); }
+        if (!partner || partner === m.f){ if (!partner){ partner = m.f; announce('closed'); heard(); if (onPartner) onPartner(); } say({k: 'welcome', to: m.f, set: R.settings}); }
         else n.pub(topic, {k: 'full', f: me, to: m.f});
         return;
       }
@@ -194,7 +204,7 @@
     });
     const timer = setInterval(() => {
       if (!alive) return;
-      if (isHost && !partner) n.pub(topic, {k: 'hi', host: 1, f: me});
+      if (isHost && !partner){ n.pub(topic, {k: 'hi', host: 1, f: me}); announce('room'); }
       if (!partner) return;
       say({k: 'hb', a: got});
       flush();
@@ -205,7 +215,7 @@
     const offState = n.onState(badge);
     const bye = () => { if (alive) say({k: 'bye'}); };
     addEventListener('pagehide', bye);
-    function stop(){ alive = false; clearInterval(timer); offState(); removeEventListener('pagehide', bye); n.unsub(topic, isHost); if (ROOM === R) ROOM = null; badge(); }
+    function stop(){ if (isHost && !partner) announce('closed'); alive = false; clearInterval(timer); offState(); removeEventListener('pagehide', bye); n.unsub(topic, isHost); if (ROOM === R) ROOM = null; badge(); }
     // 아래는 lobby 가 쓰는 것
     R._wait = f => { onPartner = f; if (partner) f(); };
     R._found = f => { onFound = f; };
@@ -227,6 +237,8 @@
       gone: ['bad', '⚪', '상대가 나갔어요'], off: ['bad', '🔴', '인터넷 연결 끊김 · 다시 잇는 중…']}[st];
     badgeEl.className = 'br-badge on ' + t[0];
     badgeEl.textContent = `${t[1]} 방 ${ROOM.code} · ${t[2]}`;
+    clearTimeout(badgeEl._t);   // 잘 이어져 있으면 잠시 뒤 작은 점만 남겨 단추를 가리지 않게
+    if (st === 'ok') badgeEl._t = setTimeout(() => { badgeEl.textContent = t[1]; badgeEl.classList.add('dot'); }, 3000);
   }
 
   /* ---------- 방 만들기 / 들어가기 창 ---------- */
@@ -256,9 +268,16 @@
   .br-msg.bad{color:#c0392b}.br-msg.ok{color:#2a7f62}
   .br-dots::after{content:'';animation:brd 1.2s steps(4) infinite}
   @keyframes brd{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+  .br-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0 4px}
+  .br-list button{min-height:84px;border:3px solid var(--booth-accent,#e4572e);background:#fff;border-radius:16px;cursor:pointer;font:800 20px "Noto Sans KR",sans-serif;color:#1d1d1f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+  .br-list button small{font-size:14px;font-weight:500;color:#4f4f55}
+  .br-list button:active{transform:scale(.97);background:#fff6d1}
+  .br-empty{grid-column:1/-1;padding:16px;border:2px dashed #e4e0d6;border-radius:14px;font-weight:700;color:#4f4f55}
+  .br-empty small{font-weight:500}
+  .br-or{margin-top:14px!important;font-size:15px!important;border-top:1.5px solid #e4e0d6;padding-top:12px}
   .br-badge{position:fixed;right:10px;bottom:10px;z-index:9995;display:none;padding:8px 14px;border-radius:999px;background:#fff;color:#1d1d1f;
     font:700 15px "Noto Sans KR",sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}
-  .br-badge.on{display:block}.br-badge.bad{background:#ffe2dc}.br-badge.wait{background:#fff6d1}
+  .br-badge.on{display:block}.br-badge.dot{padding:4px 6px;font-size:13px;opacity:.85}.br-badge.bad{background:#ffe2dc}.br-badge.wait{background:#fff6d1}
   @media (max-width:600px){ .br-card{padding:18px 14px} .br-pick button{min-height:120px;font-size:18px} .br-pick button i{font-size:36px}
     .br-code b{width:56px;height:72px;font-size:46px;line-height:72px} .br-badge{font-size:13px;padding:6px 10px} }`;
   function css(){ if (document.getElementById('br-css')) return; const s = document.createElement('style'); s.id = 'br-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -273,8 +292,8 @@
       const ov = document.createElement('div'); ov.className = 'br-ov';
       ov.innerHTML = '<div class="br-card"></div>'; document.body.appendChild(ov);
       const card = ov.firstChild;
-      let room = null, timers = [], offNet = null;
-      const clear = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; if (offNet){ offNet(); offNet = null; } };
+      let room = null, timers = [], offNet = null, offLobby = null;
+      const clear = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; if (offNet){ offNet(); offNet = null; } if (offLobby){ offLobby(); offLobby = null; } };
       const finish = r => { clear(); ov.remove(); if (!r && room){ room._stop(); room = null; } else badge(); done(r); };
       const netLine = el => { const f = () => { el.className = 'br-msg ' + (NET.online() ? 'ok' : ''); el.innerHTML = NET.online() ? '' : '<span class="br-dots">서버에 연결하는 중</span>'; }; f(); offNet = NET.onState(f);
         timers.push(setTimeout(() => { if (!NET.online()){ el.className = 'br-msg bad'; el.textContent = '인터넷에 연결되지 않아요. 와이파이를 확인해 주세요.'; } }, 10000)); };
@@ -293,9 +312,10 @@
       function host(){
         reset();
         const code = String(1000 + Math.floor(Math.random() * 9000));
-        room = Room(o.game, code, true, o.settings || {});
-        card.innerHTML = `<h2>🏠 방 번호</h2><div class="br-code">${[...code].map(d => `<b>${d}</b>`).join('')}</div>
-          <p>친구가 자기 패드에서 <b>🚪 방 들어가기</b>를 누르고<br>이 번호를 누르면 바로 시작해요.</p>
+        const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        room = Room(o.game, code, true, o.settings || {}, {animal, desc: o.desc || ''});
+        card.innerHTML = `<h2>${animal} 방</h2><div class="br-code">${[...code].map(d => `<b>${d}</b>`).join('')}</div>
+          <p>친구가 자기 패드에서 <b>🚪 방 들어가기</b>를 누르고<br><b>${animal} 방</b>을 누르면 바로 시작해요.</p>
           <p class="br-msg"><span class="br-dots">친구를 기다리는 중</span></p><div class="br-msg" id="brNet"></div>
           <button class="br-btn" style="width:100%;margin-top:10px">취소</button>`;
         card.querySelector('.br-btn').onclick = () => { snd('tap'); pick(); };
@@ -308,7 +328,9 @@
       function join(){
         reset();
         let v = '';
-        card.innerHTML = `<h2>🚪 방 번호 누르기</h2><p>친구 화면에 뜬 4자리 번호</p>
+        card.innerHTML = `<h2>🚪 방 들어가기</h2><p>친구가 만든 방을 누르세요</p>
+          <div class="br-list"></div>
+          <p class="br-or">또는 친구 화면의 4자리 번호 누르기</p>
           <div class="br-code entry"></div>
           <div class="br-keys">${[1,2,3,4,5,6,7,8,9].map(d => `<button data-d="${d}">${d}</button>`).join('')}<button data-d="x">⌫</button><button data-d="0">0</button><button data-d="c" style="font-size:18px">지우기</button></div>
           <div class="br-msg" id="brMsg"></div>
@@ -320,12 +342,33 @@
         card.querySelector('[data-a=back]').onclick = () => { snd('tap'); pick(); };
         go.onclick = () => { snd('tap'); find(v); };
         show();
+        // 기다리는 방 목록 (5초 동안 소식이 없으면 지움)
+        const rooms = new Map(), list = card.querySelector('.br-list'), lt = lobbyTopic(o.game);
+        const draw = () => {
+          const now = Date.now();
+          for (const [c, r] of rooms) if (now - r.t > 5000) rooms.delete(c);
+          const rs = [...rooms.values()].sort((a, b) => a.since - b.since);
+          list.innerHTML = rs.length ? rs.map(r => `<button data-c="${esc(r.code)}"><b>${esc(r.a || '🏠')} 방</b><small>${esc(r.code)}${r.d ? ' · ' + esc(r.d) : ''}</small></button>`).join('')
+            : '<div class="br-empty"><span class="br-dots">기다리는 방을 찾는 중</span><br><small>친구가 🏠 방 만들기를 누르면 여기에 떠요</small></div>';
+        };
+        list.onclick = e => { const b = e.target.closest('button'); if (!b) return; snd('tap'); find(b.dataset.c); };
+        NET.sub(lt, m => {
+          if (!/^[0-9]{4}$/.test(m.code || '')) return;
+          if (m.k === 'closed'){ rooms.delete(m.code); return draw(); }
+          if (m.k !== 'room') return;
+          const old = rooms.get(m.code);
+          rooms.set(m.code, {code: m.code, a: String(m.a || '').slice(0, 12), d: String(m.d || '').slice(0, 30), t: Date.now(), since: old ? old.since : Date.now()});
+          draw();
+        });
+        offLobby = () => NET.unsub(lt);
+        timers.push(setInterval(draw, 1000));
+        draw();
       }
 
       function find(code){
         reset();
         room = Room(o.game, code, false, null);
-        card.innerHTML = `<h2>🚪 방 ${code}</h2><p class="br-msg"><span class="br-dots">방을 찾는 중</span></p><div class="br-msg" id="brNet"></div>
+        card.innerHTML = `<h2>🚪 방 ${esc(code)}</h2><p class="br-msg"><span class="br-dots">방을 찾는 중</span></p><div class="br-msg" id="brNet"></div>
           <button class="br-btn" style="width:100%;margin-top:10px">취소</button>`;
         card.querySelector('.br-btn').onclick = () => { snd('tap'); join(); };
         netLine(card.querySelector('#brNet'));

@@ -373,7 +373,7 @@ const myTurn = () => !G.over && G.turn===ME();
 
 async function startSecrets(){
   if(MODE==='net' && !ROOM){
-    const r = await BoothRoom.lobby({game:'baseball', title:'숫자 야구 대전', settings:{lv:LV.key}});
+    const r = await BoothRoom.lobby({game:'baseball', title:'숫자 야구 대전', desc:'난이도 '+LV.name, settings:{lv:LV.key}});
     if(!r) return;
     ROOM=r; LV=LEVELS[r.settings.lv]||LEVELS.easy; netWire(r); G=null;
   }

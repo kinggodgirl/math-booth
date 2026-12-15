@@ -112,7 +112,7 @@ h1{font-size:44px;font-weight:900;text-align:center}
 
 <section id="sSetup" class="scr on"><div class="narrow">
   <div class="card"><h2>누구와 할까요?</h2>
-    <div class="opts" data-k="who"><button data-v="pvp" class="sel"><i>👥</i><span><b>두 사람</b><small>패드 하나로 번갈아</small></span></button><button data-v="cpu"><i>🤖</i><span><b>컴퓨터와</b><small>혼자 왔을 때</small></span></button></div></div>
+    <div class="opts" data-k="who"><button data-v="net" class="sel"><i>👥</i><span><b>친구와</b><small>각자 패드로 · 방 만들기</small></span></button><button data-v="cpu"><i>🤖</i><span><b>컴퓨터와</b><small>혼자 왔을 때</small></span></button></div></div>
   <div class="card"><h2>어떤 대결?</h2>
     <div class="opts" data-k="st"><button data-v="2" class="sel"><i>🎲</i><span><b>합 대결 ⭐</b><small>두 주사위 눈의 합 · 33번</small></span></button><button data-v="1"><i>⚀</i><span><b>눈 대결</b><small>주사위 한 개의 눈 · 12번</small></span></button></div></div>
   <div class="card"><h2>방법</h2>
@@ -120,7 +120,7 @@ h1{font-size:44px;font-weight:900;text-align:center}
     <p>② 주사위를 굴려서 나온 수 칸에 내 칩이 남아 있으면 ✔ 하나!</p>
     <p>③ 다 굴렸을 때 <b>✔가 더 많은 사람</b>이 이겨요.</p>
   </div>
-  <button class="booth-btn primary" onclick="startGame()">시작하기 ▶</button>
+  <button class="booth-btn primary" onclick="begin()">시작하기 ▶</button>
 </div></section>
 
 <section id="sPlace" class="scr"><div class="narrow">
@@ -144,7 +144,7 @@ h1{font-size:44px;font-weight:900;text-align:center}
 <script>
 document.head.insertAdjacentHTML('beforeend','<style>'+DC.css+'</style>');
 const $ = id => document.getElementById(id);
-const OPT = {who:'pvp', st:'2'};
+const OPT = {who:'net', st:'2'};
 document.querySelectorAll('.opts').forEach(box=>box.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; OPT[box.dataset.k]=b.dataset.v; [...box.children].forEach(x=>x.classList.toggle('sel',x===b)); }));
 function headH(){ const h=document.querySelector('.booth-head'); if(h) document.documentElement.style.setProperty('--hh',h.offsetHeight+'px'); }
@@ -154,12 +154,38 @@ function overlay(h){ $('ovCard').innerHTML=h; $('ov').classList.add('on'); }
 function hideOv(){ $('ov').classList.remove('on'); }
 
 let G=null, DRAFT=null, timer=null, PLAYED=0;   // PLAYED: 이번에 끝낸 판 수 (첫 판에는 전략 그림을 숨겨 스스로 생각하게)
-const NAMES={pvp:['🔴 빨강','🔵 파랑'], cpu:['🙂 나','🤖 컴퓨터']};
-function startGame(){
+const NAMES={cpu:['🙂 나','🤖 컴퓨터']};
+/* 친구와: 각자 패드로 (room.js). 방을 만든 사람이 🔴(먼저 굴림), 들어온 사람이 🔵.
+   칩은 둘 다 놓은 뒤에 서로 보내고, 주사위는 차례인 사람이 굴려서 나온 눈을 보낸다. */
+let ROOM=null;
+const ME = () => G && G.who==='net' ? ROOM.me : 0;
+const netNames = me => me===0 ? ['🔴 나','🔵 친구'] : ['🔴 친구','🔵 나'];
+async function begin(){
+  if(OPT.who==='net'){
+    leaveRoom();
+    const r=await BoothRoom.lobby({game:'dice', title:'주사위 대결', desc:OPT.st==='2'?'합 대결':'눈 대결', settings:{st:OPT.st}});
+    if(!r) return;
+    ROOM=r; OPT.st=r.settings.st; netWire(r); G=null;
+  }
+  startGame();
+}
+function leaveRoom(){ if(ROOM){ ROOM.leave(); ROOM=null; } }
+function netWire(r){
+  r.on('msg', m=>{
+    if(m.t==='again'){ if(G && m.no<=G.no) return; hideOv(); startGame(m.no); return; }
+    if(!G || m.no!==G.no) return;
+    if(m.t==='chips'){ G.c[1-ROOM.me]=m.c; if(G.c[ROOM.me]) { hideOv(); startRoll(); } }
+    else if(m.t==='roll') rollOnce(m);
+  });
+  r.on('left', ()=>{ if(ROOM!==r) return; ROOM=null; clearTimeout(timer); hideOv(); BoothRoom.leftNotice(()=>{ PLAYED=0; show('sSetup'); }); });
+}
+function again(){ if(G.who==='net'){ if(!ROOM) return toSetup(); startGame(); ROOM.send({t:'again', no:G.no}); } else startGame(); }
+function toSetup(){ leaveRoom(); clearTimeout(timer); PLAYED=0; show('sSetup'); }
+function startGame(no){
   clearTimeout(timer);
   const st=+OPT.st, n=DC.duelN(st)[0];
-  G={st, n, R:DC.rows(st,n), who:OPT.who, names:NAMES[OPT.who], c:[null,null], list:[], k:0, bot:null};
-  place(0);
+  G={no: no || (G ? G.no+1 : 1), st, n, R:DC.rows(st,n), who:OPT.who, names:OPT.who==='net'?netNames(ROOM.me):NAMES[OPT.who], c:[null,null], list:[], k:0, bot:null};
+  place(ME());
 }
 function place(p){
   DRAFT=DC.outs(G.st).map(()=>0); G.placing=p; G.sp=null;
@@ -168,7 +194,7 @@ function place(p){
 function renderPlace(){
   const p=G.placing, st=G.st, n=G.n, left=n-DC.sum(DRAFT);
   $('placeCard').innerHTML=`<h2><span class="who p${p}">${G.names[p]}</span>: 칩 ${n}개를 놓으세요</h2>
-    <p class="muted">${st===2?'두 주사위 눈의 합':'주사위 눈'}이 몇 번 나올지 생각해 보세요. 👆 칸을 누르면 그 높이까지 칩이 쌓이고, 맨 위 칩을 다시 누르면 하나 빠져요.${G.who==='pvp'?' 상대는 보지 마세요! 🙈':''}</p>
+    <p class="muted">${st===2?'두 주사위 눈의 합':'주사위 눈'}이 몇 번 나올지 생각해 보세요. 👆 칸을 누르면 그 높이까지 칩이 쌓이고, 맨 위 칩을 다시 누르면 하나 빠져요.${G.who==='net'?' 친구의 칩은 둘 다 놓은 뒤에 보여요.':''}</p>
     ${PLAYED ? `<p style="margin-top:8px;font-weight:700">🧭 전략 그림을 누르면 그 모양대로 놓여요 (고친 뒤 칸을 눌러 바꿔도 돼요)</p>
     ${DC.stratPics(st,n,G.sp,'pickStrat')}` : `<p class="think" style="margin-top:8px">🤔 첫 판은 <b>스스로 생각해서</b> 놓아 보세요. ${st===2?'합이 1부터 12까지 모두 똑같이 잘 나올까요?':'어떤 눈이 더 잘 나올까요?'} (한 판을 마치면 전략 그림이 열려요)</p>`}
     <div id="tabw" style="margin-top:12px">${DC.tableHTML(st,G.R,DRAFT,null,{edit:true})}</div>
@@ -185,8 +211,10 @@ function renderPlace(){
 function pickStrat(id){ G.sp=id; DRAFT=DC.fitRows(DC.stratChips(id,G.st,G.n),G.R,G.st); renderPlace(); }
 function placeDone(){
   G.c[G.placing]=DRAFT.slice();
-  if(G.who==='pvp' && G.placing===0){
-    overlay(`<div style="font-size:72px">🔄</div><h2>패드를 <span class="who p1">${G.names[1]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${G.names[0]}의 칩은 끝날 때까지 가려져요.</p><button class="booth-btn primary" onclick="hideOv();place(1)">${G.names[1]} 준비 완료</button>`);
+  if(G.who==='net'){
+    ROOM.send({t:'chips', no:G.no, c:G.c[G.placing]});
+    if(G.c[1-G.placing]) return startRoll();
+    overlay(`<div style="font-size:72px">⏳</div><h2>친구가 칩을 놓는 중…</h2><p class="muted" style="margin:6px 0 4px">다 놓으면 바로 굴리기를 시작해요. <span class="who p0">🔴</span>이 먼저 굴려요.</p>`);
     return;
   }
   if(G.who==='cpu') G.c[1]=(G.bot=botDiff(G.st,G.n,G.c[0])).c;
@@ -201,27 +229,30 @@ function startRoll(){
   G.list=[]; G.k=0; $('endBox').innerHTML=''; $('auto').checked=false;
   show('sRoll'); renderRoll();
 }
-function rollOnce(){
+const myRoll = () => G.who!=='net' || G.k%2===ROOM.me;
+function rollOnce(given){
   if(G.k>=G.n) return;
-  const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
+  if(!given && !myRoll()) return;
+  clearTimeout(timer);
+  const a=given?given.a:1+Math.floor(Math.random()*6), b=given?given.b:1+Math.floor(Math.random()*6);
+  if(G.who==='net' && !given) ROOM.send({t:'roll', no:G.no, a, b});
   const x = G.st===2 ? {a,b,v:a+b} : {a,v:a};
   const before=[0,1].map(p=>DC.sum(DC.hits(G.st,G.c[p],G.list)));
   G.list.push(x); G.k++; renderRoll(true);
   if(window.BOOTH){ const hit=[0,1].some((p,j)=>DC.sum(DC.hits(G.st,G.c[p],G.list))>before[j]); BOOTH.sound(hit?'ok':'tap'); }   // 칩에 맞으면 '딩', 아니면 '톡'
   if(G.k>=G.n) setTimeout(endGame, 600);
-  else if($('auto').checked) timer=setTimeout(rollOnce, 350);
+  else if($('auto').checked && myRoll()) timer=setTimeout(()=>rollOnce(), 350);
 }
-$('rollBtn').onclick=rollOnce;
-$('auto').onchange=()=>{ if($('auto').checked && G.k<G.n){ clearTimeout(timer); timer=setTimeout(rollOnce,200); } };
+$('rollBtn').onclick=()=>rollOnce();
+$('auto').onchange=()=>{ if($('auto').checked && G.k<G.n && myRoll()){ clearTimeout(timer); timer=setTimeout(()=>rollOnce(),200); } };
 function renderRoll(anim){
   const st=G.st, x=G.list[G.k-1], last=x?DC.outs(st).indexOf(x.v):null, over=G.k>=G.n;
-  const hidden = G.who==='pvp' ? false : false;   // 굴리기 시작하면 두 표를 모두 공개 (원래 앱과 같음)
   $('diceBox').innerHTML = x ? (DC.dieSVG(x.a,72,anim?'spin':'') + (st===2?DC.dieSVG(x.b,72,anim?'spin':''):'')) : '<span class="muted">아직 안 굴렸어요</span>';
   $('sumBox').innerHTML = x && st===2 ? `합 ${x.v}` : '';
   const turn = G.k%2;   // 번갈아 굴리기
-  $('rollBtn').disabled = over;
+  $('rollBtn').disabled = over || !myRoll();
   $('sRoll').classList.toggle('over',over);   // 다 굴리면 위에 붙인 굴리기 칸을 풀어 결과가 가려지지 않게
-  $('rollBtn').innerHTML = over ? '끝!' : `🎲 ${G.names[turn]} 굴리기`;
+  $('rollBtn').innerHTML = over ? '끝!' : G.who==='net' && !myRoll() ? `${G.names[turn]} 차례 · 기다려요…` : `🎲 ${G.names[turn]} 굴리기`;
   $('cntBox').textContent = `${G.k} / ${G.n}번 굴림`;
   $('tables').innerHTML=[0,1].map(p=>{
     const h=DC.hits(st,G.c[p],G.list), s=DC.sum(h);
@@ -268,9 +299,9 @@ function endGame(){
   const w = h[0]>h[1]?0:h[1]>h[0]?1:null;
   const cnt=DC.counts(st,G.list);
   renderRoll();
-  if(window.BOOTH){ const iWin = w!==null && !(G.who==='cpu' && w===1); if(iWin){ BOOTH.confetti(); BOOTH.sound('win'); } else if(G.who==='cpu' && w===1) BOOTH.sound('no'); setTimeout(()=>BOOTH.stamp('dice','주사위 대결'),2600); }
+  if(window.BOOTH){ const iWin = w!==null && (G.who==='net' ? w===ME() : !(G.who==='cpu' && w===1)); if(iWin){ BOOTH.confetti(); BOOTH.sound('win'); } else if(w!==null) BOOTH.sound('no'); setTimeout(()=>BOOTH.stamp('dice','주사위 대결'),2600); }
   $('endBox').innerHTML=`<div class="card">
-    <div class="result">${w===null?'🤝 비겼어요':`🎉 ${G.names[w]} 승리!`} <span class="rs">✔ ${h[0]} : ${h[1]}</span></div>
+    <div class="result">${w===null?'🤝 비겼어요':G.who==='net'?(w===ME()?'🎉 내가 이겼어요!':'😮 친구가 이겼어요!'):`🎉 ${G.names[w]} 승리!`} <span class="rs">✔ ${h[0]} : ${h[1]}</span></div>
     ${G.bot?`<p class="muted" style="text-align:center">컴퓨터의 전략: ${G.bot.name}</p>`:''}
     <div style="text-align:center;font-size:16px"><span>✔ 맞힌 주사위</span> · <span style="color:var(--x)">✖ 놓친 주사위 (그 칸에 칩이 모자랐어요)</span></div>
     <div class="rollsum"><b>실제로 나온 횟수</b> <span class="muted">(점선: 이론상 기대 횟수 = ${G.n} × 확률)</span><div style="--bh:110px">${DC.boardHTML(st,null,cnt,{max:Math.max(3,...cnt),theory:G.n})}</div></div>
@@ -283,10 +314,11 @@ function endGame(){
       <div id="manyBox"></div>
       <p class="muted" style="margin-top:6px">🎰 이번 판에 ${st===2?'합 7':'6'}이 적게 나왔다고 다음 판에 더 나오지는 않아요. 주사위는 지난 결과를 기억하지 못하거든요!</p></div>
     <div class="think">🤔 ${st===2?'많이 나온 합은 무엇인가요? 왜 그 합이 많이 나올까요? (합이 7이 되는 경우를 세어 보세요)':'두 사람의 칩 모양을 비교해 보세요. 한 칸에 많이 몰아 놓으면 어떻게 될까요?'}</div>
-    <div class="btns"><button class="booth-btn primary" onclick="startGame()">🔁 한 판 더</button><button class="booth-btn ghost" onclick="PLAYED=0;show('sSetup')">처음으로</button></div></div>`;
+    <div class="btns"><button class="booth-btn primary" onclick="again()">🔁 한 판 더</button><button class="booth-btn ghost" onclick="toSetup()">처음으로</button></div></div>`;
   $('endBox').scrollIntoView({behavior:'smooth'});
 }
 </script>
+<script src="room.js"></script>
 <script src="../booth.js" data-home="../index.html#battle"></script>
 </body>
 </html>
