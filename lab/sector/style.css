@@ -129,3 +129,45 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--primary-dark)
     header h1 { font-size: 1.5rem; }
     .steps button { font-size: .9rem; padding: 7px 10px; }
 }
+
+/* 폰 (세로 600px 이하): 한 손으로 위에서 아래로 */
+@media (max-width: 600px) {
+    body { padding: 8px 8px 140px; }                  /* 아래: 🏠·🎯 모서리 단추 위로 끝까지 올려 볼 수 있게 */
+    .container { padding: 12px 12px 16px; border-radius: 16px; }
+    header h1 { font-size: 1.2rem; margin-bottom: 8px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+    .steps button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; border-radius: 12px; font-size: .72rem; line-height: 1.2; }
+    .steps button b { margin: 0; width: 20px; height: 20px; }
+    .step { gap: 8px; }
+    .fig { width: min(220px, 100%); }
+    #step-2 .fig { width: 100%; }
+    #svg-2 { width: 200px; margin: 0 auto; }
+    .slider-box { margin-top: 2px; }
+    .slider-box label { font-size: 1rem; }
+    .slider-box label b { font-size: 1.25rem; }
+    input[type=range] { height: 36px; }
+    .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .quick button { padding: 8px 0; font-size: .95rem; }
+    .round { font-size: .82rem; padding: 4px 10px; margin-bottom: 6px; }
+    h2 { font-size: 1.12rem; }
+    .sub { font-size: .9rem; margin-bottom: 6px; }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+    .choices button, .q3 .choices button { font-size: 1.1rem; padding: 12px 6px; min-width: 0; border-radius: 14px; }
+    .feedback { font-size: 1rem; line-height: 1.5; }
+    .feedback .tip { padding: 8px 12px; }
+    .next { display: block; width: 100%; font-size: 1.15rem; padding: 14px; }
+    .cmp { font-size: .95rem; }
+    .cmp th, .cmp td { padding: 6px 3px; }
+    .cmp thead th { font-size: .78rem; white-space: nowrap; }
+    .mission { font-size: 1rem; padding: 8px 12px; }
+    .q3 p { font-size: 1rem; }
+    .work { font-size: .95rem; padding: 10px 12px; }
+    .card { padding: 14px 12px; border-radius: 16px; }
+    .card h2 { font-size: 1.3rem; }
+    .card .sub { font-size: .85rem; }
+    .card li { font-size: 1.02rem; padding: 10px 0; }
+    .card li .opts { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .card li .opts button { font-size: 1rem; padding: 10px; }
+    .blank { min-width: 44px; padding: 1px 8px; }
+    .steps .lg { display: none; }
+}
