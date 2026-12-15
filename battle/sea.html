@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>좌표평면 해전 · 부스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="coordkit.js"></script>
+<script src="room.js"></script>
+<style>
+:root{--ink:#16181c;--paper:#f7f5f0;--card:#fff;--line:#dcd8cf;--muted:#4f4f55;--accent:#d2452f;--accent2:#1f4e8c;--ok:#1d7a46;--sea:#e6f2fb;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:18px;word-break:keep-all;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.m{font-family:'Times New Roman','STIX Two Text',Times,serif}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.scr{display:none}.scr.on{display:block}
+/* 처음 화면 */
+#scr-setup{max-width:760px;margin:0 auto;padding:24px 20px 32px}
+#scr-setup.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 64px)}
+#hero{height:clamp(120px,calc(100vh - 600px),440px);margin:0 auto 16px;aspect-ratio:1/1;max-width:100%}
+#hero svg{width:100%;height:100%;display:block;border-radius:18px;border:1.5px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.steps>div{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:24px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.steps span{font-size:40px;line-height:56px;min-height:56px}
+.steps b{font-size:21px}
+.steps small{font-size:17px;color:var(--muted)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.quick button{min-height:96px;max-height:100px;border-radius:20px;border:3px solid var(--ink);background:#fff;font-weight:900;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.quick button.pri{background:var(--booth-accent,#e4572e);border-color:var(--booth-accent,#e4572e);color:#fff}
+.quick button small{font-weight:400;font-size:16px;opacity:.85}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px 16px}
+details.box summary{font-weight:700;font-size:19px;cursor:pointer;list-style:none;padding:10px 0;min-height:48px}
+details.box summary::before{content:'⚙️ '}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;text-align:left;min-height:64px;max-height:100px}
+.opts button b{display:block;font-size:19px}
+.opts button small{color:var(--muted);font-size:15px}
+.opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#fffaf0}
+/* 게임 */
+#scr-game{padding:12px}
+.game{display:grid;gap:12px;max-width:1180px;margin:0 auto}
+@media (orientation:landscape){.game{grid-template-columns:minmax(0,1fr) 400px;align-items:start}}
+.btitle{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:21px;margin:0 0 8px;text-align:center}
+.btitle small{font-weight:400;font-size:16px;color:var(--muted)}
+#boardWrap{position:relative;width:100%;aspect-ratio:1/1;max-height:calc(100vh - 130px);margin:0 auto}
+@media (orientation:portrait){#boardWrap{max-width:min(100%,calc(100vh - 560px));min-width:min(100%,480px)}}
+#boardWrap svg{width:100%;height:100%;display:block;touch-action:none;border-radius:16px;border:2px solid #9cc3df}
+.panel{display:grid;gap:10px;align-content:start}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.score>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700;background:#fff}
+.score>div.now{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.score small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.rnd{text-align:center;color:var(--muted);font-size:16px}
+#instr{font-size:18px;line-height:1.5}
+.callbig{font-size:40px;text-align:center;margin:4px 0}
+.calldisp{font-size:36px;text-align:center;margin:2px 0}
+.calldisp b{display:inline-block;min-width:1.4em;font-weight:400;border-bottom:2px solid var(--line)}
+.padrow{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:6px;margin-top:6px}
+.padrow .lab{font-size:22px;text-align:center}
+.nums{display:grid;grid-template-columns:repeat(var(--cols,7),1fr);gap:6px}
+.nums button{min-height:50px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:22px;font-family:'Times New Roman','STIX Two Text',serif;padding:0}
+.nums button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.whr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.whr button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:700}
+.whr button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.seg button{min-height:48px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700;padding:0 16px;font-size:17px}
+.chips button.on,.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:flex;gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.5}
+.msg.bad{background:#fdecea;border:2px solid #e9a99f}
+.msg.ok{background:#e8f5ec;border:2px solid #9fd0b2}
+.msg.info{background:#eef3fa;border:2px solid #a9c1e0}
+.log{font-size:16px;max-height:170px;overflow:auto}
+.log div{padding:3px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.log .hit{color:#c0392b;font-weight:700}.log .bad{color:#a86b00}
+.mini{max-width:240px;margin:6px auto 0}
+.mini svg{width:100%;display:block;border-radius:10px;border:1.5px solid #9cc3df}
+.ov{position:fixed;inset:0;background:rgba(20,20,20,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:9994}
+.ov.on{display:flex}
+.ov .box{max-height:92vh;overflow:auto;max-width:620px;width:100%;text-align:center}
+.big{font-size:38px;font-weight:900;margin:6px 0}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ends svg{width:100%;display:block;border-radius:10px;border:1.5px solid #9cc3df}
+.ends b{display:block;margin-bottom:4px}
+#ruleOpts{display:grid;grid-template-columns:1fr;gap:8px}
+#ruleOpts button{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:12px;font-weight:700}
+#ruleOpts button.sel{border-color:var(--ink)}
+.demo .how{text-align:left;font-size:18px;line-height:1.6;margin:8px 0 0}
+.code{font-size:56px;font-weight:900;letter-spacing:10px;font-family:'Times New Roman',serif}
+/* 판 위 효과 */
+@keyframes splash{from{r:6;opacity:.9}to{r:46;opacity:0}}
+@keyframes boom{0%{transform:scale(.2)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.fx-s{animation:splash .8s ease-out 2;fill:none;stroke:#3a86ff;stroke-width:5}
+.fx-b{transform-box:fill-box;transform-origin:center;animation:boom .45s ease-out}
+.spt{cursor:pointer}
+@media (max-width:600px){
+  html,body{font-size:16px}
+  #scr-setup{padding:14px 12px 24px}
+  #scr-setup.on{min-height:calc(100vh - 56px)}
+  .steps{gap:6px;margin-bottom:12px}
+  .steps>div{padding:10px 4px}
+  .steps span{font-size:22px;line-height:30px;min-height:30px}
+  .steps b{font-size:15px}.steps small{font-size:14px}
+  .quick{grid-template-columns:1fr;gap:8px}
+  .quick button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:72px;max-height:88px;padding:0 18px;font-size:21px}
+  .quick button small{font-size:15px;margin-left:auto}
+  .opts{grid-template-columns:1fr}
+  .opts button{min-height:56px}
+  .opts button b{display:inline;font-size:17px;margin-right:8px}
+  #scr-game{padding:6px}
+  .game{gap:6px}
+  .btitle{font-size:17px;margin-bottom:4px}.btitle small{font-size:14px}
+  #boardWrap{max-width:min(100%,330px);min-width:0}
+  .panel>*{order:3} .panel .abox{order:1} .panel .sbox{order:2}
+  .whr{grid-template-columns:repeat(4,1fr);gap:4px}.whr button{font-size:14px;padding:0 2px}
+  .panel{gap:6px}
+  .panel .box{padding:8px 10px;border-radius:14px}
+  .score>div{padding:4px 8px;font-size:15px}.score small{font-size:13px}
+  #instr{font-size:16px}
+  .callbig{font-size:32px}.calldisp{font-size:28px}
+  .nums{gap:4px}.nums button{min-height:44px;font-size:20px}
+  .whr button{min-height:44px;font-size:15px}
+  .chips button,.seg button{min-height:44px;font-size:15px;padding:0 12px}
+  .log{max-height:110px}
+  .ov{padding:10px}.ov .box{padding:14px}
+  .big{font-size:28px}
+  .code{font-size:44px}
+}
+</style>
+</head>
+<body>
+
+<header class="booth-head"><span class="ico">⚓</span><h1>좌표평면 해전<small>좌표를 불러 숨은 배를 찾는 대결</small></h1></header>
+
+<section id="scr-setup" class="scr on">
+  <div id="hero" aria-hidden="true"></div>
+  <div class="steps">
+    <div><span>⛵</span><b>① 배 숨기기</b><small>내 바다에 배 3척</small></div>
+    <div><span class="m">(<i>x</i>, <i>y</i>)</span><b>② 좌표 부르기</b><small>상대는 그 점을 찾아요</small></div>
+    <div><span>💥</span><b>③ 모두 가라앉히기</b><small>먼저 다 찾으면 승리!</small></div>
+  </div>
+  <div class="quick">
+    <button class="pri" id="qFriend">👥 친구와<small>각자 패드로 방 만들기</small></button>
+    <button id="qCpu">🤖 컴퓨터와<small>혼자 왔을 때</small></button>
+  </div>
+  <details class="box" id="teacher"><summary>선생님 설정 (단계)</summary>
+    <div class="opts" data-k="lv">
+      <button data-v="low"><b>하</b><small>−3~3, 판에서 점을 눌러 쏘기</small></button>
+      <button data-v="mid" class="sel"><b>중</b><small>−3~3, 좌표를 불러 쏘기</small></button>
+      <button data-v="high"><b>상</b><small>−4~4, 사분면까지 맞혀야 쏘기</small></button>
+    </div>
+  </details>
+</section>
+
+<section id="scr-game" class="scr">
+  <div class="game">
+    <div><div class="btitle" id="btitle"></div><div id="boardWrap"></div></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</section>
+
+<div class="ov" id="ov"><div class="box" id="ovBox"></div></div>
+
+<script>
+/* 좌표평면 해전 — 한걸음 수학의 '좌표 해전'(js/04s-sea.js)을 부스용으로 새로 짬
+   - 한 사람 = 기기 한 대. 친구와 하면 방(booth-room)으로 연결, 혼자면 컴퓨터와
+   - 쏘는 사람은 (x, y)를 부르고(하 단계는 판을 눌러 쏘기), 상대는 자기 바다에서 그 점을 찾아 눌러 줘요.
+     잘못 찾으면 수선 점선으로 맞는 점을 보여 주고, 포탄은 부른 좌표에 떨어져요.
+   - 모든 움직임은 작은 메시지({t:'ships'|'call'|'find'|'res'|'reveal'|'again'})로 처리 → 두 기기가 같은 순서로 같은 상태를 만들어요. */
+const { fmt, planeSVG, MISS, missType } = window.CoordKit;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const K = (x, y) => x + ',' + y;
+const P = (x, y) => '(' + fmt(x) + ', ' + fmt(y) + ')';
+const other = p => (p === 'A' ? 'B' : 'A');
+const snd = n => { if (window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
+const narrow = () => matchMedia('(max-width:600px)').matches;
+
+const LV = {
+  low:  { k: 'low',  nm: '하', n: 3, lens: [3, 2, 2], tap: true,  where: false, rounds: 25 },
+  mid:  { k: 'mid',  nm: '중', n: 3, lens: [3, 2, 2], tap: false, where: false, rounds: 25 },
+  high: { k: 'high', nm: '상', n: 4, lens: [4, 3, 2], tap: false, where: true,  rounds: 30 }
+};
+const WHERE = { q1: '제1사분면', q2: '제2사분면', q3: '제3사분면', q4: '제4사분면', x: 'x축 위', y: 'y축 위', o: '원점' };
+const whereOf = (x, y) => x === 0 && y === 0 ? 'o' : y === 0 ? 'x' : x === 0 ? 'y' : x > 0 && y > 0 ? 'q1' : x < 0 && y > 0 ? 'q2' : x < 0 ? 'q3' : 'q4';
+const RES = { miss: '빗나감', hit: '💥 맞음!', sunk: '🔥 가라앉힘!', wrong: '사분면 틀림' };
+
+const OPT = { lv: 'mid' };
+$$('.opts').forEach(box => box.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  OPT[box.dataset.k] = b.dataset.v; [...box.children].forEach(x => x.classList.toggle('sel', x === b));
+}));
+
+/* ----- 배 놓기 ----- */
+function randomShips(lv) {
+  for (let t = 0; t < 500; t++) {
+    const used = new Set(), out = []; let ok = true;
+    for (const L of lv.lens) {
+      let placed = false;
+      for (let k = 0; k < 80 && !placed; k++) {
+        const hor = Math.random() < .5, x0 = -lv.n + Math.floor(Math.random() * (2 * lv.n + 2 - (hor ? L : 1))), y0 = -lv.n + Math.floor(Math.random() * (2 * lv.n + 2 - (hor ? 1 : L)));
+        const cells = []; for (let i = 0; i < L; i++) cells.push(hor ? [x0 + i, y0] : [x0, y0 + i]);
+        if (cells.every(([x, y]) => Math.abs(x) <= lv.n && Math.abs(y) <= lv.n && !used.has(K(x, y)))) { cells.forEach(([x, y]) => used.add(K(x, y))); out.push(cells); placed = true; }
+      }
+      if (!placed) { ok = false; break; }
+    }
+    if (ok) return out;
+  }
+  return null;
+}
+
+/* ----- 판 그리기 ----- */
+const CELL = 64, MG = 58;
+function geo(n) { const C0 = MG + CELL * n, SZ = 2 * C0; return { n, C0, SZ, X: x => C0 + x * CELL, Y: y => C0 - y * CELL }; }
+/* o: {ships:[[cells], sunk?], marks:{'x,y':res}, sel, pick, hint, fx, fs} */
+function seaSVG(n, o) {
+  const g = geo(n), { X, Y, SZ } = g, fs = o.fs || (narrow() ? 30 : 25);
+  let s = `<svg viewBox="0 0 ${SZ} ${SZ}" xmlns="http://www.w3.org/2000/svg"><rect width="${SZ}" height="${SZ}" fill="#e6f2fb"/>`;
+  s += planeSVG({ part: 'base', r: n, cell: CELL, margin: MG, fs });
+  (o.ships || []).forEach(sh => {
+    const xs = sh.map(p => p[0]), ys = sh.map(p => p[1]), x1 = X(Math.min(...xs)), x2 = X(Math.max(...xs)), y1 = Y(Math.max(...ys)), y2 = Y(Math.min(...ys)), h = CELL * .62;
+    s += `<rect x="${x1 - h / 2}" y="${y1 - h / 2}" width="${x2 - x1 + h}" height="${y2 - y1 + h}" rx="${h / 2}" fill="${sh.sunk ? '#2b2f36' : '#5b6b82'}" opacity="${sh.sunk ? .5 : .62}"/>`;
+  });
+  const M = o.marks || {};
+  for (const k in M) {
+    const [x, y] = k.split(',').map(Number), cx = X(x), cy = Y(y), d = CELL * .22;
+    if (M[k] === 'miss') s += `<circle cx="${cx}" cy="${cy}" r="${CELL * .2}" fill="#fff" stroke="#6b7a8c" stroke-width="4"/>`;
+    else s += `<g ${o.fx && o.fx.x === x && o.fx.y === y ? 'class="fx-b"' : ''}><circle cx="${cx}" cy="${cy}" r="${CELL * .3}" fill="#ffd23f" opacity=".85"/><path d="M${cx - d} ${cy - d}l${2 * d} ${2 * d}M${cx + d} ${cy - d}l${-2 * d} ${2 * d}" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/></g>`;
+  }
+  if (o.fx && M[K(o.fx.x, o.fx.y)] === 'miss') s += `<circle class="fx-s" cx="${X(o.fx.x)}" cy="${Y(o.fx.y)}" r="6"/>`;
+  if (o.sel) s += `<circle cx="${X(o.sel.x)}" cy="${Y(o.sel.y)}" r="${CELL * .4}" fill="none" stroke="#d2452f" stroke-width="5" stroke-dasharray="8 6"/>`;
+  if (o.pick) s += `<circle cx="${X(o.pick.x)}" cy="${Y(o.pick.y)}" r="${CELL * .4}" fill="none" stroke="#1d7a46" stroke-width="6" stroke-dasharray="8 6"/>`;
+  s += planeSVG({ part: 'labels', r: n, cell: CELL, margin: MG, fs });
+  if (o.hint) s += hintSVG(g, o.hint);
+  return s + '</svg>';
+}
+/* 잘못 찾았을 때: 맞는 점에서 두 축으로 수선(점선) + 정답 점, 틀린 자리 ✗ */
+function hintSVG(g, { r, w }) {
+  const { X, Y, C0 } = g; let h = '';
+  if (w) { const d = CELL * .26; h += `<g stroke="#d2452f" stroke-width="7" stroke-linecap="round"><line x1="${X(w.x) - d}" y1="${Y(w.y) - d}" x2="${X(w.x) + d}" y2="${Y(w.y) + d}"/><line x1="${X(w.x) + d}" y1="${Y(w.y) - d}" x2="${X(w.x) - d}" y2="${Y(w.y) + d}"/></g>`; }
+  h += `<g stroke="#1f4e8c" stroke-width="5" stroke-dasharray="10 8" fill="none">${r.y ? `<line x1="${X(r.x)}" y1="${Y(r.y)}" x2="${X(r.x)}" y2="${C0}"/>` : ''}${r.x ? `<line x1="${X(r.x)}" y1="${Y(r.y)}" x2="${C0}" y2="${Y(r.y)}"/>` : ''}</g>`;
+  h += `<circle cx="${X(r.x)}" cy="${Y(r.y)}" r="${CELL * .26}" fill="#1f4e8c" stroke="#fff" stroke-width="4"/>`;
+  h += `<text x="${X(r.x)}" y="${Y(r.y) + (r.y >= 0 ? -30 : 50)}" font-family="'Times New Roman',serif" font-size="30" font-weight="700" fill="#1f4e8c" stroke="#fff" stroke-width="7" paint-order="stroke" text-anchor="middle">${P(r.x, r.y)}</text>`;
+  return h;
+}
+(function hero() {
+  const lv = LV.mid, ships = [[[-2, 2], [-1, 2], [0, 2]], [[2, -1], [2, 0]]];
+  ships[0].sunk = true;
+  $('#hero').innerHTML = seaSVG(3, { ships, marks: { '-2,2': 'hit', '-1,2': 'hit', '0,2': 'hit', '2,0': 'hit', '1,1': 'miss', '-2,-2': 'miss', '0,-1': 'miss' }, fs: 22 });
+})();
+
+/* ----- 상태 ----- */
+/* G.me: 이 기기의 사람(A 또는 B). 컴퓨터와 하면 나 A, 컴퓨터 B. 방에서는 방장 A, 들어온 사람 B.
+   phase: place(배 숨기기) · aim(쏠 곳 고르기) · find(부른 점 찾기) · wait(틀린 뒤 잠깐) · over */
+let G = null, ROOM = null;
+const UI = { sel: null, cx: null, cy: null, wh: null, pick: null, ships: null, pickI: 0, hor: true, msg: '' };
+function newGame(mode, lv, me, first) {
+  G = { id: Math.random(), no: 1, mode, lv: LV[lv], me, first: first || 'A', turn: first || 'A', round: 1, phase: 'place',
+    ships: { A: null, B: null }, ready: { A: false, B: false }, shots: { A: [], B: [] }, call: null, hint: null, fx: null, winner: null, reason: null, solved: null,
+    finds: { A: [0, 0], B: [0, 0] }, misses: [], pending: null,
+    names: mode === 'cpu' ? { A: '나', B: '🤖 컴퓨터' } : { A: me === 'A' ? '나' : '친구', B: me === 'B' ? '나' : '친구' } };
+  Object.assign(UI, { sel: null, cx: null, cy: null, wh: null, pick: null, ships: G.lv.lens.map(() => null), pickI: 0, hor: true, msg: '' });
+  if (mode === 'cpu') { G.ships.B = randomShips(G.lv); G.ready.B = true; }
+}
+const isCpu = p => G.mode === 'cpu' && p === 'B';
+const later = (fn, ms) => { const id = G.id; setTimeout(() => { if (G && G.id === id) fn(); }, ms); };
+function marksOn(owner) { const M = {}; G.shots[other(owner)].forEach(s => { if (s.res !== 'wrong') M[K(s.x, s.y)] = s.res === 'miss' ? 'miss' : 'hit'; }); return M; }
+const hits = p => G.shots[p].filter(s => s.res === 'hit' || s.res === 'sunk').length;
+const total = () => G.lv.lens.reduce((a, b) => a + b, 0);
+/* 가라앉은 배는 쏜 기록에서 알아요 (방에서는 상대 배 위치를 받지 않아요) */
+function sunkOf(owner) { return G.shots[other(owner)].filter(s => s.res === 'sunk' && s.cells).map(s => Object.assign(s.cells.slice(), { sunk: true })); }
+const isSunk = (owner, sh) => sunkOf(owner).some(s => s.some(c => c[0] === sh[0][0] && c[1] === sh[0][1]));
+const withSunk = owner => (G.ships[owner] || []).map(sh => Object.assign(sh.slice(), { sunk: isSunk(owner, sh) }));
+/* 지키는 쪽 기기만 자기 배를 알아서 결과를 판정해요 */
+function judge(def, x, y) {
+  const ship = G.ships[def].find(sh => sh.some(c => c[0] === x && c[1] === y));
+  if (!ship) return { res: 'miss' };
+  const M = marksOn(def); M[K(x, y)] = 'hit';
+  return ship.every(c => M[K(c[0], c[1])]) ? { res: 'sunk', cells: ship } : { res: 'hit' };
+}
+const judgeHere = def => def === G.me || isCpu(def);
+const inR = (x, y) => Math.abs(x) <= G.lv.n && Math.abs(y) <= G.lv.n;
+
+/* ----- 움직임: 두 기기가 똑같이 처리 -----
+   ships(숨기기 끝, 방에서는 위치를 보내지 않음) · call(부르기) · find(지키는 쪽이 찾은 점 + 판정 결과) · res(하 단계 판정) · reveal(끝난 뒤 배 공개) · again */
+function act(m) { apply(m); if (ROOM && G.mode === 'room') ROOM.send(m); }
+function apply(m) {
+  if (!G) return;
+  if (G.pending) { const f = G.pending; G.pending = null; f(); }   // 기다리던 처리를 먼저 끝내고
+  if (m.t === 'ships') {
+    G.ready[m.p] = true; if (m.ships) G.ships[m.p] = m.ships;
+    if (G.ready.A && G.ready.B && G.phase === 'place') { G.phase = 'aim'; startTurn(); return; }
+    return render();
+  }
+  if (m.t === 'reveal') { G.ships[m.p] = m.ships; if (G.phase === 'over') endBoards(); return; }
+  if (m.t === 'res') { if (G.phase === 'aim' && m.p === other(G.turn)) resolve(G.turn, m.x, m.y, m); return; }
+  if (m.t === 'call') {
+    if (G.phase !== 'aim' || m.p !== G.turn) return;
+    if (G.lv.where && m.w !== whereOf(m.x, m.y)) {
+      G.shots[m.p].push({ x: m.x, y: m.y, res: 'wrong', w: m.w, rnd: G.round });
+      G.phase = 'wait'; G.note = { p: m.p, x: m.x, y: m.y, w: m.w };
+      if (m.p === G.me) snd('no');
+      render(); wait(() => step(m.p, false), 3200); return;
+    }
+    const def = other(m.p);
+    if (m.direct) { G.call = null; render(); if (judgeHere(def)) act(Object.assign({ t: 'res', p: def, x: m.x, y: m.y }, judge(def, m.x, m.y))); return; }   // 하 단계: 판을 눌러 쏘기
+    G.call = { x: m.x, y: m.y };
+    G.phase = 'find'; UI.pick = null; render();
+    if (isCpu(def)) later(() => apply(Object.assign({ t: 'find', p: 'B', x: m.x, y: m.y }, judge('B', m.x, m.y))), 900);
+    return;
+  }
+  if (m.t === 'find') {
+    if (G.phase !== 'find' || m.p !== other(G.turn)) return;
+    const c = G.call, f = m.p; G.finds[f][1]++;
+    if (m.x === c.x && m.y === c.y) { G.finds[f][0]++; return resolve(G.turn, c.x, c.y, m); }
+    G.misses.push({ f, said: c, got: { x: m.x, y: m.y } });
+    G.hint = { r: c, w: inR(m.x, m.y) ? { x: m.x, y: m.y } : null, f, got: { x: m.x, y: m.y } };
+    G.phase = 'wait'; if (f === G.me) snd('no'); render();
+    wait(() => { G.hint = null; resolve(G.turn, c.x, c.y, m); }, 3400);
+    return;
+  }
+  if (m.t === 'again') { if (m.no > G.no) { hideOv(); restart(m.lv); } return; }   // 둘이 동시에 눌러도 한 번만
+}
+function wait(fn, ms) { const id = G.id; G.pending = fn; setTimeout(() => { if (G && G.id === id && G.pending === fn) { G.pending = null; fn(); } }, ms); }
+function resolve(p, x, y, j) {
+  const def = other(p), res = j.res;
+  G.shots[p].push({ x, y, res, cells: j.cells || null, rnd: G.round });
+  G.fx = { owner: def, x, y }; G.last = { p, x, y, res }; G.call = null; G.hint = null;
+  snd(res === 'miss' ? 'tap' : 'ok');
+  if (res === 'sunk' && p === G.me && window.BOOTH) BOOTH.confetti(50);
+  G.phase = 'show'; render();
+  later(() => step(p, hits(p) >= total()), res === 'miss' ? 1300 : 1700);
+}
+/* 먼저 쏜 사람이 다 가라앉혀도 상대에게 같은 횟수만큼 기회 → 둘 다 끝내면 비김 (원래 앱 규칙) */
+function step(p, solved) {
+  const first = G.first, second = other(first);
+  if (p === first) { if (solved) G.solved = G.round; G.turn = second; return startTurn(); }
+  if (solved) return finish(G.solved === G.round ? 'draw' : second, 'solved');
+  if (G.solved === G.round) return finish(first, 'solved');
+  if (G.round >= G.lv.rounds) { const a = hits('A'), b = hits('B'); return finish(a > b ? 'A' : b > a ? 'B' : 'draw', 'rounds'); }
+  G.round++; G.turn = first; startTurn();
+}
+function startTurn() {
+  G.phase = 'aim'; G.fx = null; G.note = null; Object.assign(UI, { sel: null, cx: null, cy: null, wh: null, pick: null, msg: '' });
+  render();
+  if (isCpu(G.turn)) later(cpuShot, 900);
+}
+function finish(w, why) {
+  G.phase = 'over'; G.winner = w; G.reason = why; render(); later(showEnd, 900);
+  if (G.mode === 'room') act({ t: 'reveal', p: G.me, ships: G.ships[G.me] });   // 끝난 뒤에만 내 배 위치를 보여 줘요
+}
+
+/* 컴퓨터: 맞힌 곳 둘레를 먼저 노려요 (원래 앱과 같음) */
+function cpuShot() {
+  if (G.phase !== 'aim' || !isCpu(G.turn)) return;
+  const n = G.lv.n, shot = new Set(G.shots.B.map(s => K(s.x, s.y))), open = [];
+  for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) if (!shot.has(K(x, y))) open.push([x, y]);
+  const sunk = new Set(sunkOf('A').flat().map(c => K(c[0], c[1])));
+  const live = G.shots.B.filter(s => s.res === 'hit' && !sunk.has(K(s.x, s.y)));
+  let pick = null;
+  if (live.length && Math.random() < (G.lv.k === 'low' ? .55 : .9)) {
+    const near = [];
+    live.forEach(s => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const q = [s.x + dx, s.y + dy]; if (inR(q[0], q[1]) && !shot.has(K(q[0], q[1]))) near.push(q); }));
+    if (near.length) pick = near[Math.floor(Math.random() * near.length)];
+  }
+  if (!pick) pick = open[Math.floor(Math.random() * open.length)];
+  apply({ t: 'call', p: 'B', x: pick[0], y: pick[1], w: whereOf(pick[0], pick[1]) });   // 컴퓨터는 좌표만 불러요 → 내가 찾아 줘요
+}
+
+/* ----- 화면 ----- */
+function boardOwner() {
+  if (G.phase === 'place') return G.me;
+  if (G.phase === 'over') return other(G.me);
+  if (G.phase === 'show' && G.fx) return G.fx.owner;
+  return other(G.turn);   // 쏘는 사람의 과녁 = 지키는 사람의 바다
+}
+function render() {
+  if (!G) return;
+  const own = boardOwner(), mine = own === G.me, lv = G.lv;
+  const ships = G.phase === 'place' ? UI.ships.filter(Boolean) : mine ? withSunk(own) : sunkOf(own);
+  $('#btitle').innerHTML = G.phase === 'place' ? '⛵ 내 바다 <small>배를 숨겨요</small>' : mine ? '🛡️ 내 바다 <small>상대가 쏘는 곳</small>' : `🎯 ${G.mode === 'cpu' ? '컴퓨터' : '친구'}의 바다 <small>내가 쏘는 곳</small>`;
+  $('#boardWrap').innerHTML = seaSVG(lv.n, { ships, marks: G.phase === 'place' ? {} : marksOn(own), fx: G.fx && G.fx.owner === own ? G.fx : null,
+    sel: G.phase === 'aim' && !mine ? UI.sel : null, pick: G.phase === 'find' ? UI.pick : null, hint: G.hint && own === other(G.turn) ? G.hint : null });
+  $('#panel').innerHTML = panelHTML();
+}
+function scoreHTML() {
+  const sc = p => `<div class="${G.phase !== 'over' && G.phase !== 'place' && G.turn === p ? 'now' : ''}">${G.names[p]}<small>💥 ${hits(p)}/${total()}칸 · 🔥 ${sunkOf(other(p)).length}/${G.lv.lens.length}척</small></div>`;
+  return `<div class="box sbox"><div class="score">${sc(G.me)}${sc(other(G.me))}</div><div class="rnd" style="margin-top:6px">${G.round}/${G.lv.rounds}번째 · 단계 ${G.lv.nm}</div></div>`;
+}
+function padHTML(on) {
+  let nums = ''; for (let v = -G.lv.n; v <= G.lv.n; v++) nums += `<button data-v="${v}">${fmt(v)}</button>`;
+  const row = ax => `<div class="padrow"><div class="lab m"><i>${ax}</i></div><div class="nums" data-axis="${ax}" style="--cols:${2 * G.lv.n + 1 > 7 && narrow() ? 5 : 2 * G.lv.n + 1}">${nums.replace(new RegExp(`data-v="${UI['c' + ax]}"`), `data-v="${UI['c' + ax]}" class="on"`)}</div></div>`;
+  return `<div class="calldisp m">( <b>${UI.cx == null ? '&nbsp;' : fmt(UI.cx)}</b> , <b>${UI.cy == null ? '&nbsp;' : fmt(UI.cy)}</b> )</div>${row('x')}${row('y')}`;
+}
+function logHTML() {
+  const L = [];
+  ['A', 'B'].forEach(p => G.shots[p].forEach((s, i) => L.push({ p, i, ...s })));
+  L.sort((a, b) => b.rnd - a.rnd || (a.p === G.first ? 1 : -1));
+  return L.slice(0, 12).map(s => `<div class="${s.res === 'wrong' ? 'bad' : s.res === 'miss' ? '' : 'hit'}">${G.names[s.p]} <span class="m">${P(s.x, s.y)}</span> ${RES[s.res]}${s.res === 'wrong' ? ` <small>(${WHERE[whereOf(s.x, s.y)]})</small>` : ''}</div>`).join('') || '<div class="muted">아직 없어요</div>';
+}
+function panelHTML() {
+  const lv = G.lv, me = G.me;
+  if (G.phase === 'place') {
+    const done = G.ready[me], slots = UI.ships, all = slots.every(Boolean);
+    if (!done && (UI.pickI == null || slots[UI.pickI])) UI.pickI = slots.findIndex(x => !x);
+    if (done) return `<div class="box"><div class="msg ok">숨기기 끝 ✓</div><p style="margin:10px 0 0">${G.mode === 'room' ? '친구가 배를 숨기는 중이에요… 다 숨기면 바로 시작해요.' : ''}</p></div>`;
+    return `<div class="box"><div id="instr"><b>배 ${lv.lens.length}척(${lv.lens.map(l => l + '칸').join(' · ')})을 숨겨요.</b><br>배 고르기 → 가로·세로 → 판에서 <b>시작점</b> 누르기. 가로는 오른쪽, 세로는 위쪽으로 놓여요. 놓인 배를 누르면 다시 들어 올려요.</div>
+      <div class="chips" style="margin-top:10px">${lv.lens.map((L, i) => `<button data-act="ship" data-i="${i}" class="${i === UI.pickI ? 'on' : ''}">⛵ ${L}칸${slots[i] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="seg" style="margin-top:8px"><button data-act="dir" data-h="1" class="${UI.hor ? 'on' : ''}">↔ 가로</button><button data-act="dir" data-h="0" class="${UI.hor ? '' : 'on'}">↕ 세로</button></div>
+      <div class="msg info" style="margin-top:10px;font-weight:400">${UI.msg || (UI.pickI >= 0 ? `⛵ ${lv.lens[UI.pickI]}칸 배를 놓을 시작점을 눌러요.` : '다 놓았어요! <b>숨기기 끝</b>을 눌러요.')}</div>
+      <div class="row2" style="margin-top:10px"><button class="booth-btn" data-act="shuffle">🔀 아무렇게나</button><button class="booth-btn ghost" data-act="clear">모두 치우기</button></div>
+      <button class="booth-btn primary" style="margin-top:10px" data-act="hide" ${all ? '' : 'disabled'}>숨기기 끝 ✓</button></div>
+      <button class="booth-btn ghost" style="width:100%" data-act="quit">그만하기</button>`;
+  }
+  let body = '';
+  const t = G.turn, myTurn = t === me, opp = G.names[other(me)];
+  if (G.phase === 'over') body = `<div id="instr"><b>판이 끝났어요.</b></div>`;
+  else if (G.phase === 'show' && G.last) {
+    const l = G.last;
+    body = `<div class="callbig m">${P(l.x, l.y)}</div><div class="msg ${l.res === 'miss' ? 'info' : 'ok'}" style="text-align:center;font-size:22px">${RES[l.res]}${l.res === 'sunk' ? ' 배 한 척이 가라앉았어요!' : ''}</div>`;
+  } else if (G.phase === 'wait' && G.note) {
+    const n = G.note;
+    body = `<div class="msg bad">${n.p === me ? '앗' : `${opp}가 틀렸어요`}! <span class="m">${P(n.x, n.y)}</span>은 ${WHERE[n.w]}이 아니라 <b>${WHERE[whereOf(n.x, n.y)]}</b>에 있어요.<br><span style="font-weight:400">x좌표의 부호 → 오른쪽(+)/왼쪽(−), y좌표의 부호 → 위(+)/아래(−). 좌표가 0이면 축 위예요.</span><br>이번 차례는 넘어가요.</div>`;
+  } else if (G.phase === 'wait' && G.hint) {
+    const h = G.hint, mt = missType(h.r, h.got);
+    body = `<div class="msg bad">✗ ${h.f === me ? '' : opp + '가 '}<span class="m">${P(h.r.x, h.r.y)}</span>을 <span class="m">${P(h.got.x, h.got.y)}</span>에서 찾았어요.<br><span style="font-weight:400">${MISS[mt].tip}</span><br>파란 점선이 맞는 점이에요. 포탄은 부른 좌표에 떨어져요.</div>`;
+  } else if (G.phase === 'find') {
+    const c = G.call;
+    if (other(t) === me) body = `<div id="instr"><b>${G.names[t]}${isCpu(t) ? '가' : ''}</b> 불렀어요!</div><div class="callbig m">${P(c.x, c.y)}</div>
+      <div id="instr">🛡️ 내 바다에서 이 점을 찾아 누르고 <b>[여기!]</b> — 맞든 빗나가든 정직하게 알려 줘요.</div>
+      <button class="booth-btn primary" style="margin-top:10px" data-act="found" ${UI.pick ? '' : 'disabled'}>📍 여기!</button>`;
+    else body = `<div id="instr">📣 불렀어요!</div><div class="callbig m">${P(c.x, c.y)}</div><div id="instr">${isCpu(other(t)) ? '🤖 컴퓨터가 자기 바다에서 찾는 중…' : `${opp}가 자기 바다에서 이 점을 찾는 중…`}</div>`;
+  } else if (!myTurn) body = `<div id="instr">${isCpu(t) ? '🤖 컴퓨터가 쏠 곳을 고르는 중…' : `${opp}가 쏠 곳을 고르는 중… 🎯`}</div>`;
+  else if (lv.tap) body = `<div id="instr"><b>🎯 내 차례!</b> 친구 바다에서 쏠 점을 눌러요.</div>
+      <div class="callbig m">${UI.sel ? P(UI.sel.x, UI.sel.y) : '( , )'}</div>${UI.msg ? `<div class="msg bad">${UI.msg}</div>` : ''}
+      <button class="booth-btn primary" style="margin-top:8px" data-act="fire" ${UI.sel ? '' : 'disabled'}>🎯 쏘기</button>`;
+  else {
+    const ready = UI.cx != null && UI.cy != null && (!lv.where || UI.wh);
+    body = `<div id="instr"><b>🎯 내 차례!</b> 쏠 점의 <b>좌표</b>를 골라 불러요. ${G.mode === 'cpu' ? '' : '친구가 그 점을 찾아 줘요.'}</div>${padHTML()}
+      ${lv.where ? `<div style="margin-top:8px;font-weight:700">이 점은 어디에 있나요?</div><div class="whr">${Object.keys(WHERE).map(k => `<button data-act="wh" data-v="${k}" class="${UI.wh === k ? 'on' : ''}">${WHERE[k]}</button>`).join('')}</div>` : ''}
+      ${UI.msg ? `<div class="msg bad" style="margin-top:8px">${UI.msg}</div>` : ''}
+      <button class="booth-btn primary" style="margin-top:10px" data-act="call" ${ready ? '' : 'disabled'}>📣 부르기</button>`;
+  }
+  const mini = boardOwner() !== me && G.phase !== 'over'
+    ? `<div class="box"><b>🛡️ 내 바다</b><div class="mini">${seaSVG(lv.n, { ships: withSunk(me), marks: marksOn(me), fs: 30 })}</div></div>` : '';
+  return `${scoreHTML()}<div class="box abox">${body}</div>${mini}<div class="box"><b>기록</b><div class="log">${logHTML()}</div></div>
+    <button class="booth-btn ghost" style="width:100%" data-act="quit">그만하기</button>`;
+}
+
+/* ----- 누르기 ----- */
+function ptFromEvent(e) {
+  const svg = $('#boardWrap svg'); if (!svg) return null;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse()), g = geo(G.lv.n);
+  const x = Math.round((q.x - g.C0) / CELL), y = Math.round((g.C0 - q.y) / CELL);
+  if (!inR(x, y) || Math.hypot(g.X(x) - q.x, g.Y(y) - q.y) > CELL * .62) return null;
+  return { x, y };
+}
+$('#boardWrap').addEventListener('pointerdown', e => {
+  if (!G) return; const p = ptFromEvent(e); if (!p) return;
+  const me = G.me, lv = G.lv;
+  if (G.phase === 'place' && !G.ready[me]) return placeAt(p);
+  if (G.phase === 'find' && other(G.turn) === me) { UI.pick = p; snd('tap'); return render(); }
+  if (G.phase === 'aim' && G.turn === me && lv.tap) {
+    if (marksOn(other(me))[K(p.x, p.y)]) { UI.msg = '이미 쏜 곳이에요. 다른 점을 골라요.'; UI.sel = null; }
+    else { UI.sel = p; UI.msg = ''; snd('tap'); }
+    return render();
+  }
+});
+function placeAt({ x, y }) {
+  const lv = G.lv, S = UI.ships, own = S.findIndex(c => c && c.some(p => p[0] === x && p[1] === y));
+  if (own >= 0) { S[own] = null; UI.pickI = own; UI.msg = `⛵ ${lv.lens[own]}칸 배를 들어 올렸어요. 놓을 시작점을 다시 눌러요.`; return render(); }
+  const i = UI.pickI; if (i == null || i < 0) { UI.msg = '다 놓았어요. 옮기려면 놓인 배를 눌러요.'; return render(); }
+  const L = lv.lens[i], cells = []; for (let k = 0; k < L; k++) cells.push(UI.hor ? [x + k, y] : [x, y + k]);
+  if (cells.some(([a, b]) => !inR(a, b))) { UI.msg = `<span class="m">${P(x, y)}</span>에서 ${UI.hor ? '오른쪽' : '위쪽'}으로 ${L}칸을 놓으면 바다 밖으로 나가요.`; snd('no'); return render(); }
+  if (cells.some(([a, b]) => S.some(c => c && c.some(p => p[0] === a && p[1] === b)))) { UI.msg = '다른 배와 겹쳐요. 다른 점을 골라요.'; snd('no'); return render(); }
+  S[i] = cells; UI.pickI = null; UI.msg = ''; snd('tap'); render();
+}
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !G || b.disabled) return;
+  const nb = b.closest('.nums');
+  if (nb) { UI['c' + nb.dataset.axis] = Number(b.dataset.v); UI.msg = ''; snd('tap'); return render(); }
+  const a = b.dataset.act, me = G.me;
+  if (a === 'ship') { const i = +b.dataset.i; UI.ships[i] = null; UI.pickI = i; UI.msg = ''; return render(); }
+  if (a === 'dir') { UI.hor = b.dataset.h === '1'; return render(); }
+  if (a === 'shuffle') { UI.ships = randomShips(G.lv); UI.pickI = null; UI.msg = '아무렇게나 놓았어요. 배를 눌러 옮길 수도 있어요.'; snd('tap'); return render(); }
+  if (a === 'clear') { UI.ships = G.lv.lens.map(() => null); UI.pickI = 0; UI.msg = ''; return render(); }
+  if (a === 'hide') { if (!UI.ships.every(Boolean)) return; snd('ok'); G.ships[me] = UI.ships; return act({ t: 'ships', p: me }); }
+  if (a === 'wh') { UI.wh = b.dataset.v; snd('tap'); return render(); }
+  if (a === 'fire') { if (!UI.sel) return; return act({ t: 'call', p: me, x: UI.sel.x, y: UI.sel.y, w: whereOf(UI.sel.x, UI.sel.y), direct: true }); }
+  if (a === 'call') {
+    const x = UI.cx, y = UI.cy;
+    if (marksOn(other(me))[K(x, y)]) { UI.msg = `<span class="m">${P(x, y)}</span>은 이미 쏜 곳이에요. 다른 좌표를 불러요.`; snd('no'); return render(); }
+    return act({ t: 'call', p: me, x, y, w: G.lv.where ? UI.wh : whereOf(x, y) });
+  }
+  if (a === 'found') { if (!UI.pick) return; return act(Object.assign({ t: 'find', p: me, x: UI.pick.x, y: UI.pick.y }, judge(me, G.call.x, G.call.y))); }
+  if (a === 'quit') return confirmQuit();
+});
+
+/* ----- 시작 ----- */
+function show(id) { $$('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0, 0); }
+$('#qCpu').onclick = () => { if (ROOM) { ROOM.leave(); ROOM = null; } newGame('cpu', OPT.lv, 'A'); show('scr-game'); render(); showIntro(); };
+$('#qFriend').onclick = () => openRoom();
+function restart(lv) {
+  const first = G ? other(G.first) : 'A', mode = G ? G.mode : 'cpu', me = G ? G.me : 'A';
+  const no = G ? G.no + 1 : 1;
+  newGame(mode, lv || (G && G.lv.k) || OPT.lv, me, mode === 'cpu' ? 'A' : first); G.no = no;
+  show('scr-game'); render();
+}
+
+/* 친구와: 공통 방 모듈(battle/room.js 의 BoothRoom)로 방 만들기 / 방 번호로 들어가기 */
+async function openRoom() {
+  if (!window.BoothRoom) {
+    $('#ovBox').innerHTML = `<h2>친구와 대결을 열 수 없어요</h2><p>지금은 컴퓨터와 할 수 있어요.</p><button class="booth-btn primary" onclick="hideOv()">알겠어요</button>`;
+    return $('#ov').classList.add('on');
+  }
+  const room = await BoothRoom.lobby({ game: 'sea', title: '좌표평면 해전', settings: { lv: OPT.lv } });
+  if (!room) return;
+  ROOM = room;
+  room.on('msg', m => { if (ROOM === room) apply(m); });
+  room.on('left', () => {
+    if (ROOM !== room || !G || G.mode !== 'room') return;
+    ROOM = null;
+    if (G.phase === 'over') return;
+    hideOv(); G.id = -1; BoothRoom.leftNotice(() => toStart());
+  });
+  newGame('room', (room.settings && room.settings.lv) || 'mid', room.isHost ? 'A' : 'B');   // 방장이 A, 먼저 쏴요
+  show('scr-game'); render(); showIntro();
+}
+
+function showIntro() {
+  const lv = G.lv;
+  $('#ovBox').innerHTML = `<div class="demo"><div class="big" style="font-size:30px">⚓ 이렇게 해요</div>
+    <div class="how">① <b>내 바다</b>에 배 ${lv.lens.length}척을 숨겨요. 상대에게는 안 보여요.<br>
+    ② 내 차례: ${lv.tap ? '상대 바다에서 점을 눌러 쏴요.' : `쏠 점의 <b>좌표 (x, y)</b>를 골라 불러요.${lv.where ? ' 그 점이 <b>어느 사분면(또는 축 위)</b>인지도 맞혀야 쏠 수 있어요.' : ''}`}<br>
+    ③ 상대가 부르면: <b>내 바다에서 그 점을 찾아 눌러</b> 알려 줘요.<br>
+    ④ 배의 칸을 모두 맞히면 가라앉아요. <b>상대 배를 먼저 모두 가라앉히면 승리!</b> (${lv.rounds}번 안에 못 끝내면 더 많이 맞힌 사람이 이겨요)</div>
+    <div class="how" style="border-top:1.5px solid var(--line);padding-top:8px">📌 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서! 원점 O에서 오른쪽·위쪽은 +, 왼쪽·아래쪽은 −예요.</div></div>
+    <button class="booth-btn primary" style="margin-top:14px" onclick="hideOv()">알겠어요, 배 숨기기 ▶</button>`;
+  $('#ov').classList.add('on');
+}
+
+/* ----- 끝: 배가 놓인 칸의 좌표 규칙 + 오늘의 수학 ----- */
+function shipRule(sh) {
+  const xs = new Set(sh.map(p => p[0])), hor = xs.size > 1;
+  return hor ? { ans: 0, why: `가로로 놓인 배라 y좌표가 모두 ${fmt(sh[0][1])}로 같아요.`, eq: `<i>y</i> = ${fmt(sh[0][1])}` }
+    : { ans: 1, why: `세로로 놓인 배라 x좌표가 모두 ${fmt(sh[0][0])}로 같아요.`, eq: `<i>x</i> = ${fmt(sh[0][0])}` };
+}
+function showEnd() {
+  const w = G.winner, me = G.me, iWin = w === me;
+  const why = G.reason === 'solved' ? (w === 'draw' ? '둘 다 같은 차례에 모두 가라앉혔어요.' : `${G.names[w]}${w === me ? '가' : '가'} 상대 배를 모두 가라앉혔어요.`)
+    : `${G.lv.rounds}번이 끝났어요. 맞힌 칸 ${G.names[me]} ${hits(me)} : ${G.names[other(me)]} ${hits(other(me))}`;
+  const opp = other(me), sh = G.ships[me].slice().sort((a, b) => b.length - a.length)[0];
+  G.rule = shipRule(sh);
+  const mine = G.misses.filter(m => m.f === me), mt = {};
+  mine.forEach(m => { const k = missType(m.said, m.got); mt[k] = (mt[k] || 0) + 1; });
+  const top = Object.keys(mt).sort((a, b) => mt[b] - mt[a])[0], [ok, tr] = G.finds[me];
+  $('#ovBox').innerHTML = `<div class="big">${w === 'draw' ? '무승부!' : iWin ? '이겼어요! 🎉' : G.mode === 'cpu' ? '🤖 컴퓨터 승리!' : '아쉽게 졌어요'}</div><p style="margin:0">${why}</p>
+    <div class="ends" id="ends"></div>
+    <p style="font-weight:700;margin:10px 0 8px">💭 내 ${sh.length}칸 배가 놓인 점 <span class="m">${sh.map(p => P(p[0], p[1])).join(', ')}</span>의 공통점은?</p>
+    <div id="ruleOpts">${['y좌표가 모두 같다', 'x좌표가 모두 같다', 'x좌표와 y좌표가 같다'].map((t, i) => `<button data-i="${i}">${t}</button>`).join('')}</div><div id="ruleFb" style="margin-top:8px"></div>
+    <div class="booth-learn"><b class="t">💡 오늘의 수학 · 좌표</b>점의 좌표는 <span class="m">(<i>x</i>좌표, <i>y</i>좌표)</span> 순서로 써요. 원점 O에서 오른쪽·위쪽은 양수, 왼쪽·아래쪽은 음수, 좌표가 0이면 축 위의 점이에요.
+      ${tr ? `<br>부른 점 찾기: <b>${ok}/${tr}번</b> 맞힘.` : ''} ${top ? `가장 많이 한 실수: <b>${MISS[top].name}</b> — ${MISS[top].tip}` : tr ? '좌표 실수가 하나도 없었어요! 👏' : ''}</div>
+    <div style="display:grid;gap:8px;margin-top:14px"><button class="booth-btn primary" onclick="again()">한 판 더 ▶</button><button class="booth-btn" style="width:100%" onclick="toStart()">처음으로</button></div>`;
+  endBoards(); $('#ov').classList.add('on'); $('#ovBox').scrollTop = 0;
+  if (iWin) { snd('win'); if (window.BOOTH) BOOTH.confetti(); } else if (w !== 'draw') snd('no');
+  if (window.BOOTH) setTimeout(() => BOOTH.stamp('sea', '좌표평면 해전'), 2600);
+  $('#ruleOpts').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const r = G.rule, good = +b.dataset.i === r.ans;
+    [...$('#ruleOpts').children].forEach(x => x.classList.toggle('sel', x === b)); snd(good ? 'ok' : 'no');
+    $('#ruleFb').innerHTML = good ? `<div class="msg ok">✓ 맞아요! ${r.why}<br>이 점들은 모두 직선 <span class="m" style="font-size:22px">${r.eq}</span> 위에 있어요.</div>`
+      : `<div class="msg bad">다시 볼까요? 점들의 <b>x좌표끼리</b>, <b>y좌표끼리</b> 비교해 보세요. 똑같은 수가 어디에 있나요?</div>`;
+  };
+}
+function endBoards() {
+  const e = $('#ends'); if (!e || !G) return;
+  const me = G.me, opp = other(me), sea = o => seaSVG(G.lv.n, { ships: G.ships[o] ? withSunk(o) : sunkOf(o), marks: marksOn(o), fs: 30 });
+  e.innerHTML = `<div><b>🛡️ 내 바다</b>${sea(me)}</div><div><b>🎯 ${G.mode === 'cpu' ? '컴퓨터' : '친구'}의 바다</b>${sea(opp)}</div>`;
+}
+function again() { hideOv(); if (G.mode === 'room') act({ t: 'again', lv: G.lv.k, no: G.no + 1 }); else restart(); }
+function toStart() { hideOv(); if (ROOM) { ROOM.leave(); ROOM = null; } if (G) G.id = -1; show('scr-setup'); }
+function hideOv() { $('#ov').classList.remove('on'); }
+function confirmQuit() {
+  $('#ovBox').innerHTML = `<h2>그만할까요?</h2><div style="display:flex;gap:10px;margin-top:14px"><button class="booth-btn" style="flex:1" onclick="hideOv()">계속하기</button><button class="booth-btn primary" style="flex:1" onclick="toStart()">처음으로</button></div>`;
+  $('#ov').classList.add('on');
+}
+</script>
+<script src="../booth.js" data-home="../index.html#battle"></script>
+</body>
+</html>
