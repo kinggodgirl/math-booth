@@ -48,9 +48,9 @@ window.BOOTH = (function(){
     background:rgba(255,255,255,.96);color:#1d1d1f;border:2px solid rgba(0,0,0,.15);border-radius:999px;padding:0 18px;min-height:48px;display:inline-flex;align-items:center;
     text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);line-height:1.2}
   .booth-back.side{position:fixed;left:0;top:50%;transform:translateY(-50%);border-left:0;border-radius:0 16px 16px 0;padding:12px 9px;
-    writing-mode:vertical-rl;letter-spacing:2px;font-size:15px;background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+    writing-mode:vertical-rl;letter-spacing:2px;font-size:16px;min-width:48px;justify-content:center;background:#1d1d1f;color:#fff;border-color:#1d1d1f}
   .booth-mis-btn{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:9999;font:800 15px "Noto Sans KR",system-ui,sans-serif;background:#ffd23f;color:#1d1d1f;
-    border:0;border-radius:16px 0 0 16px;padding:14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;writing-mode:vertical-rl;letter-spacing:2px}
+    border:0;border-radius:16px 0 0 16px;padding:14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;writing-mode:vertical-rl;letter-spacing:2px;min-width:48px;font-size:16px}
   .booth-mis{position:fixed;right:52px;top:50%;transform:translateY(-50%);z-index:9999;width:min(380px,calc(100vw - 24px));background:#fff;color:#1d1d1f;border-radius:18px;
     box-shadow:0 8px 30px rgba(0,0,0,.25);padding:16px 18px;font:400 17px/1.5 "Noto Sans KR",system-ui,sans-serif;display:none;word-break:keep-all;text-align:left}
   .booth-mis.on{display:block}
@@ -70,7 +70,7 @@ window.BOOTH = (function(){
   .booth-learn b.t{display:block;font-weight:900;margin-bottom:4px}
   @media (max-width:600px){
     .booth-back{padding:0 14px;min-height:44px;display:inline-flex;align-items:center;font-size:15px;top:6px;left:8px}
-    .booth-back.side,.booth-mis-btn{writing-mode:horizontal-tb;letter-spacing:0;font-size:20px;line-height:1;width:44px;height:44px;padding:0;display:grid;place-items:center;
+    .booth-back.side,.booth-mis-btn{writing-mode:horizontal-tb;letter-spacing:0;font-size:20px;line-height:1;width:44px;min-width:0;height:44px;padding:0;display:grid;place-items:center;
       top:auto;bottom:84px;transform:none;border-radius:50%;opacity:.92;border:2px solid rgba(255,255,255,.85)}
     .booth-back.side{left:8px} .booth-mis-btn{right:8px}
     .booth-back.side,.booth-mis-btn{transition:opacity .2s}
