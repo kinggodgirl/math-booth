@@ -1293,7 +1293,7 @@
       const ready = !!targetSide && !!stepSize && !animating;
 
       const say = (text, kind) => setMsg({ text, kind: kind || 'error' });
-      const fail = text => { SoundFX.error(); say(text, 'error'); };
+      const fail = text => { SoundFX.error(); say(text, 'error'); try { window.BOOTH && BOOTH.mistake && BOOTH.mistake(String(text).replace(/\d+/g, '□')); } catch (e) {} };   // 선생님 통계(guest.js): 숫자는 □로 묶어 같은 실수끼리 모이게
       const clearSel = () => { setTargetSide(null); setStepSize(null); };
       const resetFx = () => { setTemp(ZERO_TEMP); setFly(ZERO_TEMP); setPoof(null); setAnimating(false); };
 

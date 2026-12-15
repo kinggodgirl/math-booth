@@ -299,7 +299,7 @@ function endGame(){
   const w = h[0]>h[1]?0:h[1]>h[0]?1:null;
   const cnt=DC.counts(st,G.list);
   renderRoll();
-  if(window.BOOTH){ const iWin = w!==null && (G.who==='net' ? w===ME() : !(G.who==='cpu' && w===1)); if(iWin){ BOOTH.confetti(); BOOTH.sound('win'); } else if(w!==null) BOOTH.sound('no'); setTimeout(()=>BOOTH.stamp('dice','주사위 대결'),2600); }
+  if(window.BOOTH){ const iWin = w!==null && (G.who==='net' ? w===ME() : !(G.who==='cpu' && w===1)); if(BOOTH.result) BOOTH.result(iWin ? 'win' : w===null ? 'draw' : 'lose'); if(iWin){ BOOTH.confetti(); BOOTH.sound('win'); } else if(w!==null) BOOTH.sound('no'); setTimeout(()=>BOOTH.stamp('dice','주사위 대결'),2600); }
   $('endBox').innerHTML=`<div class="card">
     <div class="result">${w===null?'🤝 비겼어요':G.who==='net'?(w===ME()?'🎉 내가 이겼어요!':'😮 친구가 이겼어요!'):`🎉 ${G.names[w]} 승리!`} <span class="rs">✔ ${h[0]} : ${h[1]}</span></div>
     ${G.bot?`<p class="muted" style="text-align:center">컴퓨터의 전략: ${G.bot.name}</p>`:''}

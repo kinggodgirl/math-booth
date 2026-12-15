@@ -382,7 +382,7 @@ Chart.defaults.color = '#4f4f55';
   document.querySelectorAll('#quiz .q').forEach((q, i) => {
     q.querySelectorAll('.ox button').forEach(b => b.onclick = () => {
       const ok = b.textContent === q.dataset.a, fb = q.querySelector('.fb');
-      snd(ok ? 'ok' : 'no');
+      snd(ok ? 'ok' : 'no'); if (!ok) window.BOOTH && BOOTH.mistake && BOOTH.mistake(['OX: 도박사의 오류', 'OX: 큰 수의 법칙'][i] || 'OX 문제 ' + (i + 1));
       fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = FB[i][ok ? 'ok' : 'no'];
       q.dataset.done = 1;
       if (document.querySelectorAll('#quiz .q[data-done]').length === 2) Mission.done(2);
