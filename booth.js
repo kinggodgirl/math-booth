@@ -73,6 +73,9 @@ window.BOOTH = (function(){
     .booth-back.side,.booth-mis-btn{writing-mode:horizontal-tb;letter-spacing:0;font-size:20px;line-height:1;width:44px;height:44px;padding:0;display:grid;place-items:center;
       top:auto;bottom:84px;transform:none;border-radius:50%;opacity:.92;border:2px solid rgba(255,255,255,.85)}
     .booth-back.side{left:8px} .booth-mis-btn{right:8px}
+    .booth-back.side,.booth-mis-btn{transition:opacity .2s}
+    body.booth-scrolling .booth-back.side,body.booth-scrolling .booth-mis-btn{opacity:.15;pointer-events:none}
+    body.booth-pad-end::after{content:"";display:block;height:140px}
     .booth-mis{left:8px;right:8px;bottom:8px;top:auto;transform:none;width:auto;max-height:62vh;overflow:auto;font-size:16px;border-radius:20px 20px 16px 16px;box-shadow:0 -6px 30px rgba(0,0,0,.3)}
     .booth-mis li{padding:7px 0}
     .booth-toast{font-size:21px;padding:18px 24px;max-width:88vw}
@@ -87,6 +90,15 @@ window.BOOTH = (function(){
   function mount(){
     const a = document.createElement('a'); a.className='booth-back'+(side?' side':''); a.href=home; a.textContent= side ? (phone ? '🏠' : '🏠 부스로') : '← 부스로'; a.title='부스 처음으로';
     document.body.appendChild(a);
+    if (phone && side){
+      // 폰: 모서리 단추가 아래 버튼을 가리지 않게 — 맨 아래에 여백, 스크롤하는 동안은 흐리게
+      // 한 화면에 다 들어오는 페이지는 그대로, 스크롤이 생기는 페이지에만 아래 여백
+      const B=document.body, fit=()=>{ const has=B.classList.contains('booth-pad-end');
+        const h=document.documentElement.scrollHeight-(has?140:0); B.classList.toggle('booth-pad-end', h>innerHeight+4); };
+      setTimeout(fit, 300); setInterval(fit, 1500);
+      let tm; addEventListener('scroll', ()=>{ document.body.classList.add('booth-scrolling'); clearTimeout(tm);
+        tm=setTimeout(()=>document.body.classList.remove('booth-scrolling'), 600); }, {passive:true, capture:true});
+    }
     const M = window.BOOTH_MISSIONS;
     if (M && M.items && M.items.length){
       const btn = document.createElement('button'); btn.className='booth-mis-btn'; btn.textContent= phone ? '🎯' : '🎯 미션'; btn.title='체험 미션';
