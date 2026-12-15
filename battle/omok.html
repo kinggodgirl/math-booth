@@ -90,6 +90,63 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
 @keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .demo .pth{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.2s ease forwards}
 .demo .ap{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .4s ease forwards}
+/* 폰 (좁은 화면): 판 + 입력판이 한 화면에, 글자·버튼은 키우고 여백은 줄이기 */
+#pickBtn{margin-top:10px}
+@media (max-width:600px){
+  html,body{font-size:16px}
+  h1{font-size:32px}
+  .lead{font-size:16px}
+  #scr-setup{padding:56px 14px 30px}
+  .quick button{min-height:104px;font-size:21px}
+  details.box summary{font-size:17px}
+  #scr-game{padding:46px 6px 10px}
+  /* 폰: 판 바로 아래에 차례 한 줄 → 좌표 고르기 → 주사위 순서 */
+  #statBox{order:1} #playBox{order:2} #luckBox{order:3} .panel>*{order:4}
+  .game{gap:6px}
+  #statBox{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  #statBox .score{margin-top:0!important;flex:none;white-space:nowrap}
+  #statBox #turnBar{flex:1 1 auto;min-width:0}
+  #statBox .score .cpu{display:none}
+  #statBox .score .k{display:none}
+  #boardWrap{max-width:none;min-width:0;border-radius:12px}
+  .panel{gap:6px}
+  .panel .box{padding:8px 10px;margin:0;border-radius:14px}
+  #turnBar{font-size:20px;gap:8px}
+  .st{width:22px;height:22px}
+  .score{gap:6px;margin-top:6px!important}
+  .score>div{padding:4px 8px;font-size:15px;gap:5px}
+  .zoneline{padding:4px 8px;font-size:16px;border-width:1.5px}
+  .die{width:36px;height:36px;font-size:24px;border-radius:9px;border-width:2px}
+  #rollBtn{min-height:48px}
+  #luckBox>div[style]{font-size:13px!important;margin-top:4px!important}
+  #instr{font-size:16px;line-height:1.45}
+  .callbig{font-size:34px;margin:2px 0}
+  .calldisp{font-size:26px;margin:0}
+  .padrow{grid-template-columns:24px 1fr;align-items:center;margin-top:4px}
+  .padrow .lab{font-size:18px;text-align:center}
+  .padrow .lab .w{display:none}
+  .nums{gap:4px}
+  .nums button{min-height:44px;font-size:20px;padding:0}
+  .btn{min-height:48px;font-size:17px}
+  #pad .btn{min-height:46px}
+  #pad>div[style]{margin-top:6px!important}
+  #fb{position:fixed;left:8px;right:8px;bottom:8px;z-index:40;margin:0!important}
+  #fb .msg{box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:15px;padding:10px 12px}
+  .log{max-height:120px}
+  .ov{padding:10px}
+  .ov .box{padding:14px}
+  .big{font-size:28px}
+  .demo svg{max-width:250px}
+  .demo .how{font-size:15px;line-height:1.5}
+  .ov.side .box{max-height:52vh}
+  .ov.side .big{font-size:24px}
+  #ruleOpts button{min-height:52px;padding:8px;font-size:15px}
+}
+/* 주사위 굴리기 효과 */
+@keyframes tumble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-9px) rotate(-100deg)}50%{transform:translate(4px,0) rotate(-200deg)}75%{transform:translate(-3px,-6px) rotate(-290deg)}100%{transform:translate(0,0) rotate(-360deg)}}
+@keyframes land{0%{transform:scale(1.35)}55%{transform:scale(.9)}100%{transform:scale(1)}}
+.die.rolling{animation:tumble .32s linear infinite;background:#fffaf0}
+.die.land{animation:land .45s ease-out;background:#ffd23f}
 </style>
 </head>
 <body>
@@ -121,14 +178,15 @@ details.box .sub{font-weight:700;margin:12px 0 8px}
   <div class="game">
     <div id="boardWrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"><rect id="bg" fill="#fff"/><g id="plane"></g><g id="dyn"></g><g id="planeLab" pointer-events="none"></g><g id="hint" pointer-events="none"></g></svg></div>
     <div class="panel">
-      <div class="box"><div id="turnBar"></div><div class="score" id="score" style="margin-top:10px"></div></div>
+      <div class="box" id="statBox"><div id="turnBar"></div><div class="score" id="score" style="margin-top:10px"></div></div>
       <div class="box" id="luckBox"></div>
-      <div class="box"><div id="instr"></div>
+      <div class="box" id="playBox"><div id="instr"></div>
         <div id="pad">
           <div class="calldisp m">( <b id="cdx" class="slot">&nbsp;</b> , <b id="cdy" class="slot">&nbsp;</b> )</div>
           <div id="padRows"></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="clrBtn" style="flex:none">지우기</button><button class="btn pri" id="okBtn" style="flex:1">확인</button></div>
         </div>
+        <button class="btn acc full hidden" id="pickBtn">📍 여기에 놓기</button>
         <div id="fb" style="margin-top:10px"></div>
       </div>
       <div class="box"><b>놓은 기록</b><div class="log" id="log"></div></div>
@@ -211,18 +269,19 @@ function cpuPick(b, n, me, zone, lv) {
 }
 
 /* ----- 판 그리기 ----- */
+const narrow = () => matchMedia('(max-width:600px)').matches;
 const seq = () => G.lv === 'high';   // 상 단계: 한 줄 숫자판에서 (앞 수, 뒤 수) 순서대로 입력
 function buildBoard() {
   $('#board').setAttribute('viewBox', `0 0 ${SZ} ${SZ}`);
   $('#bg').setAttribute('width', SZ); $('#bg').setAttribute('height', SZ);
-  const o = { r: R, cell: CELL, margin: MG, fs: 27, numbers: G.lv !== 'high' };
+  const o = { r: R, cell: CELL, margin: MG, fs: narrow() ? 34 : 27, numbers: G.lv !== 'high' };
   $('#plane').innerHTML = planeSVG(Object.assign({ part: 'base' }, o));
   $('#planeLab').innerHTML = planeSVG(Object.assign({ part: 'labels' }, o));
   let nums = '';
   for (let i = (G.lv === 'low' ? 0 : -R); i <= R; i++) nums += `<button data-v="${i}">${fmt(i)}</button>`;
   $('#padRows').innerHTML = seq()
-    ? `<div class="padrow"><div class="lab">앞의 수부터 차례로 누르세요</div><div class="nums" data-axis="s">${nums}</div></div>`
-    : `<div class="padrow"><div class="lab"><i class="m">x</i>좌표</div><div class="nums" data-axis="x">${nums}</div></div><div class="padrow"><div class="lab"><i class="m">y</i>좌표</div><div class="nums" data-axis="y">${nums}</div></div>`;
+    ? `<div class="padrow" style="grid-template-columns:1fr"><div class="lab" style="text-align:left">앞의 수부터 차례로 누르세요</div><div class="nums" data-axis="s">${nums}</div></div>`
+    : `<div class="padrow"><div class="lab"><i class="m">x</i><span class="w">좌표</span></div><div class="nums" data-axis="x">${nums}</div></div><div class="padrow"><div class="lab"><i class="m">y</i><span class="w">좌표</span></div><div class="nums" data-axis="y">${nums}</div></div>`;
 }
 $('#padRows').addEventListener('click', e => {
   const b = e.target.closest('.nums button'); if (!b || !canAct() || G.phase !== 'play') return;
@@ -239,13 +298,13 @@ function ptFromEvent(e) {
   const q = pt.matrixTransform(svg.getScreenCTM().inverse()), sx = q.x, sy = q.y;
   const x = Math.round((sx - C0) / CELL), y = Math.round((C0 - sy) / CELL);
   if (!inR(x, y)) return null;
-  if (Math.hypot(X(x) - sx, Y(y) - sy) > CELL * 0.48) return null;
+  if (Math.hypot(X(x) - sx, Y(y) - sy) > CELL * (narrow() ? 0.75 : 0.48)) return null;
   return { x, y };
 }
 $('#board').addEventListener('pointerdown', e => {
   if (!canAct()) return;
   const p = ptFromEvent(e); if (!p) return;
-  if (G.phase === 'call') return tryFind(p);
+  if (G.phase === 'call') { if (!narrow()) return tryFind(p); UI.pick = p; return render(); }
   if (G.dir === 'find') return flash('아래 숫자판에서 좌표를 골라 [부르기]를 누르세요.', 'bad');
   if (G.board[K(p.x, p.y)]) return flash('이미 돌이 있는 자리예요.', 'bad');
   if (!inLv(G.lv, p.x, p.y)) return flash('이번 단계에서는 제1사분면과 축 위에만 놓아요.', 'bad');
@@ -283,15 +342,31 @@ function startTurn() {
         const m = cpuPick(G.board, G.n, 'B', G.zone, G.lv);
         if (!m) return endTurn();
         startCall(m.x, m.y);
-      }, G.luck === 'dice' ? 900 : 0);
+      }, G.luck === 'dice' ? 1700 : 0);
     }, 700);
   }
 }
+/* 주사위: 약 1초 동안 굴러가며 눈이 바뀌다가 멈춰요 */
 function roll() {
-  G.die = 1 + Math.floor(Math.random() * 6);
-  let z = ZONES[G.die - 1], full = false;
-  if (!zoneHasEmpty(z)) { z = 'free'; full = true; }
-  G.zone = z; G.dieFull = full; render();
+  if (G.rolling) return;
+  const final = 1 + Math.floor(Math.random() * 6), id = G.id;
+  G.rolling = true; render();
+  let face = final, delay = 45;
+  const tick = () => {
+    if (!G || G.id !== id) return;
+    if (delay > 190) {
+      G.rolling = false; G.die = final;
+      let z = ZONES[G.die - 1], full = false;
+      if (!zoneHasEmpty(z)) { z = 'free'; full = true; }
+      G.zone = z; G.dieFull = full; render();
+      const d = $('#luckBox .die'); if (d) d.classList.add('land');
+      return;
+    }
+    let f; do { f = 1 + Math.floor(Math.random() * 6); } while (f === face); face = f;
+    const d = $('#luckBox .die'); if (d) d.textContent = f;
+    delay *= 1.22; setTimeout(tick, delay);
+  };
+  setTimeout(tick, delay);
 }
 function put(t, x, y) {
   G.board[K(x, y)] = t; G.last = { x, y }; G.log.push({ t, x, y, ok: true });
@@ -346,7 +421,7 @@ function submitCall() {
   startCall(x, y);
 }
 function startCall(x, y) {
-  G.call = { x, y }; G.phase = 'call'; G.retry = 0; G.hint = null; $('#fb').innerHTML = ''; render();
+  UI.pick = null; G.call = { x, y }; G.phase = 'call'; G.retry = 0; G.hint = null; $('#fb').innerHTML = ''; render();
   if (isCpu(other(G.turn))) later(() => { flash(`🤖 컴퓨터가 <span class="m">${P(x, y)}</span>을 찾아 놓았어요.`, 'ok'); put(G.turn, x, y); }, 1000);
 }
 function tryFind(p) {
@@ -359,10 +434,14 @@ function tryFind(p) {
   miss(f, c, p, 'find', () => put(G.turn, c.x, c.y));
 }
 $('#okBtn').addEventListener('click', submit);
+$('#pickBtn').addEventListener('click', () => { if (canAct() && G.phase === 'call' && UI.pick) { const p = UI.pick; UI.pick = null; tryFind(p); } });
+$('#fb').addEventListener('click', () => { if (narrow() && G && G.phase !== 'wait') $('#fb').innerHTML = ''; });
 let flashT;
 function flash(html, kind, keep) {
   $('#fb').innerHTML = `<div class="msg ${kind}">${html}</div>`;
-  clearTimeout(flashT); if (!keep) flashT = setTimeout(() => { $('#fb').innerHTML = ''; }, 2600);
+  clearTimeout(flashT);
+  // 폰에서는 안내가 입력판을 가리므로 '다시 해 보세요' 안내도 잠시 뒤 사라지게
+  if (!keep || (narrow() && G && G.phase !== 'wait')) flashT = setTimeout(() => { $('#fb').innerHTML = ''; }, keep ? 4500 : 2600);
 }
 
 function render() {
@@ -370,14 +449,15 @@ function render() {
   const callNow = G.phase === 'call' || (G.phase === 'wait' && G.call);
   $('#turnBar').innerHTML = over ? (G.winner === 'draw' ? '무승부' : `${stone(G.winner)} ${G.names[G.winner]} 승리!`)
     : callNow ? `${stone(other(t))} ${G.names[other(t)]}${isCpu(other(t)) ? '가' : '이'} 찾을 차례` : `${stone(t)} ${G.names[t]} 차례`;
-  $('#score').innerHTML = ['A', 'B'].map(k => `<div class="${!over && a === k ? 'now' : ''}">${stone(k)} ${isCpu(k) ? '🤖 좌표만 불러요' : `맞힘 ${G.ok[k]} / ${G.tries[k]}`}</div>`).join('');
+  $('#score').innerHTML = ['A', 'B'].map(k => `<div class="${!over && a === k ? 'now' : ''} ${isCpu(k) ? 'cpu' : ''}">${stone(k)} ${isCpu(k) ? '🤖 <span class="k">좌표만 불러요</span>' : `<span class="k">맞힘</span> ${G.ok[k]} / ${G.tries[k]}`}</div>`).join('');
   // 운 요소
   const lb = $('#luckBox');
   if (G.luck === 'dice') {
     lb.classList.remove('hidden');
-    lb.innerHTML = G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
+    lb.innerHTML = G.rolling ? `<div class="zoneline"><div class="die rolling">${1 + Math.floor(Math.random() * 6)}</div><div>🎲 데구르르… 어느 구역이 나올까?</div></div>`
+      : G.die ? `<div class="zoneline"><div class="die">${G.die}</div><div>${ZONE_NAME[G.zone]}에 놓아요${G.dieFull ? '<br><small>(그 구역이 꽉 차서 아무 데나)</small>' : ''}</div></div>`
       : `<button class="btn acc full" id="rollBtn" ${isCpu(t) || G.phase !== 'play' ? 'disabled' : ''}>🎲 주사위 굴리기</button><div style="font-size:15px;color:var(--muted);margin-top:8px">1~4는 그 사분면, 5는 x축·y축 위(어느 사분면에도 속하지 않는 점), 6은 아무 데나</div>`;
-    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die) roll(); };
+    const rb = $('#rollBtn'); if (rb) rb.onclick = () => { if (G.phase === 'play' && !isCpu(G.turn) && !G.die && !G.rolling) roll(); };
   } else lb.classList.add('hidden');
   // 안내
   const pad = $('#pad'), ok = $('#okBtn');
@@ -387,19 +467,21 @@ function render() {
   else if (callNow) {
     const caller = G.names[t], c = G.call;
     $('#instr').innerHTML = isCpu(other(t)) ? `🤖 컴퓨터가 점을 찾는 중…<div class="callbig m">${P(c.x, c.y)}</div>`
-      : `<b>${isCpu(t) ? '🤖 컴퓨터' : caller}:</b> 여기에 둘게요!<div class="callbig m">${P(c.x, c.y)}</div><b>${G.names[other(t)]}</b>, 이 점을 판에서 찾아 ${isCpu(t) ? '눌러 컴퓨터 돌을 놓아 주세요.' : '눌러 주세요.'}`;
+      : `<b>${isCpu(t) ? '🤖 컴퓨터' : caller}:</b> 여기에 둘게요!<div class="callbig m">${P(c.x, c.y)}</div><b>${G.names[other(t)]}</b>, 이 점을 판에서 찾아 ${isCpu(t) ? '눌러 컴퓨터 돌을 놓아 주세요.' : '눌러 주세요.'}${narrow() ? ' 누른 뒤 [여기에 놓기]!' : ''}`;
   }
   else if (isCpu(t)) $('#instr').innerHTML = '🤖 컴퓨터가 생각하는 중…';
   else if (G.luck === 'dice' && !G.die) $('#instr').innerHTML = '먼저 주사위를 굴려요.';
   else if (G.dir === 'read') {
     pad.classList.remove('hidden'); ok.textContent = '확인';
-    $('#instr').innerHTML = UI.sel ? '<b>① 점을 골랐어요.</b> ② 이 점의 좌표를 고르고 [확인]을 누르세요.' : '<b>① 돌을 놓고 싶은 점을 판에서 누르세요.</b>';
+    $('#instr').innerHTML = UI.sel ? (narrow() ? '<b>② 고른 점의 좌표를 누르고 [확인]</b>' : '<b>① 점을 골랐어요.</b> ② 이 점의 좌표를 고르고 [확인]을 누르세요.') : '<b>① 돌을 놓고 싶은 점을 판에서 누르세요.</b>';
     ok.disabled = !(UI.sel && readyXY()) || G.phase !== 'play';
   } else {
     pad.classList.remove('hidden'); ok.textContent = '📣 부르기';
     $('#instr').innerHTML = `<b>① 놓고 싶은 자리의 좌표를 골라 [부르기]를 누르세요.</b><br>② 그러면 ${G.names[other(t)]}${isCpu(other(t)) ? '가' : '이'} 그 점을 찾아 놓아 줘요. 좌표를 잘못 부르면 엉뚱한 곳에 놓여요!`;
     ok.disabled = !readyXY() || G.phase !== 'play';
   }
+  $('#pickBtn').classList.toggle('hidden', !(G.phase === 'call' && narrow() && !isCpu(a)));
+  $('#pickBtn').disabled = !UI.pick;
   $('#cdx').innerHTML = UI.cx == null ? '&nbsp;' : fmt(UI.cx);
   $('#cdy').innerHTML = UI.cy == null ? '&nbsp;' : fmt(UI.cy);
   $('#cdx').classList.toggle('act', seq() && UI.slot === 0);
@@ -416,6 +498,7 @@ function render() {
     s += `<circle cx="${X(x)}" cy="${Y(y)}" r="${CELL * 0.4}" fill="${b ? '#1b1b1b' : '#fff'}" stroke="#111" stroke-width="3"/>`;
   }
   if (G.last) s += `<circle cx="${X(G.last.x)}" cy="${Y(G.last.y)}" r="${CELL * 0.13}" fill="#d2452f"/>`;
+  if (UI.pick && G.phase === 'call') s += `<circle cx="${X(UI.pick.x)}" cy="${Y(UI.pick.y)}" r="${CELL * 0.4}" fill="none" stroke="#1d7a46" stroke-width="6" stroke-dasharray="8 6"/>`;
   if (UI.sel && !over && G.phase !== 'call') s += `<circle cx="${X(UI.sel.x)}" cy="${Y(UI.sel.y)}" r="${CELL * 0.4}" fill="none" stroke="#d2452f" stroke-width="5" stroke-dasharray="8 6"/>`;
   if (G.line) { const a = G.line[0], z = G.line.at(-1); s += `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(z.x)}" y2="${Y(z.y)}" stroke="#d2452f" stroke-width="10" stroke-linecap="round" opacity=".75"/>`; }
   $('#dyn').innerHTML = s;
