@@ -1,1753 +1,494 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>확률 체험 웹페이지</title>
-    <script src="chart.umd.js"></script>
-    <style>
-        :root {
-            --primary-color: #007bff;
-            --light-gray: #f8f9fa;
-            --dark-gray: #343a40;
-            --text-color: #212529;
-            --white: #ffffff;
-            --green: #28a745;
-            --red: #dc3545;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            margin: 0;
-            background-color: var(--light-gray);
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        header {
-            width: 100%;
-            background-color: var(--primary-color);
-            color: var(--white);
-            padding: 1rem 0;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 1.8rem;
-        }
-
-        nav {
-            width: 100%;
-            max-width: 800px;
-            display: flex;
-            justify-content: center;
-            background-color: var(--white);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            margin-top: 1rem;
-            border-radius: 10px;
-        }
-
-        .tab {
-            padding: 1rem 1.5rem;
-            cursor: pointer;
-            font-size: 1.1rem;
-            font-weight: 500;
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .tab:hover {
-            background-color: var(--light-gray);
-        }
-
-        .tab.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-        }
-
-        main {
-            width: 100%;
-            max-width: 800px; /* Re-added */
-            padding: 1rem;
-            box-sizing: border-box;
-        }
-
-        .experiment {
-            display: none;
-            background-color: var(--white);
-            padding: 2rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .experiment.active {
-            display: block;
-        }
-
-        .experiment h2 {
-            margin-top: 0;
-            font-size: 1.5rem;
-            color: var(--dark-gray);
-            text-align: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .controls, .result-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-        
-        .input-group {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        input[type="number"], select {
-            padding: 0.5rem;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 1rem;
-        }
-
-        button {
-            padding: 0.75rem 1.5rem;
-            font-size: 1rem;
-            font-weight: bold;
-            color: var(--white);
-            background-color: var(--primary-color);
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-            transition: all 0.2s ease;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-        
-        button:disabled {
-            background-color: #ccc;
-            cursor: not-allowed;
-        }
-
-        .chart-container {
-            width: 100%;
-            max-width: 500px;
-            margin: 1rem auto;
-        }
-
-        .info-text {
-            text-align: center;
-            font-size: 1rem;
-            color: #666;
-            padding: 0.5rem;
-            background-color: var(--light-gray);
-            border-radius: 8px;
-        }
-
-        /* Monty Hall Specific */
-        .doors {
-            display: flex;
-            gap: 1rem;
-            margin: 1.5rem 0;
-            justify-content: center;
-        }
-
-        .door {
-            width: 100px;
-            height: 150px;
-            border: 3px solid #8B4513;
-            background-color: #D2691E;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 3rem;
-            font-weight: bold;
-            color: white;
-            transition: transform 0.2s;
-        }
-        
-        .door:hover {
-            transform: scale(1.05);
-        }
-
-        .door.selected {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 15px var(--primary-color);
-        }
-        
-        .door.open {
-            background-color: #eee;
-        }
-
-        .monty-choices button {
-            background-color: var(--green);
-        }
-        .monty-choices button + button {
-            background-color: var(--red);
-        }
-
-        /* Dice Battle Specific */
-        .dice-battle-container {
-            display: flex;
-            justify-content: space-around;
-            width: 100%;
-            gap: 2rem;
-        }
-        .player-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .player-section h3 { margin-bottom: 0.5rem; }
-        .prediction-inputs input {
-            width: 40px;
-            text-align: center;
-        }
-        .dice-animation {
-            display: flex;
-            gap: 1rem;
-            font-size: 3rem;
-            margin: 1rem 0;
-        }
-        #dice-result-display {
-            font-weight: bold;
-        }
-        #dice-winner {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.5);
-        }
-        .modal-content {
-            background-color: #fefefe;
-            margin: 15% auto;
-            padding: 20px;
-            border: 1px solid #888;
-            width: 80%;
-            max-width: 500px;
-            border-radius: 10px;
-            text-align: center;
-        }
-        .close-button {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        @media (max-width: 600px) {
-            nav {
-                flex-direction: column;
-                border-radius: 0;
-            }
-            .tab {
-                border-bottom: 1px solid #eee;
-            }
-            .tab.active {
-                border-bottom-color: var(--primary-color);
-            }
-            .experiment {
-                padding: 1rem;
-            }
-            .dice-battle-container {
-                flex-direction: column;
-            }
-        }
-
-        @keyframes shake {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            10% { transform: translate(-1px, -2px) rotate(-1deg); }
-            20% { transform: translate(-3px, 0px) rotate(1deg); }
-            30% { transform: translate(3px, 2px) rotate(0deg); }
-            40% { transform: translate(1px, -1px) rotate(1deg); }
-            50% { transform: translate(-1px, 2px) rotate(-1deg); }
-            60% { transform: translate(-3px, 1px) rotate(0deg); }
-            70% { transform: translate(3px, 1px) rotate(-1deg); }
-            80% { transform: translate(-1px, -1px) rotate(1deg); }
-            90% { transform: translate(1px, 2px) rotate(0deg); }
-            100% { transform: translate(1px, -2px) rotate(-1deg); }
-        }
-
-        .shaking {
-            animation: shake 0.5s;
-        }
-
-/* Additional styles from 1/style.css */
-.card {
-    border: none;
-}
-
-.chart-container {
-    position: relative;
-    height: 40vh;
-    min-height: 300px;
-}
-
-.table th, .table td {
-    vertical-align: middle;
-    text-align: center;
-}
-
-.progress {
-    height: 20px;
-    font-size: 0.8rem;
-}
-
-.fw-bold {
-    font-weight: 600 !important;
-}
-
-/* Coin Animation */
-#animation-container {
-    min-height: 120px; /* Minimum height to prevent layout shifts */
-    height: auto; /* Allow height to adjust based on content */
-    perspective: 1000px;
-    width: 100%; /* Explicitly set width */
-}
-
-#items-wrapper {
-    gap: 15px; /* Space between items */
-    padding: 10px;
-    display: flex; /* Explicitly set display flex */
-    flex-wrap: wrap; /* Explicitly set flex wrap */
-    width: 100%; /* Explicitly set width */
-}
-
-.coin {
-    width: 60px;
-    height: 60px;
-    position: relative;
-    transform-style: preserve-3d;
-    margin: 5px;
-    will-change: transform; /* Hint to browser for performance */
-    transform-origin: 50% 50% 0; /* Explicitly set transform origin */
-    /* transition removed for animation control */
-}
-
-.coin .front, .coin .back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden; /* Reverted to hidden */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1rem;
-    color: white;
-    border-radius: 50%;
-    transform-style: flat; /* Added */
-}
-
-.coin .front {
-    background-color: #ffc107; /* Gold */
-    transform: translateZ(1px);
-}
-
-.coin .back {
-    background-color: #adb5bd; /* Silver */
-    transform: rotateY(180deg) translateZ(1px);
-}
-
-.spin-to-heads { animation: spin-to-heads 1.5s ease-out forwards; }
-.spin-to-tails { animation: spin-to-tails 1.5s ease-out forwards; }
-
-@keyframes spin-to-heads {
-    from { transform: rotateY(0deg); }
-    to { transform: rotateY(1080deg); }
-}
-
-@keyframes spin-to-tails {
-    from { transform: rotateY(0deg); }
-    to { transform: rotateY(1260deg); }
-}
-
-/* Dice Animation */
-.dice {
-    width: 50px;
-    height: 50px;
-    position: relative;
-    transform-style: preserve-3d; /* Explicitly set */
-    margin: 10px;
-    animation-fill-mode: forwards; /* Ensure final state is preserved */
-    /* transition removed for animation control */
-}
-
-.dice .face {
-    position: absolute;
-    width: 50px;
-    height: 50px;
-    background: #fff;
-    border: 1px solid #999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 24px;
-    color: #333;
-}
-
-.face-1 { transform: rotateY(0deg) translateZ(25px); }
-.face-2 { transform: rotateY(90deg) translateZ(25px); } /* Right face */
-.face-3 { transform: rotateY(180deg) translateZ(25px); } /* Back face */
-.face-4 { transform: rotateY(-90deg) translateZ(25px); } /* Left face */
-.face-5 { transform: rotateX(90deg) translateZ(25px); } /* Top face */
-.face-6 { transform: rotateX(-90deg) translateZ(25px); } /* Bottom face */
-
-.roll-to-face-1 { animation: roll-to-face-1 1.5s ease-out forwards; }
-.roll-to-face-2 { animation: roll-to-face-2 1.5s ease-out forwards; }
-.roll-to-face-3 { animation: roll-to-face-3 1.5s ease-out forwards; }
-.roll-to-face-4 { animation: roll-to-face-4 1.5s ease-out forwards; }
-.roll-to-face-5 { animation: roll-to-face-5 1.5s ease-out forwards; }
-.roll-to-face-6 { animation: roll-to-face-6 1.5s ease-out forwards; }
-
-@keyframes roll-to-face-1 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(720deg) rotateY(1080deg) rotateZ(0deg); } 
-}
-@keyframes roll-to-face-2 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(720deg) rotateY(990deg) rotateZ(0deg); } 
-}
-@keyframes roll-to-face-3 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(720deg) rotateY(900deg) rotateZ(0deg); } 
-}
-@keyframes roll-to-face-4 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(720deg) rotateY(1170deg) rotateZ(0deg); } 
-}
-@keyframes roll-to-face-5 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(990deg) rotateY(1080deg) rotateZ(0deg); } 
-}
-@keyframes roll-to-face-6 { 
-    from { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-    to { transform: rotateX(810deg) rotateY(1080deg) rotateZ(0deg); } 
-}
-    
-#pig-game {
-    padding: 0;
-    height: 750px;
-    max-width: 110rem;
-}
-
-#pig-game-container * {
-  margin: 0;
-  padding: 0;
-  box-sizing: inherit;
-}
-
-#pig-game-container html {
-  font-size: 62.5%;
-  box-sizing: border-box;
-}
-
-#pig-game-container body {
-  font-family: 'Nunito', sans-serif;
-  font-weight: 400;
-  height: 100vh;
-  color: #333;
-  background-image: linear-gradient(to top left, #3a7bd5 0%, #3a6073 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#pig-game-container main {
-  position: relative;
-  width: 110rem;
-  height: 70rem;
-  background-color: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 3rem 5rem rgba(0, 0, 0, 0.25);
-  border-radius: 9px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-    "top top"
-    "player0 player1";
-}
-
-#pig-game-container .top-area {
-  grid-area: top;
-  text-align: center;
-  padding: 1rem;
-}
-
-#pig-game-container .player {
-  padding: 4rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: all 0.75s;
-  position: relative; /* Establish stacking context */
-  overflow-y: auto; /* Allow scrolling if content overflows */
-}
-#pig-game-container .player--0 {
-  grid-area: player0;
-}
-#pig-game-container .player--1 {
-  grid-area: player1;
-}
-
-
-#pig-game-container .name {
-  font-size: 3.5rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  word-spacing: 2px;
-  font-weight: 300;
-  margin-bottom: 1rem;
-}
-
-#pig-game-container .score {
-  font-size: 6rem;
-  font-weight: 300;
-  color: #2979ff;
-  margin-bottom: 2rem;
-}
-
-#pig-game-container .player--active {
-  background-color: rgba(255, 255, 255, 0.4);
-}
-#pig-game-container .player--active .name {
-  font-weight: 700;
-}
-#pig-game-container .player--active .score {
-  font-weight: 400;
-}
-
-#pig-game-container .current {
-  background-color: #2979ff;
-  opacity: 0.8;
-  border-radius: 9px;
-  color: #fff;
-  width: 80%;
-  padding: 1.5rem;
-  text-align: center;
-  transition: all 0.75s;
-  margin-bottom: 2rem;
-}
-
-#pig-game-container .current-label {
-  text-transform: uppercase;
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
-  color: #ddd;
-}
-
-#pig-game-container .current-score {
-  font-size: 1.8rem;
-  word-wrap: break-word;
-  min-height: 4rem;
-}
-
-/* Buttons */
-#pig-game-container .btn {
-  color: #444;
-  background: none;
-  border: none;
-  font-family: inherit;
-  font-size: 1.8rem;
-  text-transform: uppercase;
-  cursor: pointer;
-  font-weight: 400;
-  transition: all 0.2s;
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  padding: 0.7rem 2.5rem;
-  border-radius: 50rem;
-  box-shadow: 0 1.75rem 3.5rem rgba(0, 0, 0, 0.1);
-}
-
-#pig-game-container .btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15);
-}
-
-#pig-game-container .btn:focus {
-  outline: none;
-}
-
-#pig-game-container .btn--new {
-  position: absolute;
-  top: 4rem;
-  left: 50%;
-  transform: translateX(-50%);
-}
-#pig-game-container .btn--roll {
-  position: absolute;
-  top: 39.3rem;
-  left: 50%;
-  transform: translateX(-50%);
-}
-#pig-game-container .btn--confirm {
-    position: absolute;
-    bottom: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: #2979ff;
-    color: white;
-    font-weight: 700;
-    transition: all 0.2s;
-}
-
-#pig-game-container .btn--confirm:active {
-    transform: translateY(2px); /* Press effect */
-}
-
-#pig-game-container .btn--confirm:disabled {
-    background-color: #ccc;
-    color: #888;
-    cursor: not-allowed;
-}
-
-
-/* Center Area */
-#pig-game-container .dice {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  height: 9rem;
-  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.2);
-}
-#pig-game-container #dice--1 { top: 16rem; }
-#pig-game-container #dice--2 { top: 27rem; }
-
-#pig-game-container .message {
-    font-size: 2rem;
-    color: #fff;
-    font-weight: 500;
-}
-
-#pig-game-container .player--winner {
-  background-color: #002171;
-}
-#pig-game-container .player--winner .name {
-  font-weight: 700;
-  color: #8e99f3;
-}
-
-#pig-game-container .hidden {
-  display: none;
-}
-
-/* Number Selection */
-#pig-game-container .selection-container {
-    width: 100%;
-    padding: 1rem;
-    padding-bottom: 7rem; /* Reserve space for button */
-    background-color: rgba(255, 255, 255, 0.2);
-    border-radius: 9px;
-    text-align: center;
-    /* flex-grow: 1; */ /* Removed */
-    display: flex;
-    flex-direction: column;
-    position: relative; /* Positioning context */
-}
-
-#pig-game-container .selection-header {
-    font-size: 1.6rem;
-    margin-bottom: 1rem;
-}
-
-#pig-game-container .selection-grid {
-    display: flex;
-    justify-content: space-around;
-    align-items: flex-end;
-    gap: 0.5rem;
-    min-height: 18rem; /* Added to ensure space for bars */
-}
-
-#pig-game-container .bar-chart-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex-basis: 0;
-    flex-grow: 1;
-}
-
-#pig-game-container .bar-chart-bar {
-    width: 80%;
-    height: 15rem; /* Max height for the bars */
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 5px 5px 0 0;
-    padding: 0.5rem 0;
-}
-
-#pig-game-container .circle {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    background-color: #2979ff;
-    margin-top: 0.2rem;
-    flex-shrink: 0;
-}
-
-#pig-game-container .circle--hit {
-    background-color: #f8f32b; /* A bright yellow for hit */
-}
-
-#pig-game-container .bar-chart-label {
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-top: 0.5rem;
-}
-
-#pig-game-container .bar-chart-controls {
-    margin-top: 0.5rem;
-}
-
-#pig-game-container .bar-chart-controls button {
-    font-size: 1.5rem;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    border: 1px solid #888;
-    cursor: pointer;
-    margin: 0 0.2rem;
-}
-
-#pig-game-container .roll-history-container {
-    width: 100%;
-    text-align: center;
-    padding: 0.5rem;
-}
-
-#pig-game-container .roll-history-container h3 {
-    font-size: 1.4rem;
-    font-weight: 400;
-    color: #eee;
-    display: inline;
-    margin-right: 1rem;
-}
-
-#pig-game-container #roll-history-list {
-    font-size: 1.6rem;
-    font-weight: 500;
-    color: #fff;
-    display: inline;
-    word-wrap: break-word;
-}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>확률 체험</title>
+<script src="chart.umd.js"></script>
+<style>
+  :root{--ink:#1d1d1f;--sub:#666;--bg:#f4f6fb;--card:#fff;--blue:#3a86ff;--red:#e4572e;--green:#2e8b57;--yellow:#ffd23f;--line:#e3e6ee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Noto Sans KR",system-ui,-apple-system,sans-serif;word-break:keep-all}
+  header{background:var(--ink);color:#fff;text-align:center;padding:14px 60px}
+  header h1{margin:0;font-size:24px;font-weight:900}
+  header p{margin:2px 0 0;opacity:.8;font-size:15px}
+  nav{display:flex;justify-content:center;gap:8px;margin:14px auto 0;max-width:900px;padding:0 60px}
+  nav button{flex:1;max-width:320px;font-weight:800;font-size:18px;font-family:inherit;padding:14px 10px;border-radius:16px 16px 0 0;border:0;background:#dfe3ec;color:#555;cursor:pointer}
+  nav button.on{background:var(--card);color:var(--ink);box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  main{max-width:900px;margin:0 auto;padding:0 60px 40px}
+  .panel{display:none;background:var(--card);border-radius:0 0 20px 20px;padding:20px 22px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+  .panel.on{display:block}
+  .card{background:#fafbfe;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+  .card h3{margin:0 0 8px;font-size:19px;font-weight:900}
+  button.big{font-weight:800;font-size:18px;font-family:inherit;min-height:52px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  button.big:disabled{background:#c9ced8;box-shadow:none;cursor:not-allowed}
+  button.ghost{background:#fff;color:var(--ink);border:2px solid #cfd4de;box-shadow:none}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .seg{display:inline-flex;background:#e8ebf2;border-radius:14px;padding:4px}
+  .seg button{font-weight:800;font-size:17px;font-family:inherit;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;color:#555;min-height:46px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  .hint{color:var(--sub);font-size:15px}
+
+  /* 예측 */
+  #predict input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+  #predVal{font-size:34px;font-weight:900;color:var(--blue);min-width:70px;text-align:center}
+  .banner{border-radius:14px;padding:12px 16px;margin-top:12px;background:#eef5ff;border:2px solid #b9d3ff}
+  .banner b.big{font-size:20px}
+
+  /* 던진 결과 줄 */
+  #strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px;margin:12px 0 4px}
+  .tok{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;background:#bbb}
+  .tok.dice{border-radius:10px}
+  .tok.hit{background:var(--red)}
+  .tok.miss{background:#8a94a6}
+  .tok.q{background:#e3e6ee;color:#8a94a6}
+  .tok.flip{animation:flip .6s ease-out}
+  @keyframes flip{0%{transform:rotateY(0) scale(.6)}50%{transform:rotateY(540deg) scale(1.15)}100%{transform:rotateY(720deg) scale(1)}}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+  .stat small{display:block;color:var(--sub);font-size:14px;line-height:1.3}
+  .stat b{font-size:24px;font-weight:900}
+  .stat.key{border-color:var(--red)} .stat.key b{color:var(--red)}
+  .gap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .gap .stat b{font-size:20px}
+  .chartbox{position:relative;height:300px;margin-top:12px}
+
+  /* OX */
+  .q{padding:10px 0;border-top:1px dashed #d6dae3}
+  .q:first-of-type{border-top:0}
+  .q .ox{display:flex;gap:10px;margin-top:8px}
+  .q .ox button{width:72px;height:56px;font-weight:900;font-size:26px;font-family:inherit;border-radius:14px;border:2px solid #cfd4de;background:#fff;cursor:pointer}
+  .q .fb{margin-top:8px;padding:10px 12px;border-radius:12px;display:none}
+  .q .fb.ok{display:block;background:#e9f7ef;border:2px solid #9fd5b5}
+  .q .fb.no{display:block;background:#fff1ec;border:2px solid #f3b6a2}
+  details{margin-top:14px;background:#fff8dc;border:2px solid #f0c94a;border-radius:16px;padding:10px 16px}
+  details summary{font-weight:900;cursor:pointer;font-size:18px}
+
+  /* 주사위 합 게임 */
+  .who{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pl{display:inline-flex;align-items:center;gap:6px;font-weight:900;padding:6px 12px;border-radius:999px;color:#fff}
+  .pl.p0{background:var(--red)} .pl.p1{background:var(--blue)}
+  .score{font-size:22px}
+  #msg{font-size:20px;font-weight:900;text-align:center;margin:12px 0 4px;min-height:32px}
+  .board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-top:8px}
+  .col{background:#f3f5fa;border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;position:relative}
+  .col.lit{border-color:var(--yellow);background:#fff6cf;box-shadow:0 0 0 3px #ffe58a}
+  .col .num{font-size:22px;font-weight:900}
+  .chips{height:150px;width:100%;display:flex;flex-direction:column-reverse;align-items:center;gap:3px;position:relative}
+  .chip{width:28px;height:18px;border-radius:9px;flex:none}
+  .chip.p0{background:var(--red)} .chip.p1{background:var(--blue)}
+  .chip.used{opacity:.35;outline:2px dashed #666;outline-offset:-2px}
+  .chip.secret{background:#9aa3b5}
+  .exp{position:absolute;left:4px;right:4px;bottom:0;background:rgba(46,139,87,.18);border-top:3px solid var(--green);border-radius:4px;display:none}
+  .showexp .exp{display:block}
+  .adj{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .adj button{width:100%;max-width:44px;height:40px;border-radius:10px;border:0;font-weight:900;font-size:22px;font-family:inherit;color:#fff;cursor:pointer}
+  .adj button.p0{background:var(--red)} .adj button.p1{background:var(--blue)}
+  .adj button:disabled{background:#c9ced8}
+  .ways{font-size:12px;color:var(--sub);margin-top:2px;visibility:hidden}
+  .showexp .ways{visibility:visible}
+  .dicebox{display:flex;justify-content:center;align-items:center;gap:12px;margin:10px 0;min-height:76px}
+  .dicebox img{width:70px;height:70px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  .dicebox img.roll{animation:rollin .5s ease-out}
+  @keyframes rollin{0%{transform:rotate(-200deg) scale(.4)}100%{transform:rotate(0) scale(1)}}
+  #hist{text-align:center;color:var(--sub);min-height:26px}
+  .grid36{display:grid;grid-template-columns:repeat(7,40px);gap:3px;justify-content:center;margin:8px 0}
+  .grid36 div{height:34px;display:grid;place-items:center;border-radius:6px;font-weight:800;font-size:15px}
+  .grid36 .h{background:none;color:var(--sub)}
+  .grid36 .s7{background:var(--yellow)}
+  .grid36 .c{background:#eef0f5}
+
+  @media (max-width:820px){
+    header,nav,main{padding-left:48px;padding-right:48px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .chip{width:22px}
+    .adj button{width:100%;max-width:40px}
+    .board{gap:3px}
+    .col .num{font-size:17px}
+  }
+</style>
 </head>
 <body>
-
-    <header>
-        <h1>확률 체험 웹페이지</h1>
-    </header>
-
-    <nav>
-        <div class="tab active" data-tab="statistical-prob">📊 통계적 확률 체험</div>
-        <div class="tab" data-tab="monty-hall">🚪 몬티홀 문제</div>
-        <div class="tab" data-tab="pig-game">🎲 주사위 확률 게임</div>
-    </nav>
-
-    <main>
-        <section id="statistical-prob" class="experiment active">
-            <h2>1. 수학적 확률과 통계적 확률 체험</h2>
-            <!-- Simulation Setup -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h3 class="h4 mb-3">1. 시뮬레이션 선택 및 설정</h3>
-                    <div class="row align-items-end">
-                        <!-- Simulation Type -->
-                        <div class="col-md-4 mb-3">
-                            <label for="simulationType" class="form-label">확률 모델 선택</label>
-                            <select id="simulationType" class="form-select">
-                                <option value="coin">동전 던지기 (앞/뒤)</option>
-                                <option value="dice">주사위 굴리기 (1-6)</option>
-                            </select>
-                        </div>
-                        <!-- Number of Trials -->
-                        <div class="col-md-4 mb-3">
-                            <label for="trialsInput" class="form-label">시행 횟수 입력</label>
-                            <input type="number" id="trialsInput" class="form-control" value="10" min="1" max="1000000">
-                        </div>
-                        <!-- Action Buttons -->
-                        <div class="col-md-4 mb-3 d-flex justify-content-start justify-content-md-end align-items-end">
-                            <button id="runOnceBtn" class="btn btn-secondary me-2">1회 실행</button>
-                            <button id="runContinuouslyBtn" class="btn btn-secondary me-2">10회 연속 실행</button>
-                            <button id="runBtn" class="btn btn-primary">실행</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Animation Display -->
-            <div id="animation-container" class="d-flex justify-content-center align-items-center my-4" style="width: 100%;">
-                <div id="items-wrapper" class="d-flex flex-wrap justify-content-center align-items-center" style="width: 100%;">
-                    <!-- Items (coins/dice) will be dynamically generated here -->
-                </div>
-            </div>
-
-            <!-- Simulation Results -->
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3 class="h4 mb-0">2. 시뮬레이션 결과</h3>
-                        <button id="resetBtn" class="btn btn-outline-danger">초기화</button>
-                    </div>
-                    <p class="text-muted">총 시행 횟수: <span id="totalTrials">0</span></p>
-                    <button id="statistical-prob-explanation-btn" style="margin-top: 1rem;">확률 해설</button>
-                    
-                    <!-- Chart -->
-                    <div class="chart-container mb-4">
-                        <canvas id="probabilityChart"></canvas>
-                    </div>
-
-                    <!-- Result Table -->
-                    <div id="resultsTableContainer">
-                        <!-- Table will be dynamically generated here -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2단계: 몬티홀 문제 체험 -->
-        <section id="monty-hall" class="experiment">
-            <h2>2. 몬티홀 문제 체험</h2>
-            <div class="result-area">
-                <p id="monty-instruction">자동차를 찾으세요! 문 하나를 선택하세요.</p>
-                <div class="doors">
-                    <div class="door" data-door="1">1</div>
-                    <div class="door" data-door="2">2</div>
-                    <div class="door" data-door="3">3</div>
-                </div>
-                <div id="monty-choices" class="controls" style="display: none;">
-                    <p>선택을 바꾸시겠습니까?</p>
-                    <button id="monty-stay">유지</button>
-                    <button id="monty-switch">바꾸기</button>
-                </div>
-                <p id="monty-result"></p>
-                <button id="monty-reset" style="display: none;">다시하기</button>
-                <div class="chart-container" style="margin-top: 2rem;">
-                    <p>누적 승률</p>
-                    <canvas id="monty-chart"></canvas>
-                </div>
-                <button id="monty-explanation-btn">해설 보기</button>
-            </div>
-        </section>
-
-        <!-- 3단계: 주사위 예측 대결 -->
-        <section id="dice-battle" class="experiment">
-            <h2>3. 주사위 예측 대결</h2>
-            <div class="dice-battle-container">
-                <div class="player-section">
-                    <h3>플레이어 1 예측</h3>
-                    <div class="prediction-inputs" id="player1-preds">
-                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
-                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
-                    </div>
-                </div>
-                <div class="player-section">
-                    <h3>플레이어 2 예측</h3>
-                    <div class="prediction-inputs" id="player2-preds">
-                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
-                        <input type="number" min="2" max="12"> <input type="number" min="2" max="12"> <input type="number" min="2" max="12">
-                    </div>
-                </div>
-            </div>
-            <div class="controls" style="margin-top: 1.5rem;">
-                <button id="start-dice-battle">게임 시작</button>
-            </div>
-            <div class="result-area">
-                <div class="dice-animation">
-                    <span id="dice1"></span>
-                    <span id="dice2"></span>
-                </div>
-                <p id="dice-result-display"></p>
-                <p id="dice-scores"></p>
-                <p id="dice-winner"></p>
-                <button id="dice-reset" style="display: none;">다시하기</button>
-                <button id="dice-explanation-btn" style="margin-top: 1rem;">확률 해설</button>
-            </div>
-             <div class="chart-container">
-                <p>주사위 합 확률 분포</p>
-                <canvas id="dice-prob-chart"></canvas>
-            </div>
-        </section>
-
-        <section id="pig-game" class="experiment">
-            <div id="pig-game-container">
-                <main>
-                  <div class="top-area">
-                    <p class="message">플레이어 1, 숫자 12개를 선택하세요.</p>
-                    <div class="roll-history-container">
-                      <h3>나온 주사위 합:</h3>
-                      <p id="roll-history-list"></p>
-                    </div>
-                  </div>
-            
-                  <section class="player player--0 player--active">
-                    <h2 class="name" id="name--0">플레이어 1</h2>
-                    <p class="score" id="score--0">0</p>
-                    <div class="current">
-                      <p class="current-label">선택한 숫자</p>
-                      <p class="current-score" id="choices--0"></p>
-                    </div>
-                    <div class="selection-container" id="selection-container--0">
-                        <p class="selection-header">숫자 선택 (총 <span id="count--0">0</span>/12)</p>
-                        <div class="selection-grid" id="selection-grid--0">
-                            <!-- JS로 숫자 버튼 생성 -->
-                        </div>
-                        <button class="btn btn--confirm" id="btn-confirm--0" disabled>선택 완료</button>
-                    </div>
-                  </section>
-            
-                  <section class="player player--1">
-                    <h2 class="name" id="name--1">플레이어 2</h2>
-                    <p class="score" id="score--1">0</p>
-                    <div class="current">
-                      <p class="current-label">선택한 숫자</p>
-                      <p class="current-score" id="choices--1"></p>
-                    </div>
-                    <div class="selection-container hidden" id="selection-container--1">
-                        <p class="selection-header">숫자 선택 (총 <span id="count--1">0</span>/12)</p>
-                        <div class="selection-grid" id="selection-grid--1">
-                            <!-- JS로 숫자 버튼 생성 -->
-                        </div>
-                        <button class="btn btn--confirm" id="btn-confirm--1" disabled>선택 완료</button>
-                    </div>
-                  </section>
-            
-                  <img src="pig game/dice-1.png" alt="주사위" class="dice hidden" id="dice--1" />
-                  <img src="pig game/dice-1.png" alt="주사위" class="dice hidden" id="dice--2" />
-                  <button class="btn btn--new">🔄 새 게임</button>
-                  <button class="btn btn--roll hidden">🎲 주사위 굴리기</button>
-                </main>
-            </div>
-        </section>
-    </main>
-
-    <!-- Modal for explanations -->
-    <div id="explanation-modal" class="modal">
-        <div class="modal-content">
-            <span class="close-button">&times;</span>
-            <p id="modal-text"></p>
-        </div>
+<header>
+  <h1>🪙 확률 체험</h1>
+  <p>많이 던질수록 결과는 어떻게 될까요?</p>
+</header>
+<nav>
+  <button class="on" data-tab="toss">🪙 동전·주사위 던지기</button>
+  <button data-tab="sum">🎲 주사위 합 게임</button>
+</nav>
+<main>
+<!-- ============ 1. 던지기 ============ -->
+<section id="toss" class="panel on">
+  <div class="row" style="justify-content:space-between">
+    <div class="seg" id="model">
+      <button class="on" data-m="coin">🪙 동전</button>
+      <button data-m="dice">🎲 주사위</button>
     </div>
-
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-
-                // --- 공통 UI 로직 ---
-                const tabs = document.querySelectorAll('.tab');
-                const experiments = document.querySelectorAll('.experiment');
-                const modal = document.getElementById('explanation-modal');
-                const modalText = document.getElementById('modal-text');
-                const closeModal = document.querySelector('.close-button');
-    
-                tabs.forEach(tab => {
-                    tab.addEventListener('click', () => {
-                        tabs.forEach(t => t.classList.remove('active'));
-                        tab.classList.add('active');
-    
-                        const target = tab.getAttribute('data-tab');
-                        experiments.forEach(exp => {
-                            if (exp.id === target) {
-                                exp.classList.add('active');
-                            } else {
-                                exp.classList.remove('active');
-                            }
-                        });
-
-                        if (target === 'pig-game') {
-                            initPigGame();
-                        }
-                    });
-                });
-                
-                closeModal.onclick = () => modal.style.display = "none";
-                window.onclick = (event) => {
-                    if (event.target == modal) {
-                        modal.style.display = "none";
-                    }
-                };
-    
-                function showModal(text) {
-                    modalText.innerHTML = text;
-                    modal.style.display = "block";
-                }
-                const sleep = ms => new Promise(res => setTimeout(res, ms));
-    
-                // --- 2. 몬티홀 문제 로직 ---
-                const montyInstruction = document.getElementById('monty-instruction');
-                const doors = document.querySelectorAll('.door');
-                const montyChoices = document.getElementById('monty-choices');
-                const montyStayBtn = document.getElementById('monty-stay');
-                const montySwitchBtn = document.getElementById('monty-switch');
-                const montyResult = document.getElementById('monty-result');
-                const montyResetBtn = document.getElementById('monty-reset');
-                const montyExplanationBtn = document.getElementById('monty-explanation-btn');
-                let montyChart;
-    
-                let playerChoice, carDoor, openedDoor;
-                let montyStats = { stayWins: 0, switchWins: 0, totalStay: 0, totalSwitch: 0 };
-    
-                function initMontyHall() {
-                    carDoor = Math.floor(Math.random() * 3) + 1;
-                    playerChoice = null;
-                    openedDoor = null;
-    
-                    doors.forEach((door, i) => {
-                        door.innerHTML = `${i + 1}`;
-                        door.classList.remove('selected', 'open');
-                        door.style.cursor = 'pointer';
-                    });
-    
-                    montyInstruction.textContent = '자동차를 찾으세요! 문 하나를 선택하세요.';
-                    montyResult.textContent = '';
-                    montyChoices.style.display = 'none';
-                    montyResetBtn.style.display = 'none';
-                }
-    
-                doors.forEach(door => {
-                    door.addEventListener('click', () => {
-                        if (playerChoice) return;
-                        playerChoice = parseInt(door.dataset.door);
-                        door.classList.add('selected');
-                        montyInstruction.textContent = `문 ${playerChoice}번을 선택했습니다.`;
-                        
-                        setTimeout(hostOpensDoor, 1000);
-                    });
-                });
-    
-                function hostOpensDoor() {
-                    let hostOptions = [1, 2, 3].filter(d => d !== playerChoice && d !== carDoor);
-                    openedDoor = hostOptions[Math.floor(Math.random() * hostOptions.length)];
-                    
-                    const openedDoorEl = document.querySelector(`.door[data-door='${openedDoor}']`);
-                    openedDoorEl.classList.add('open');
-                    openedDoorEl.innerHTML = '🐐';
-                    openedDoorEl.style.cursor = 'default';
-    
-                    montyInstruction.textContent = `제가 염소가 있는 ${openedDoor}번 문을 열었습니다. 선택을 바꾸시겠습니까?`;
-                    montyChoices.style.display = 'flex';
-                }
-    
-                montyStayBtn.addEventListener('click', () => resolveMonty(false));
-                montySwitchBtn.addEventListener('click', () => resolveMonty(true));
-                montyResetBtn.addEventListener('click', initMontyHall);
-                
-                montyExplanationBtn.addEventListener('click', () => {
-                    showModal("<strong>몬티홀 문제:</strong><br>사회자가 염소가 있는 문을 하나 열어준 뒤, 처음 선택을 바꾸는 것이 바꾸지 않는 것보다 자동차를 선택할 확률이 2배 높습니다. 처음 선택이 맞을 확률은 1/3이지만, 바꿨을 때 맞을 확률은 2/3가 됩니다.");
-                });
-    
-                function resolveMonty(switched) {
-                    const finalChoice = switched ? [1, 2, 3].find(d => d !== playerChoice && d !== openedDoor) : playerChoice;
-                    const won = finalChoice === carDoor;
-    
-                    if (switched) {
-                        montyStats.totalSwitch++;
-                        if (won) montyStats.switchWins++;
-                    } else {
-                        montyStats.totalStay++;
-                        if (won) montyStats.stayWins++;
-                    }
-    
-                    showAllDoors(won, finalChoice);
-                    updateMontyChart();
-                    montyChoices.style.display = 'none';
-                    montyResetBtn.style.display = 'inline-block';
-                }
-                
-                function showAllDoors(won, finalChoice) {
-                     doors.forEach(door => {
-                        const doorNum = parseInt(door.dataset.door);
-                        if (doorNum === carDoor) {
-                            door.innerHTML = '🚗';
-                        } else {
-                            door.innerHTML = '🐐';
-                        }
-                        door.classList.add('open');
-                        if (doorNum === finalChoice) {
-                            door.classList.add('selected');
-                        }
-                        else {
-                            door.classList.remove('selected');
-                        }
-                    });
-                    montyResult.textContent = won ? `축하합니다! 자동차를 찾았습니다! 🚗` : `아쉽네요. 염소입니다. 🐐`;
-                    montyInstruction.textContent = `최종 선택: ${finalChoice}번 문`;
-                }
-    
-                function updateMontyChart() {
-                    const ctx = document.getElementById('monty-chart').getContext('2d');
-                    const stayWinRate = montyStats.totalStay > 0 ? (montyStats.stayWins / montyStats.totalStay) * 100 : 0;
-                    const switchWinRate = montyStats.totalSwitch > 0 ? (montyStats.switchWins / montyStats.totalSwitch) * 100 : 0;
-    
-                    if (montyChart) montyChart.destroy();
-                    montyChart = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: ['유지했을 때', '바꿨을 때'],
-                            datasets: [{
-                                label: '승률 (%)',
-                                data: [stayWinRate, switchWinRate],
-                                backgroundColor: ['#dc3545', '#28a745']
-                            }]
-                        },
-                        options: {
-                            scales: { y: { beginAtZero: true, max: 100 } },
-                            plugins: { legend: { display: false } }
-                        }
-                    });
-                }
-                initMontyHall();
-                updateMontyChart();
-    
-                // --- 3. 주사위 대결 로직 ---
-                const diceBattleBtn = document.getElementById('start-dice-battle');
-                const diceResetBtn = document.getElementById('dice-reset');
-                const diceExplanationBtn = document.getElementById('dice-explanation-btn');
-                const p1Inputs = document.querySelectorAll('#player1-preds input');
-                const p2Inputs = document.querySelectorAll('#player2-preds input');
-                const dice1El = document.getElementById('dice1');
-                const dice2El = document.getElementById('dice2');
-                const diceResultDisplay = document.getElementById('dice-result-display');
-                const diceScoresEl = document.getElementById('dice-scores');
-                const diceWinnerEl = document.getElementById('dice-winner');
-                const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-    
-                diceBattleBtn.addEventListener('click', runDiceBattle);
-                diceResetBtn.addEventListener('click', resetDiceBattle);
-                diceExplanationBtn.addEventListener('click', () => {
-                    showModal("<strong>주사위 합의 비밀:</strong><br>주사위 2개를 던져 합이 7이 나올 확률이 가장 높습니다. (1+6, 2+5, 3+4, 4+3, 5+2, 6+1 등 6가지 경우의 수). 반면 합이 2(1+1)나 12(6+6)가 나올 경우는 각각 하나뿐이라 확률이 가장 낮습니다. 그래서 가운데 숫자를 예측하는 것이 유리할 수 있어요!");
-                });
-    
-                function runDiceBattle() {
-                    const p1Preds = Array.from(p1Inputs).map(i => parseInt(i.value));
-                    const p2Preds = Array.from(p2Inputs).map(i => parseInt(i.value));
-    
-                    if (p1Preds.some(isNaN) || p2Preds.some(isNaN)) {
-                        alert('모든 예측값을 입력해주세요.');
-                        return;
-                    }
-                    
-                    diceBattleBtn.disabled = true;
-                    diceBattleBtn.textContent = '진행 중...';
-                    let p1Score = 0, p2Score = 0;
-                    let round = 0;
-                    let resultsHTML = '<h4>게임 결과</h4>';
-                    diceResultDisplay.innerHTML = resultsHTML;
-                    diceWinnerEl.textContent = '';
-    
-    
-                    const interval = setInterval(() => {
-                        if (round >= 6) {
-                            clearInterval(interval);
-                            diceScoresEl.textContent = `최종 점수: 플레이어1 ${p1Score}점 vs 플레이어2 ${p2Score}점`;
-                            if (p1Score > p2Score) diceWinnerEl.textContent = '🏆 플레이어 1 승리!';
-                            else if (p2Score > p1Score) diceWinnerEl.textContent = '🏆 플레이어 2 승리!';
-                            else diceWinnerEl.textContent = '무승부!';
-                            diceResetBtn.style.display = 'inline-block';
-                            diceBattleBtn.textContent = '게임 시작';
-                            return;
-                        }
-    
-                        [dice1El, dice2El].forEach(el => {
-                            el.classList.remove('shaking');
-                            void el.offsetWidth; // Reflow to restart animation
-                            el.classList.add('shaking');
-                        });
-                        
-                        setTimeout(() => {
-                            const d1 = Math.floor(Math.random() * 6);
-                            const d2 = Math.floor(Math.random() * 6);
-                            const sum = d1 + d2 + 2;
-    
-                            dice1El.textContent = diceFaces[d1];
-                            dice2El.textContent = diceFaces[d2];
-                            
-                            let roundResult = `${round + 1}회차 (결과: ${sum}): `;
-                            
-                            if (p1Preds[round] === sum) { p1Score++; roundResult += ' P1 맞춤! '; }
-                            if (p2Preds[round] === sum) { p2Score++; roundResult += ' P2 맞춤! '; }
-                            
-                            resultsHTML += `<p>${roundResult}</p>`;
-                            diceResultDisplay.innerHTML = resultsHTML;
-                            diceScoresEl.textContent = `현재 점수: P1 ${p1Score}점 vs P2 ${p2Score}점`;
-                            
-                            round++;
-                        }, 500); // Corresponds to animation duration
-    
-                    }, 2000);
-                }
-                
-                function resetDiceBattle() {
-                    p1Inputs.forEach(i => i.value = '');
-                    p2Inputs.forEach(i => i.value = '');
-                    diceResultDisplay.innerHTML = '';
-                    diceScoresEl.textContent = '';
-                    diceWinnerEl.textContent = '';
-                    dice1El.textContent = '';
-                    dice2El.textContent = '';
-                    diceBattleBtn.disabled = false;
-                    diceResetBtn.style.display = 'none';
-                }
-                
-                function drawDiceProbChart() {
-                    const ctx = document.getElementById('dice-prob-chart').getContext('2d');
-                    const labels = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-                    const probabilities = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map(p => (p/36)*100);
-                    new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: '나올 확률 (%)',
-                                data: probabilities,
-                                backgroundColor: 'rgba(0, 123, 255, 0.5)',
-                                borderColor: 'rgba(0, 123, 255, 1)',
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            scales: { y: { beginAtZero: true, ticks: { callback: value => value + '%' } } },
-                            plugins: { legend: { display: false } }
-                        }
-                    });
-                }
-                drawDiceProbChart();
-                
-                // --- 1. 수학적 확률과 통계적 확률 체험 로직 ---
-                const simulationTypeSelect = document.getElementById('simulationType');
-                const trialsInput = document.getElementById('trialsInput');
-                const runBtn = document.getElementById('runBtn');
-                const runOnceBtn = document.getElementById('runOnceBtn');
-                const runContinuouslyBtn = document.getElementById('runContinuouslyBtn');
-                const resetBtn = document.getElementById('resetBtn');
-                const totalTrialsSpan = document.getElementById('totalTrials');
-                const resultsTableContainer = document.getElementById('resultsTableContainer');
-                const probabilityChartCanvas = document.getElementById('probabilityChart');
-                const animationContainer = document.getElementById('animation-container');
-                const itemsWrapper = document.getElementById('items-wrapper');
-
-                let state = {
-                    simulationType: 'coin',
-                    totalTrials: 0,
-                    outcomes: {},
-                    chart: null,
-                };
-
-                const MAX_ANIMATED_ITEMS = 30;
-                const ANIMATION_DURATION = 1500; // 1.5s
-
-                const SIMULATION_CONFIG = {
-                    coin: { name: '동전 던지기', outcomes: ['앞면', '뒷면'] },
-                    dice: { name: '주사위 굴리기', outcomes: ['1', '2', '3', '4', '5', '6'] },
-                };
-
-                // --- Event Listeners ---
-                simulationTypeSelect.addEventListener('change', (e) => {
-                    state.simulationType = e.target.value;
-                    resetSimulation();
-                });
-
-                trialsInput.addEventListener('input', renderItems);
-                runBtn.addEventListener('click', () => {
-                    const trials = parseInt(trialsInput.value, 10);
-                    if (trials > 0) runSimulation(trials);
-                });
-                runOnceBtn.addEventListener('click', () => runSimulation(1));
-                runContinuouslyBtn.addEventListener('click', () => runContinuousSimulation());
-                resetBtn.addEventListener('click', resetSimulation);
-                 const statisticalProbExplanationBtn = document.getElementById('statistical-prob-explanation-btn');
-                statisticalProbExplanationBtn.addEventListener('click', () => {
-                    showModal("<strong>큰 수의 법칙:</strong><br>동전을 적게 던지면 우연에 의해 앞면이나 뒷면이 더 많이 나올 수 있습니다. 하지만 수천, 수만 번처럼 던지는 횟수를 크게 늘릴수록, 결과는 수학적 확률인 1/2(50%)에 점점 가까워집니다.");
-                });
-
-                // --- Core Functions ---
-                function initialize() {
-                    resetSimulation();
-                }
-
-                function resetSimulation() {
-                    const config = SIMULATION_CONFIG[state.simulationType];
-                    state.totalTrials = 0;
-                    state.outcomes = {};
-                    config.outcomes.forEach(outcome => { state.outcomes[outcome] = 0; });
-                    renderItems();
-                    updateUI();
-                }
-
-                function renderItems() {
-                    itemsWrapper.innerHTML = '';
-                    const trials = parseInt(trialsInput.value, 10);
-                    const numToRender = Math.min(trials, MAX_ANIMATED_ITEMS);
-
-                    if (trials <= 0 || trials > MAX_ANIMATED_ITEMS) {
-                        animationContainer.style.display = 'none';
-                        return;
-                    }
-                    
-                    animationContainer.style.display = 'flex';
-
-                    for (let i = 0; i < numToRender; i++) {
-                        if (state.simulationType === 'coin') {
-                            const coinDiv = document.createElement('div');
-                            coinDiv.classList.add('coin');
-                            coinDiv.innerHTML = '<div class="front">앞</div><div class="back">뒤</div>';
-                            itemsWrapper.appendChild(coinDiv);
-                        } else if (state.simulationType === 'dice') {
-                            const diceDiv = document.createElement('div');
-                            diceDiv.classList.add('dice');
-                            diceDiv.innerHTML = [1, 2, 3, 4, 5, 6]
-                                .map(n => `<div class="face face-${n}">${n}</div>`)
-                                .join('');
-                            itemsWrapper.appendChild(diceDiv);
-                        }
-                    }
-                }
-
-                async function runSimulation(trials) {
-                    const config = SIMULATION_CONFIG[state.simulationType];
-                    const individualResults = [];
-
-                    state.totalTrials += trials;
-                    for (let i = 0; i < trials; i++) {
-                        const outcomeIndex = Math.floor(Math.random() * config.outcomes.length);
-                        const result = config.outcomes[outcomeIndex];
-                        individualResults.push(result);
-                        state.outcomes[result]++;
-                    }
-
-                    const canAnimate = trials > 0 && trials <= MAX_ANIMATED_ITEMS;
-                    if (canAnimate) {
-                        const items = itemsWrapper.children;
-                        const isCoin = state.simulationType === 'coin';
-                        let maxDuration = 0;
-
-                        for (let i = 0; i < items.length; i++) {
-                            const item = items[i];
-                            const result = individualResults[i];
-                            
-                            // Reset animation classes
-                            item.className = isCoin ? 'coin' : 'dice';
-                            void item.offsetWidth; // Trigger reflow
-
-                            const duration = 1 + Math.random(); // Random duration between 1s and 2s
-                            maxDuration = Math.max(maxDuration, duration);
-                            item.style.animationDuration = duration + 's';
-
-                            // Add result-specific animation class
-                            if (isCoin) {
-                                const animClass = result === '앞면' ? 'spin-to-heads' : 'spin-to-tails';
-                                item.classList.add(animClass);
-                            } else { // Dice
-                                const animClass = `roll-to-face-${result}`;
-                                item.classList.add(animClass);
-                            }
-                        }
-                        await sleep(maxDuration * 1000); // Wait for the longest animation to finish
-                    }
-                    
-                    updateUI();
-                }
-
-                function updateUI() {
-                    totalTrialsSpan.textContent = state.totalTrials;
-                    updateTable();
-                    updateChart();
-                }
-                
-                function setButtonsDisabled(disabled) {
-                    runBtn.disabled = disabled;
-                    runOnceBtn.disabled = disabled;
-                    runContinuouslyBtn.disabled = disabled;
-                    resetBtn.disabled = disabled;
-                    simulationTypeSelect.disabled = disabled;
-                }
-
-                async function runContinuousSimulation() {
-                    setButtonsDisabled(true);
-                    const trials = parseInt(trialsInput.value, 10);
-                    if (trials > 0) {
-                        for (let i = 0; i < 10; i++) {
-                            await runSimulation(trials);
-                            await sleep(500);
-                        }
-                    }
-                    setButtonsDisabled(false);
-                }
-
-                function updateTable() {
-                    const config = SIMULATION_CONFIG[state.simulationType];
-                    let tableHtml = '<table class="table table-bordered table-hover"><thead><tr><th>결과</th><th>횟수</th><th>통계적 확률</th><th>수학적 확률</th></tr></thead><tbody>';
-                    
-                    config.outcomes.forEach(outcome => {
-                        const count = state.outcomes[outcome];
-                        const statisticalProb = state.totalTrials > 0 ? (count / state.totalTrials) : 0;
-                        const mathematicalProb = 1 / config.outcomes.length;
-                        tableHtml += `
-                            <tr>
-                                <td>${outcome}</td>
-                                <td>${count}</td>
-                                <td>${(statisticalProb * 100).toFixed(2)}%</td>
-                                <td>${(mathematicalProb * 100).toFixed(2)}%</td>
-                            </tr>`;
-                    });
-                    tableHtml += '</tbody></table>';
-                    resultsTableContainer.innerHTML = tableHtml;
-                }
-
-                function updateChart() {
-                    const config = SIMULATION_CONFIG[state.simulationType];
-                    const ctx = probabilityChartCanvas.getContext('2d');
-                    const labels = config.outcomes;
-                    const statisticalData = labels.map(outcome => state.totalTrials > 0 ? (state.outcomes[outcome] / state.totalTrials) * 100 : 0);
-                    const mathematicalData = labels.map(() => (1 / labels.length) * 100);
-
-                    if (state.chart) {
-                        state.chart.data.datasets[0].data = statisticalData;
-                        state.chart.update();
-                    } else {
-                        state.chart = new Chart(ctx, {
-                            type: 'bar',
-                            data: {
-                                labels: labels,
-                                datasets: [
-                                    {
-                                        label: '통계적 확률 (%)',
-                                        data: statisticalData,
-                                        backgroundColor: 'rgba(0, 123, 255, 0.6)',
-                                        borderColor: 'rgba(0, 123, 255, 1)',
-                                        borderWidth: 1
-                                    },
-                                    {
-                                        label: '수학적 확률 (%)',
-                                        data: mathematicalData,
-                                        type: 'line',
-                                        borderColor: '#dc3545',
-                                        backgroundColor: 'transparent',
-                                        borderWidth: 2,
-                                        pointRadius: 0,
-                                        fill: false
-                                    }
-                                ]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true,
-                                        min: 0,
-                                        max: 100,
-                                        ticks: { 
-                                            stepSize: 10,
-                                            callback: value => value + '%' 
-                                        }
-                                    }
-                                },
-                                plugins: {
-                                    tooltip: {
-                                        callbacks: {
-                                            label: function(context) {
-                                                let label = context.dataset.label || '';
-                                                if (label) {
-                                                    label += ': ';
-                                                }
-                                                if (context.parsed.y !== null) {
-                                                    label += context.parsed.y.toFixed(2) + '%';
-                                                }
-                                                return label;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-
-                initialize();
-
-                // --- Pig Game Logic ---
-                function initPigGame() {
-                    const pigGameContainer = document.getElementById('pig-game-container');
-                    if (pigGameContainer.dataset.initialized) return;
-                    pigGameContainer.dataset.initialized = true;
-
-                    // Element Selection
-                    const messageEl = pigGameContainer.querySelector('.message');
-                    const btnNew = pigGameContainer.querySelector('.btn--new');
-                    const btnRoll = pigGameContainer.querySelector('.btn--roll');
-                    const dice1El = pigGameContainer.querySelector('#dice--1');
-                    const dice2El = pigGameContainer.querySelector('#dice--2');
-                    const rollHistoryListEl = pigGameContainer.querySelector('#roll-history-list');
-
-                    const playerElements = [
-                        {
-                            section: pigGameContainer.querySelector('.player--0'),
-                            scoreEl: pigGameContainer.querySelector('#score--0'),
-                            choicesEl: pigGameContainer.querySelector('#choices--0'),
-                            selectionContainer: pigGameContainer.querySelector('#selection-container--0'),
-                            selectionGrid: pigGameContainer.querySelector('#selection-grid--0'),
-                            countEl: pigGameContainer.querySelector('#count--0'),
-                            btnConfirm: pigGameContainer.querySelector('#btn-confirm--0'),
-                        },
-                        {
-                            section: pigGameContainer.querySelector('.player--1'),
-                            scoreEl: pigGameContainer.querySelector('#score--1'),
-                            choicesEl: pigGameContainer.querySelector('#choices--1'),
-                            selectionContainer: pigGameContainer.querySelector('#selection-container--1'),
-                            selectionGrid: pigGameContainer.querySelector('#selection-grid--1'),
-                            countEl: pigGameContainer.querySelector('#count--1'),
-                            btnConfirm: pigGameContainer.querySelector('#btn-confirm--1'),
-                        }
-                    ];
-
-                    // Game State
-                    let scores, playerChoices, stagedChoices, activePlayer, playing, selectionPhase, rollCount, rollHistory;
-
-                    const init = () => {
-                        scores = [0, 0];
-                        playerChoices = [[], []];
-                        stagedChoices = [{}, {}]; // {2: 1, 3: 2, ...}
-                        activePlayer = 0;
-                        rollCount = 0;
-                        rollHistory = [];
-                        playing = false;
-                        selectionPhase = true;
-
-                        messageEl.textContent = '플레이어 1, 숫자 12개를 선택하세요.';
-                        rollHistoryListEl.textContent = '';
-
-                        dice1El.classList.add('hidden');
-                        dice2El.classList.add('hidden');
-                        btnRoll.classList.add('hidden');
-
-                        playerElements.forEach((player, i) => {
-                            player.scoreEl.textContent = 0;
-                            player.section.classList.remove('player--winner');
-                            generateSelectionGrid(i);
-                            updateTotalCount(i);
-                            player.btnConfirm.disabled = true; 
-                            player.selectionContainer.classList.remove('hidden');
-                            player.selectionContainer.querySelector('.selection-header').classList.remove('hidden');
-                            player.selectionGrid.querySelectorAll('.bar-chart-controls').forEach(c => c.classList.remove('hidden'));
-                            player.btnConfirm.classList.remove('hidden');
-
-                        });
-
-                        playerElements[0].section.classList.add('player--active');
-                        playerElements[1].section.classList.remove('player--active');
-                        playerElements[1].selectionContainer.classList.add('hidden');
-                    };
-
-                    const generateSelectionGrid = (playerIndex) => {
-                        const grid = playerElements[playerIndex].selectionGrid;
-                        grid.innerHTML = '';
-                        stagedChoices[playerIndex] = {};
-
-                        for (let i = 2; i <= 12; i++) {
-                            stagedChoices[playerIndex][i] = 0;
-                            const item = document.createElement('div');
-                            item.classList.add('bar-chart-item');
-                            item.innerHTML = `
-                                <div class="bar-chart-bar" id="bar-${playerIndex}-${i}"></div>
-                                <div class="bar-chart-label">${i}</div>
-                                <div class="bar-chart-controls">
-                                    <button class="btn-adjust" data-player="${playerIndex}" data-number="${i}" data-action="minus">-</button>
-                                    <button class="btn-adjust" data-player="${playerIndex}" data-number="${i}" data-action="plus">+</button>
-                                </div>
-                            `;
-                            grid.appendChild(item);
-                            updateBarChart(playerIndex, i); // Draw initial empty bar
-                        }
-                    };
-
-                    const updateBarChart = (playerIndex, number) => {
-                        const bar = pigGameContainer.querySelector(`#bar-${playerIndex}-${number}`);
-                        const count = stagedChoices[playerIndex][number];
-                        bar.innerHTML = '';
-                        for (let i = 0; i < count; i++) {
-                            const circle = document.createElement('div');
-                            circle.classList.add('circle');
-                            bar.appendChild(circle);
-                        }
-                    };
-
-                    const redrawBar = (playerIndex, number) => {
-                        const bar = pigGameContainer.querySelector(`#bar-${playerIndex}-${number}`);
-                        bar.innerHTML = '';
-
-                        const activeChoices = playerChoices[playerIndex].filter(c => c.value === number && c.status === 'active').length;
-                        const hitChoices = playerChoices[playerIndex].filter(c => c.value === number && c.status === 'hit').length;
-
-                        for (let i = 0; i < hitChoices; i++) {
-                            const circle = document.createElement('div');
-                            circle.classList.add('circle', 'circle--hit');
-                            bar.appendChild(circle);
-                        }
-                        for (let i = 0; i < activeChoices; i++) {
-                            const circle = document.createElement('div');
-                            circle.classList.add('circle');
-                            bar.appendChild(circle);
-                        }
-                    };
-
-
-                    const updateTotalCount = (playerIndex) => {
-                        const total = Object.values(stagedChoices[playerIndex]).reduce((sum, count) => sum + count, 0);
-                        playerElements[playerIndex].countEl.textContent = total;
-                        const isDisabled = total !== 12;
-                        playerElements[playerIndex].btnConfirm.disabled = isDisabled;
-                    };
-
-                    const handleSelectionAdjust = (e) => {
-                        if (!e.target.classList.contains('btn-adjust')) return;
-
-                        const { player, number, action } = e.target.dataset;
-                        const playerIndex = parseInt(player);
-
-                        if (playerIndex !== activePlayer || !selectionPhase) return;
-
-                        const total = Object.values(stagedChoices[playerIndex]).reduce((sum, count) => sum + count, 0);
-
-                        if (action === 'plus' && total < 12) {
-                            stagedChoices[playerIndex][number]++;
-                        } else if (action === 'minus' && stagedChoices[playerIndex][number] > 0) {
-                            stagedChoices[playerIndex][number]--;
-                        }
-
-                        updateBarChart(playerIndex, number);
-                        updateTotalCount(playerIndex);
-                    };
-
-                    const confirmSelection = (playerIndex) => {
-                        if (!selectionPhase) return;
-
-                        const choicesArray = [];
-                        for (const [number, count] of Object.entries(stagedChoices[playerIndex])) {
-                            for (let i = 0; i < count; i++) {
-                                choicesArray.push({ value: parseInt(number), status: 'active' });
-                            }
-                        }
-                        playerChoices[playerIndex] = choicesArray;
-
-                        playerElements[playerIndex].selectionContainer.querySelector('.selection-header').classList.add('hidden');
-                        playerElements[playerIndex].selectionGrid.querySelectorAll('.bar-chart-controls').forEach(c => c.classList.add('hidden'));
-                        playerElements[playerIndex].btnConfirm.classList.add('hidden');
-
-
-                        if (playerIndex === 0) {
-                            activePlayer = 1;
-                            playerElements[0].section.classList.remove('player--active');
-                            playerElements[1].section.classList.add('player--active');
-                            playerElements[1].selectionContainer.classList.remove('hidden');
-                            messageEl.textContent = '플레이어 2, 숫자 12개를 선택하세요.';
-                        } else {
-                            selectionPhase = false;
-                            playing = true;
-                            btnRoll.classList.remove('hidden');
-                            messageEl.textContent = '주사위를 굴리세요!';
-                            playerElements[1].section.classList.remove('player--active');
-                        }
-                    };
-
-                    const rollDice = () => {
-                        if (!playing) return;
-
-                        rollCount++;
-                        const die1 = Math.trunc(Math.random() * 6) + 1;
-                        const die2 = Math.trunc(Math.random() * 6) + 1;
-                        const diceSum = die1 + die2;
-
-                        rollHistory.push(diceSum);
-                        rollHistoryListEl.textContent = rollHistory.join(', ');
-
-                        dice1El.src = `pig game/dice-${die1}.png`;
-                        dice2El.src = `pig game/dice-${die2}.png`;
-                        dice1El.classList.remove('hidden');
-                        dice2El.classList.remove('hidden');
-
-                        messageEl.textContent = `주사위 합: ${diceSum}`;
-
-                        playerElements.forEach((player, i) => {
-                            const choiceToHit = playerChoices[i].find(
-                                choice => choice.value === diceSum && choice.status === 'active'
-                            );
-
-                            if (choiceToHit) {
-                                choiceToHit.status = 'hit';
-                                scores[i]++;
-                                player.scoreEl.textContent = scores[i];
-                                redrawBar(i, diceSum);
-                            }
-                        });
-
-                        if (rollCount >= 12) {
-                            endGame();
-                        }
-                    };
-
-                    const endGame = () => {
-                        playing = false;
-                        btnRoll.classList.add('hidden');
-
-                        let winnerMessage;
-                        if (scores[0] > scores[1]) {
-                            winnerMessage = '플레이어 1 승리!';
-                            playerElements[0].section.classList.add('player--winner');
-                        } else if (scores[1] > scores[0]) {
-                            winnerMessage = '플레이어 2 승리!';
-                            playerElements[1].section.classList.add('player--winner');
-                        } else {
-                            winnerMessage = '무승부!';
-                        }
-                        messageEl.textContent = `게임 종료! ${winnerMessage} (점수: ${scores[0]} vs ${scores[1]})`;
-                    };
-
-                    // Event Listeners
-                    btnNew.addEventListener('click', init);
-                    btnRoll.addEventListener('click', rollDice);
-                    playerElements[0].selectionGrid.addEventListener('click', handleSelectionAdjust);
-                    playerElements[1].selectionGrid.addEventListener('click', handleSelectionAdjust);
-                    playerElements[0].btnConfirm.addEventListener('click', () => confirmSelection(0));
-                    playerElements[1].btnConfirm.addEventListener('click', () => confirmSelection(1));
-
-                    init();
-                }
-            });
-        </script>
-
-<!-- 부스용 -->
-<script>window.BOOTH_MISSIONS={"title": "확률 체험 미션", "items": ["1번 체험: <b>10회 연속 실행</b>을 여러 번 눌러 보세요. 상대도수는 어떤 값에 가까워지나요?", "2번 체험: 몬티홀 문제에서 바꾸기와 유지를 비교해 보세요.", "3번 체험: 친구와 <b>주사위 예측 대결</b>을 해 보세요!"]};</script>
+    <button class="big ghost" id="reset">↺ 처음부터</button>
+  </div>
+
+  <div class="card" id="predict">
+    <h3>🤔 먼저 예측해 보세요!</h3>
+    <div id="predQ"></div>
+    <div class="row" style="flex-wrap:nowrap;margin-top:6px">
+      <input type="range" id="pred" min="0" max="100" value="50">
+      <span id="predVal">50</span><span>번</span>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="big" id="predOk">이렇게 예측!</button>
+      <span class="hint">예측하면 던지기 단추가 켜져요.</span>
+    </div>
+  </div>
+  <div class="banner" id="predShow" style="display:none"></div>
+
+  <div class="row" style="justify-content:center;margin-top:14px">
+    <button class="big" data-n="10" disabled>10번 던지기</button>
+    <button class="big" data-n="100" disabled>100번 던지기</button>
+    <button class="big" data-n="1000" disabled>1000번 던지기</button>
+  </div>
+  <div id="strip"></div>
+  <div class="hint" id="stripNote" style="text-align:center"></div>
+
+  <div class="stats">
+    <div class="stat"><small>던진 횟수</small><b id="sN">0</b></div>
+    <div class="stat"><small id="lblK">앞면 횟수</small><b id="sK">0</b></div>
+    <div class="stat key"><small>상대도수<br>(<span id="lblK2">앞면</span> ÷ 던진 횟수)</small><b id="sR">-</b></div>
+    <div class="stat"><small>수학적 확률</small><b id="sP">1/2</b></div>
+  </div>
+  <div class="gap">
+    <div class="stat"><small id="lblG1">앞면과 뒷면 <b>횟수</b>의 차이</small><b id="sG1">0번</b></div>
+    <div class="stat"><small>상대도수와 확률의 차이</small><b id="sG2">-</b></div>
+  </div>
+  <div class="chartbox"><canvas id="cv"></canvas></div>
+  <div class="hint" style="text-align:center">빨간 선: 던질 때마다 바뀌는 상대도수 · 초록 점선: 수학적 확률</div>
+
+  <div class="card" id="quiz">
+    <h3>⭕❌ 생각해 보기</h3>
+    <div class="q" data-a="X">
+      <div><b>Q1.</b> 동전 앞면이 5번 연속 나왔어요. 다음에는 뒷면이 나올 확률이 1/2보다 크다.</div>
+      <div class="ox"><button>O</button><button>X</button></div>
+      <div class="fb"></div>
+    </div>
+    <div class="q" data-a="X">
+      <div><b>Q2.</b> 많이 던질수록 앞면과 뒷면이 나온 <b>횟수의 차이</b>도 0에 가까워진다.</div>
+      <div class="ox"><button>O</button><button>X</button></div>
+      <div class="fb"></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>💡 왜 그럴까? (통계적 확률과 큰 수의 법칙)</summary>
+    <p><b>상대도수</b> = (그 일이 일어난 횟수) ÷ (전체 던진 횟수)</p>
+    <p>적게 던지면 상대도수는 우연 때문에 크게 출렁여요. 하지만 던지는 횟수를 늘리면 상대도수는 <b>일정한 값</b>에 점점 가까워집니다. 이 값을 그 사건이 일어날 <b>확률</b>로 볼 수 있어요. 이것이 <b>통계적 확률</b>이고, 이렇게 가까워지는 성질을 <b>큰 수의 법칙</b>이라고 해요.</p>
+    <p>동전은 앞·뒤 2가지가 똑같이 일어날 수 있으니 앞면의 <b>수학적 확률</b>은 1/2, 주사위 1의 눈은 6가지 중 1가지라 1/6이에요. 많이 던지면 통계적 확률과 수학적 확률이 거의 같아져요.</p>
+  </details>
+</section>
+
+<!-- ============ 2. 주사위 합 게임 ============ -->
+<section id="sum" class="panel">
+  <div class="row" style="justify-content:space-between">
+    <div class="seg" id="mode">
+      <button class="on" data-mode="2p">👥 친구와</button>
+      <button data-mode="cpu">🤖 컴퓨터와</button>
+    </div>
+    <button class="big ghost" id="gNew">🔄 새 게임</button>
+  </div>
+  <p class="hint" style="margin:10px 0 0">주사위 2개를 <b>6번</b> 굴려요. 나올 것 같은 합(2~12)에 <b>칩 6개</b>를 놓으세요. 같은 수에 여러 개 놓아도 돼요. 나온 합에 칩이 있으면 칩 1개당 1점!</p>
+  <div class="who" style="justify-content:center;margin-top:10px">
+    <span class="pl p0">🔴 <span id="n0">플레이어 1</span> <span class="score" id="sc0">0</span>점</span>
+    <span class="pl p1">🔵 <span id="n1">플레이어 2</span> <span class="score" id="sc1">0</span>점</span>
+  </div>
+  <div id="msg"></div>
+  <div class="board" id="board"></div>
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="big" id="gOk" disabled>선택 완료 (0/6)</button>
+    <button class="big" id="gRoll" style="display:none">🎲 주사위 굴리기</button>
+  </div>
+  <div class="dicebox"><img id="d1" alt="" style="display:none"><img id="d2" alt="" style="display:none"></div>
+  <div id="hist"></div>
+  <div class="card" id="gLearn" style="display:none">
+    <h3>📊 6번 굴리면 합마다 몇 번쯤 나올까?</h3>
+    <p style="margin:4px 0">위 판의 <b style="color:var(--green)">초록 칸</b>이 기대 횟수예요. 주사위 2개의 눈은 모두 6×6=<b>36가지</b>이고, 합 7이 되는 경우가 6가지로 가장 많아요.</p>
+    <div class="grid36" id="g36"></div>
+    <p style="margin:4px 0">그래서 6번 굴리면 합 7은 평균 <b>1번</b>(6×6/36), 합 2와 12는 평균 <b>0.17번</b>(6×1/36)쯤 나와요. 칩을 가운데(6·7·8)에 모으면 유리하지만, 6번은 적은 횟수라 운이 크게 작용해요!</p>
+  </div>
+</section>
+</main>
+
+<script>
+/* ===================== 1. 던지기 ===================== */
+(() => {
+  const $ = s => document.querySelector(s);
+  const M = {
+    coin: { p: 1/2, pTxt: '1/2', k: '앞면', yMax: 100, faces: ['앞', '뒤'],
+            q: '동전을 <b>100번</b> 던지면 <b>앞면</b>은 몇 번 나올까요?',
+            range: '앞면이 딱 50번 나올 확률은 약 8%뿐이에요. 하지만 100번 던지면 대부분(약 96%) 40~60번 사이가 나와요.' },
+    dice: { p: 1/6, pTxt: '1/6', k: '1의 눈', yMax: 50, faces: ['1','2','3','4','5','6'],
+            q: '주사위를 <b>100번</b> 던지면 <b>1의 눈</b>은 몇 번 나올까요?',
+            range: '1의 눈이 딱 17번 나올 확률은 약 11%뿐이에요. 하지만 100번 던지면 대부분(약 96%) 10~24번 사이가 나와요.' },
+  };
+  const MAXN = 100000;
+  let m, S;
+  const chart = new Chart($('#cv'), {
+    type: 'line',
+    data: { datasets: [
+      { label: '상대도수', data: [], borderColor: '#e4572e', borderWidth: 2.5, pointRadius: 0, tension: 0 },
+      { label: '수학적 확률', data: [], borderColor: '#2e8b57', borderWidth: 2, borderDash: [8, 6], pointRadius: 0 },
+    ]},
+    options: { animation: false, maintainAspectRatio: false, parsing: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: { type: 'logarithmic', min: 1, max: 1000, title: { display: true, text: '던진 횟수 (1 → 10 → 100 → 1000 …)' },
+             ticks: { callback: v => [1, 10, 100, 1000, 10000, 100000].includes(v) ? v.toLocaleString() : '' } },
+        y: { min: 0, max: 100, title: { display: true, text: '상대도수 (%)' }, ticks: { callback: v => v + '%' } } } }
+  });
+
+  function reset(model) {
+    m = M[model || (S && S.model) || 'coin'];
+    S = { model: model || (S && S.model) || 'coin', n: 0, k: 0, counts: m.faces.map(() => 0), pts: [],
+          pred: null, k100: null, last: null, run: 0, best: 0 };
+    $('#predQ').innerHTML = m.q;
+    $('#pred').value = Math.round(m.p * 100); $('#predVal').textContent = $('#pred').value;
+    $('#predict').style.display = ''; $('#predShow').style.display = 'none';
+    document.querySelectorAll('[data-n]').forEach(b => b.disabled = true);
+    $('#lblK').textContent = m.k + ' 횟수'; $('#lblK2').textContent = m.k; $('#sP').textContent = m.pTxt;
+    $('#lblG1').innerHTML = S.model === 'coin' ? '앞면과 뒷면 <b>횟수</b>의 차이' : '1의 눈 횟수와 (던진 횟수÷6)의 차이';
+    $('#strip').innerHTML = Array.from({ length: 10 }, () => `<div class="tok q ${S.model === 'dice' ? 'dice' : ''}">?</div>`).join('');
+    $('#stripNote').textContent = '';
+    chart.options.scales.y.max = m.yMax;
+    chart.options.scales.x.max = 1000;
+    chart.data.datasets[0].data = [];
+    chart.data.datasets[1].data = [{ x: 1, y: m.p * 100 }, { x: MAXN, y: m.p * 100 }];
+    chart.update();
+    show();
+  }
+  function one() {
+    const f = Math.floor(Math.random() * m.faces.length);
+    S.n++; S.counts[f]++;
+    if (f === 0) S.k++;
+    S.run = f === S.last ? S.run + 1 : 1; S.last = f; S.best = Math.max(S.best, S.run);
+    if (S.n === 100) S.k100 = S.k;
+    const step = S.n <= 100 ? 1 : S.n <= 1000 ? 5 : S.n <= 10000 ? 50 : 500;
+    if (S.n % step === 0) S.pts.push({ x: S.n, y: S.k / S.n * 100 });
+    return f;
+  }
+  function show() {
+    const n = S.n, r = n ? S.k / n : null;
+    $('#sN').textContent = n.toLocaleString();
+    $('#sK').textContent = S.k.toLocaleString();
+    $('#sR').textContent = n ? (r * 100).toFixed(1) + '%' : '-';
+    const g1 = S.model === 'coin' ? Math.abs(S.k - (n - S.k)) : Math.abs(S.k - n / 6);
+    $('#sG1').textContent = (S.model === 'coin' ? g1 : g1.toFixed(1)) + '번';
+    $('#sG2').textContent = n ? Math.abs(r - m.p) * 100 < 0.05 ? '0.0%p' : (Math.abs(r - m.p) * 100).toFixed(1) + '%p' : '-';
+    chart.data.datasets[0].data = S.pts;
+    chart.options.scales.x.max = Math.max(1000, Math.pow(10, Math.ceil(Math.log10(Math.max(n, 1)))));
+    chart.update();
+    if (S.model === 'coin' && n) $('#stripNote').textContent = `지금까지 같은 면이 가장 길게 연속으로 나온 것: ${S.best}번`;
+    if (S.k100 !== null && S.pred !== null && !S.predDone) {
+      S.predDone = true;
+      const d = Math.abs(S.k100 - S.pred);
+      $('#predShow').innerHTML = `<b class="big">🎯 예측 ${S.pred}번 → 실제 처음 100번 중 ${S.k100}번</b> (차이 ${d}번)<br>${m.range}`;
+      Mission.done(0);
+    }
+    if (n >= 1000) Mission.done(1);
+    document.querySelectorAll('[data-n]').forEach(b => b.disabled = S.pred === null || n >= MAXN);
+  }
+  let busy = false;
+  async function toss(k) {
+    if (busy) return; busy = true;
+    document.querySelectorAll('[data-n],#reset,#model button').forEach(b => b.disabled = true);
+    const res = [];
+    for (let i = 0; i < k && S.n < MAXN; i++) res.push(one());
+    const last = res.slice(-10);
+    $('#strip').innerHTML = last.map(f => `<div class="tok ${f === 0 ? 'hit' : 'miss'} ${S.model === 'dice' ? 'dice' : ''} ${k === 10 ? 'flip' : ''}">${m.faces[f]}</div>`).join('');
+    if (k > 10) $('#strip').insertAdjacentHTML('afterbegin', '<div class="hint" style="width:100%;text-align:center">마지막 10번</div>');
+    if (k === 10) await new Promise(r => setTimeout(r, 650));
+    show();
+    document.querySelectorAll('#reset,#model button').forEach(b => b.disabled = false);
+    busy = false; show();
+  }
+
+  $('#pred').oninput = e => $('#predVal').textContent = e.target.value;
+  $('#predOk').onclick = () => {
+    S.pred = +$('#pred').value;
+    $('#predict').style.display = 'none';
+    $('#predShow').style.display = '';
+    $('#predShow').innerHTML = `내 예측: 100번 중 <b>${m.k} ${S.pred}번</b>. 이제 던져 보세요! (100번이 되면 결과와 비교해 줘요)`;
+    show();
+  };
+  document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => toss(+b.dataset.n));
+  $('#reset').onclick = () => reset();
+  document.querySelectorAll('#model button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#model button').forEach(x => x.classList.toggle('on', x === b));
+    reset(b.dataset.m);
+  });
+
+  // OX 질문
+  const FB = [
+    { ok: '정답! 동전은 앞에 무엇이 나왔는지 기억하지 못해요. 다음에 뒷면이 나올 확률은 여전히 <b>1/2</b>이에요. (이렇게 착각하는 것을 ‘도박사의 오류’라고 해요.)',
+      no: '아쉬워요! 동전은 앞에 무엇이 나왔는지 기억하지 못해요. 5번 연속 앞면이 나와도 다음에 뒷면이 나올 확률은 여전히 <b>1/2</b>이에요. 1000번 던져 보면 연속은 생각보다 자주 나와요.' },
+    { ok: '정답! 위 표에서 <b>횟수의 차이</b>는 오히려 커지기도 하지만, <b>상대도수와 확률의 차이</b>는 0에 가까워져요. 큰 수의 법칙은 ‘비율’에 대한 이야기예요.',
+      no: '아쉬워요! 1000번, 10000번 던지며 위 표를 보세요. <b>횟수의 차이</b>는 오히려 커지기도 하지만, <b>상대도수와 확률의 차이</b>는 0에 가까워져요. 큰 수의 법칙은 ‘비율’에 대한 이야기예요.' },
+  ];
+  document.querySelectorAll('#quiz .q').forEach((q, i) => {
+    q.querySelectorAll('.ox button').forEach(b => b.onclick = () => {
+      const ok = b.textContent === q.dataset.a, fb = q.querySelector('.fb');
+      fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = FB[i][ok ? 'ok' : 'no'];
+      q.dataset.done = 1;
+      if (document.querySelectorAll('#quiz .q[data-done]').length === 2) Mission.done(2);
+    });
+  });
+
+  reset('coin');
+})();
+
+/* ===================== 2. 주사위 합 게임 ===================== */
+(() => {
+  const $ = s => document.querySelector(s);
+  const CH = 6, ROLLS = 6, WAYS = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+  let G, mode = '2p';
+  const board = $('#board');
+  board.innerHTML = Array.from({ length: 11 }, (_, i) => {
+    const s = i + 2;
+    return `<div class="col" data-s="${s}">
+      <div class="chips"><div class="exp" style="height:${(ROLLS * WAYS[s] / 36) * 21}px"></div></div>
+      <div class="num">${s}</div><div class="ways">${WAYS[s]}/36</div>
+      <div class="adj"><button data-a="1">+</button><button data-a="-1">−</button></div></div>`;
+  }).join('');
+  // 36가지 표
+  let t = '<div class="h">+</div>' + [1,2,3,4,5,6].map(b => `<div class="h">${b}</div>`).join('');
+  for (let a = 1; a <= 6; a++) { t += `<div class="h">${a}</div>`; for (let b = 1; b <= 6; b++) t += `<div class="${a + b === 7 ? 's7' : 'c'}">${a + b}</div>`; }
+  $('#g36').innerHTML = t;
+
+  function name(p) { return mode === 'cpu' && p === 1 ? '컴퓨터' : '플레이어 ' + (p + 1); }
+  function init() {
+    G = { pick: [{}, {}], used: [{}, {}], sc: [0, 0], turn: 0, phase: 'pick', rolls: [] };
+    for (let s = 2; s <= 12; s++) for (const p of [0, 1]) { G.pick[p][s] = 0; G.used[p][s] = 0; }
+    $('#n0').textContent = name(0); $('#n1').textContent = name(1);
+    $('#sc0').textContent = 0; $('#sc1').textContent = 0;
+    $('#gRoll').style.display = 'none'; $('#gOk').style.display = '';
+    $('#d1').style.display = $('#d2').style.display = 'none';
+    $('#hist').textContent = ''; $('#gLearn').style.display = 'none';
+    board.classList.remove('showexp');
+    draw();
+  }
+  const total = p => Object.values(G.pick[p]).reduce((a, b) => a + b, 0);
+  function draw() {
+    const p = G.turn;
+    board.querySelectorAll('.col').forEach(col => {
+      const s = +col.dataset.s, box = col.querySelector('.chips'), exp = box.querySelector('.exp');
+      box.innerHTML = ''; box.appendChild(exp);
+      for (const q of [0, 1]) {
+        if (G.phase === 'pick' && q !== p) {
+          // 상대 칩은 비밀
+          if (q === 0 && p === 1) for (let i = 0; i < G.pick[0][s]; i++) box.insertAdjacentHTML('beforeend', '<div class="chip secret"></div>');
+          continue;
+        }
+        for (let i = 0; i < G.pick[q][s]; i++) box.insertAdjacentHTML('beforeend', `<div class="chip p${q} ${i < G.used[q][s] ? 'used' : ''}"></div>`);
+      }
+      col.querySelector('.adj').style.visibility = G.phase === 'pick' ? 'visible' : 'hidden';
+      if (G.phase === 'pick') col.querySelectorAll('.adj button').forEach(b => {
+        b.className = 'p' + p;
+        b.disabled = b.dataset.a === '1' ? total(p) >= CH : G.pick[p][s] <= 0;
+      });
+    });
+    if (G.phase === 'pick') {
+      $('#gOk').disabled = total(p) !== CH;
+      $('#gOk').textContent = `선택 완료 (${total(p)}/${CH})`;
+      $('#gOk').className = 'big';
+      $('#gOk').style.background = p ? 'var(--blue)' : 'var(--red)';
+      $('#msg').innerHTML = `${p ? '🔵' : '🔴'} ${name(p)}, 칩 ${CH}개를 놓으세요.` + (p === 1 ? ' <span class="hint">(상대 칩은 회색으로 가려져 있어요)</span>' : '');
+    }
+  }
+  board.addEventListener('click', e => {
+    const b = e.target.closest('.adj button'); if (!b || G.phase !== 'pick') return;
+    const s = +b.closest('.col').dataset.s, p = G.turn, a = +b.dataset.a;
+    if (a > 0 && total(p) < CH) G.pick[p][s]++;
+    if (a < 0 && G.pick[p][s] > 0) G.pick[p][s]--;
+    draw();
+  });
+  $('#gOk').onclick = () => {
+    if (G.turn === 0) {
+      G.turn = 1;
+      if (mode === 'cpu') {
+        for (let i = 0; i < CH; i++) G.pick[1][2 + Math.floor(Math.random() * 11)]++;
+        return startRoll('🤖 컴퓨터는 2~12 중에서 아무 데나 골랐어요. 누가 이길까요?');
+      }
+      draw();
+    } else startRoll('주사위를 굴리세요!');
+  };
+  function startRoll(t) {
+    G.phase = 'roll'; G.turn = -1;
+    $('#gOk').style.display = 'none'; $('#gRoll').style.display = '';
+    draw(); $('#msg').innerHTML = t + ` <span class="hint">(${ROLLS}번 중 0번)</span>`;
+  }
+  $('#gRoll').onclick = () => {
+    if (G.phase !== 'roll') return;
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), s = a + b;
+    G.rolls.push(s);
+    for (const [img, v] of [[$('#d1'), a], [$('#d2'), b]]) {
+      img.src = `pig game/dice-${v}.png`; img.style.display = '';
+      img.classList.remove('roll'); void img.offsetWidth; img.classList.add('roll');
+    }
+    const got = [];
+    for (const p of [0, 1]) if (G.used[p][s] < G.pick[p][s]) { G.used[p][s]++; G.sc[p]++; got.push(name(p)); }
+    $('#sc0').textContent = G.sc[0]; $('#sc1').textContent = G.sc[1];
+    board.querySelectorAll('.col').forEach(c => c.classList.toggle('lit', +c.dataset.s === s));
+    $('#hist').textContent = '나온 합: ' + G.rolls.join(', ');
+    draw();
+    $('#msg').innerHTML = `${a} + ${b} = <b>${s}</b> → ${got.length ? got.join(', ') + ' +1점!' : '아무도 점수 없음'} <span class="hint">(${ROLLS}번 중 ${G.rolls.length}번)</span>`;
+    if (G.rolls.length >= ROLLS) end();
+  };
+  function end() {
+    G.phase = 'end'; $('#gRoll').style.display = 'none';
+    const [x, y] = G.sc;
+    const w = x > y ? `🔴 ${name(0)} 승리!` : y > x ? `🔵 ${name(1)} 승리!` : '무승부!';
+    $('#msg').innerHTML = `게임 끝! ${w} (${x} : ${y}) <span class="hint">아래에서 이유를 확인해요 👇</span>`;
+    board.classList.add('showexp');
+    $('#gLearn').style.display = '';
+    if (x !== y && !(mode === 'cpu' && y > x) && window.BOOTH) BOOTH.confetti(120);
+    Mission.done(3);
+  }
+  $('#gNew').onclick = init;
+  document.querySelectorAll('#mode button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b));
+    mode = b.dataset.mode; init();
+  });
+  init();
+})();
+
+/* 탭 */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === b.dataset.tab));
+});
+</script>
+
+<!-- 부스용: 미션은 해내면 자동으로 ✓ (손으로 누를 수 없음) -->
+<script>
+window.BOOTH_MISSIONS = { title: '확률 체험 미션', open: false, items: [
+  '동전을 던지기 전에 <b>100번 중 몇 번</b> 나올지 예측하고, 100번까지 던져 확인해요.',
+  '<b>1000번 이상</b> 던져 보세요. 빨간 그래프가 어디로 모이나요?',
+  '<b>⭕❌ 생각해 보기</b> 두 문제에 답해요.',
+  '<b>🎲 주사위 합 게임</b>을 한 판 끝까지 해요.',
+]};
+window.Mission = {
+  done(i) {
+    const li = document.querySelectorAll('.booth-mis li')[i];
+    if (!li || li.classList.contains('done')) return;
+    li.click();   // booth.js가 ✓ 표시하고 2개가 되면 도장을 줌
+    const n = document.querySelectorAll('.booth-mis li.done').length;
+    if (n < 2 && window.BOOTH) BOOTH.toast(`✅ 미션 ${i + 1} 완료!<br><small>미션 2개를 하면 🏅 도장!</small>`, 2200);
+  }
+};
+</script>
+<style>.booth-mis li{pointer-events:none}</style>
 <script src="../../booth.js" data-id="probability" data-home="../../index.html#hands" data-pos="side"></script>
+<script>
+  // 미션 카드 안내문을 '자동 체크'에 맞게
+  addEventListener('load', () => { const s = document.querySelector('.booth-mis small'); if (s) s.innerHTML = '미션을 해내면 <b>자동으로 ✓</b> 표시가 돼요. <b>2개 이상 하면 🏅 도장!</b>'; });
+</script>
 </body>
 </html>
