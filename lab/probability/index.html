@@ -20,12 +20,14 @@
   .panel.on{display:block}
   .card{background:#fafbfe;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
   .card h3{margin:0 0 8px;font-size:19px;font-weight:900}
-  button.big{font-weight:800;font-size:18px;font-family:inherit;min-height:52px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  button.big{font-weight:800;font-size:19px;font-family:inherit;min-height:56px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  /* 주 행동 단추: 가로 꽉 차게 */
+  button.big.primary{display:block;width:100%;min-height:64px;font-size:22px}
   button.big:disabled{background:#c9ced8;box-shadow:none;cursor:not-allowed}
   button.ghost{background:#fff;color:var(--ink);border:2px solid #cfd4de;box-shadow:none}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .row.top{justify-content:space-between;flex-wrap:nowrap}
-  .seg{display:inline-flex;background:#e8ebf2;border-radius:14px;padding:4px}
+  .seg{display:inline-flex;gap:8px;background:#e8ebf2;border-radius:14px;padding:4px}
   .seg button{font-weight:800;font-size:17px;font-family:inherit;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;color:#555;min-height:46px}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .hint{color:var(--sub);font-size:15px}
@@ -83,8 +85,8 @@
   .chip.secret{background:#9aa3b5}
   .exp{position:absolute;left:4px;right:4px;bottom:0;background:rgba(46,139,87,.18);border-top:3px solid var(--green);border-radius:4px;display:none;height:calc(var(--e) * 21px)}
   .showexp .exp{display:block}
-  .adj{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-  .adj button{width:100%;max-width:44px;height:40px;border-radius:10px;border:0;font-weight:900;font-size:22px;font-family:inherit;color:#fff;cursor:pointer}
+  .adj{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px;width:100%}
+  .adj button{width:100%;max-width:52px;height:48px;border-radius:10px;border:0;font-weight:900;font-size:22px;font-family:inherit;color:#fff;cursor:pointer}
   .adj button.p0{background:var(--red)} .adj button.p1{background:var(--blue)}
   .adj button:disabled{background:#c9ced8}
   .ways{font-size:12px;color:var(--sub);margin-top:2px;visibility:hidden}
@@ -104,7 +106,6 @@
     header,nav,main{padding-left:48px;padding-right:48px}
     .stats{grid-template-columns:repeat(2,1fr)}
     .chip{width:22px}
-    .adj button{width:100%;max-width:40px}
     .board{gap:3px}
     .col .num{font-size:17px}
   }
@@ -119,12 +120,14 @@
     nav .lg{display:none}
     .panel{padding:14px 12px 18px}
     .seg button{padding:8px 12px;font-size:16px;min-height:44px}
-    button.big{font-size:16px;min-height:48px;padding:8px 12px}
+    button.big{font-size:17px;min-height:48px;padding:8px 12px}
+    button.big.primary{min-height:56px;font-size:19px}
     .card{padding:12px}
     .card h3{font-size:18px}
     #predVal{font-size:30px;min-width:56px}
     .throws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .throws button.big{padding:8px 4px;font-size:15px;line-height:1.25}
+    .throws button.big{padding:6px 4px;font-size:17px;line-height:1.2}
+    .throws .w{display:block;font-size:15px}
     #strip{gap:4px;min-height:34px;flex-wrap:nowrap}
     #strip .hint{display:none}
     .tok{width:30px;height:30px;font-size:14px;flex:none}
@@ -150,7 +153,7 @@
     .chips{order:0;flex:1;height:30px;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px}
     .chip{width:22px;height:22px;border-radius:50%}
     .exp{top:2px;bottom:2px;left:0;right:auto;height:auto;width:calc(var(--e) * 26px);border-top:0;border-right:3px solid var(--green)}
-    .adj{order:1;flex-direction:row-reverse;margin:0;gap:6px}
+    .adj{order:1;flex-direction:row-reverse;margin:0;gap:8px;width:auto}
     .adj button{width:44px;max-width:none;height:44px}
     .dicebox img{width:58px;height:58px}
     .grid36{grid-template-columns:repeat(7,minmax(0,1fr));max-width:300px;margin:8px auto}
@@ -187,16 +190,16 @@
       <span id="predVal">50</span><span>번</span>
     </div>
     <div class="row" style="margin-top:6px">
-      <button class="big" id="predOk">이렇게 예측!</button>
+      <button class="big primary" id="predOk">이렇게 예측!</button>
       <span class="hint">예측하면 던지기 단추가 켜져요.</span>
     </div>
   </div>
   <div class="banner" id="predShow" style="display:none"></div>
 
   <div class="row throws" style="justify-content:center;margin-top:14px">
-    <button class="big" data-n="10" disabled>10번 던지기</button>
-    <button class="big" data-n="100" disabled>100번 던지기</button>
-    <button class="big" data-n="1000" disabled>1000번 던지기</button>
+    <button class="big" data-n="10" disabled>10번<span class="w"> 던지기</span></button>
+    <button class="big" data-n="100" disabled>100번<span class="w"> 던지기</span></button>
+    <button class="big" data-n="1000" disabled>1000번<span class="w"> 던지기</span></button>
   </div>
   <div id="strip"></div>
   <div class="hint" id="stripNote" style="text-align:center"></div>
@@ -253,8 +256,8 @@
   <div id="msg"></div>
   <div class="board" id="board"></div>
   <div class="row" style="justify-content:center;margin-top:12px">
-    <button class="big" id="gOk" disabled>선택 완료 (0/6)</button>
-    <button class="big" id="gRoll" style="display:none">🎲 주사위 굴리기</button>
+    <button class="big primary" id="gOk" disabled>선택 완료 (0/6)</button>
+    <button class="big primary" id="gRoll" style="display:none">🎲 주사위 굴리기</button>
   </div>
   <div class="dicebox"><img id="d1" alt="" style="display:none"><img id="d2" alt="" style="display:none"></div>
   <div id="hist"></div>
@@ -447,7 +450,7 @@
     if (G.phase === 'pick') {
       $('#gOk').disabled = total(p) !== CH;
       $('#gOk').textContent = `선택 완료 (${total(p)}/${CH})`;
-      $('#gOk').className = 'big';
+      $('#gOk').className = 'big primary';
       $('#gOk').style.background = p ? 'var(--blue)' : 'var(--red)';
       $('#msg').innerHTML = `${p ? '🔵' : '🔴'} ${name(p)}, 칩 ${CH}개를 놓으세요.` + (p === 1 ? ' <span class="hint">(상대 칩은 회색으로 가려져 있어요)</span>' : '');
     }
