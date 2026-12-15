@@ -86,14 +86,22 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .cand button{background:#0b1f14;color:var(--chalk);border:2px solid var(--line);font-weight:400}
 .cand button.x{background:#18241e;color:#4f5d55;text-decoration:line-through}
 .cand button.o{border-color:var(--yellow);color:var(--yellow)}
-.choice.three{grid-template-columns:repeat(3,1fr)}
-.choice button .ways{display:inline-block;margin-top:6px;font-weight:700;font-size:15px;color:var(--yellow);opacity:1}
+.choice.three{grid-template-columns:1fr}
+.choice.three button > span:last-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#lvBox button{padding:12px 16px}#lvBox button b{font-size:25px}
+.choice button .ways{font-weight:700;color:var(--yellow)}
+.choice.three button{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:72px}
+.choice.three button .em{font-size:30px;flex:none}
+.choice.three button b{font-size:23px}
+.choice.three button small{font-size:15px}
+.memo-keys button{min-height:48px}
+.cand button{min-height:48px}
 .cpu-lv{margin-top:12px;display:none}.cpu-lv.on{display:block}
 .cpu-lv .choice button{padding:10px 14px}.cpu-lv .choice button b{font-size:22px}
 /* 숫자 메모판 */
 .memo{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .memo-t{font-size:15px;opacity:.85;margin-bottom:8px;text-align:center}
-.memo-keys{display:grid;gap:6px}
+.memo-keys{display:grid;gap:8px}
 .memo-keys button{font-family:"Black Han Sans";font-weight:400;font-size:22px;padding:8px 0;background:#0b1f14;color:var(--chalk);border:2px solid var(--line);border-radius:10px;position:relative}
 .memo-keys button.x{background:#18241e;color:#4f5d55;text-decoration:line-through}
 .memo-keys button.o{border-color:var(--yellow);color:var(--yellow);background:#1c3a28}
@@ -121,10 +129,21 @@ button{touch-action:manipulation}
   .choice{gap:8px}
   .choice button{padding:12px}
   .choice button b{font-size:21px}
-  .choice button small{font-size:13px}
-  .choice.three button{text-align:center;padding:10px 4px}
-  .choice.three button b{font-size:17px;line-height:1.35}
-  .choice.three button b .em{display:block;font-size:28px}
+  .choice button small{font-size:15px;line-height:1.35}
+  #lvBox button{padding:6px 12px}#lvBox button b{font-size:20px;line-height:1.3}
+  #lvBox button small{font-size:15px!important;display:block}
+  #lvBox .dot{display:none}#lvBox .ways{display:block}
+  .choice.three{grid-template-columns:1fr}
+  .choice.three button{min-height:56px;padding:8px 14px;gap:12px}
+  .choice.three button .em{font-size:26px}
+  .choice.three button > span:last-child{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .choice.three button b{font-size:19px}
+  .choice.three button small{font-size:15px}
+  .choice small{font-size:15px}
+  .cpu-lv .choice button{min-height:48px}
+  #sSetup .btn-y.btn-full{min-height:56px;font-size:21px!important}
+  .kp-actions button{min-height:52px}
+  .kp-actions .btn-y{font-size:19px}
   .cpu-lv .choice button{padding:9px 10px}.cpu-lv .choice button b{font-size:17px}
   .legend{font-size:14px;gap:8px 12px}
   .legend .h{width:22px;height:22px}
@@ -136,8 +155,9 @@ button{touch-action:manipulation}
   .kp-actions{gap:8px}
   .memo{margin-top:12px;padding-top:10px}
   .memo-t{font-size:13px;margin-bottom:6px}
-  .memo-keys{gap:4px}
-  .memo-keys button{font-size:18px;padding:7px 0;border-radius:8px}
+  .memo-keys{gap:8px}
+  .memo-keys.many{grid-template-columns:repeat(5,1fr)!important}
+  .memo-keys button{font-size:18px;padding:7px 0;border-radius:8px;min-height:44px}
   /* 기록·결과 타일 */
   .tile{width:38px;height:44px;font-size:26px;border-radius:8px}
   .tile .ic{width:10px;height:10px;top:2px;right:2px}
@@ -167,7 +187,7 @@ button{touch-action:manipulation}
   .handoff{font-size:60px}
   .overlay .booth-learn{font-size:15px;padding:10px 12px;line-height:1.5}
   .overlay .row{gap:8px}
-  .cand{gap:3px}.cand>*{font-size:16px;padding:7px 0}
+  .cand{gap:6px}.cand>*{font-size:16px;padding:7px 0}.cand button{min-height:44px}
 }
 </style>
 </head>
@@ -182,14 +202,14 @@ button{touch-action:manipulation}
     <div class="card">
       <h2>누구와 할까요?</h2>
       <div class="choice three" id="modeBox">
-        <button data-mode="cpu" class="sel"><b><span class="em">🤖</span> 컴퓨터와</b><small>컴퓨터와 누가 먼저 맞히나</small></button>
-        <button data-mode="pvp"><b><span class="em">👥</span> 두 사람</b><small>패드 하나로 번갈아 해요</small></button>
-        <button data-mode="solo"><b><span class="em">🧩</span> 혼자 퍼즐</b><small>몇 번 만에 맞힐까?</small></button>
+        <button data-mode="cpu" class="sel"><span class="em">🤖</span><span><b>컴퓨터와</b><small>누가 먼저 맞히나 대결</small></span></button>
+        <button data-mode="pvp"><span class="em">👥</span><span><b>두 사람</b><small>패드 하나로 번갈아</small></span></button>
+        <button data-mode="solo"><span class="em">🧩</span><span><b>혼자 퍼즐</b><small>몇 번 만에 맞힐까?</small></span></button>
       </div>
       <div class="cpu-lv on" id="cpuLvWrap">
         <div class="choice" id="cpuLvBox">
-          <button data-cpu="weak" class="sel"><b>🐣 연습 컴퓨터</b><small>가끔 힌트를 깜빡해요</small></button>
-          <button data-cpu="strong"><b>🦉 똑똑한 컴퓨터</b><small>힌트를 모두 기억해요</small></button>
+          <button data-cpu="weak" class="sel"><b>🐣 연습 컴퓨터</b><small>힌트를 가끔 깜빡</small></button>
+          <button data-cpu="strong"><b>🦉 똑똑한 컴퓨터</b><small>힌트를 다 기억</small></button>
         </div>
       </div>
     </div>
@@ -329,7 +349,7 @@ function waysExpr(lv){ const n=lv.max-lv.min+1; return Array.from({length:lv.len
 let MODE='cpu', CPU='weak', LV=LEVELS.easy;
 $('modeBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; MODE=b.dataset.mode; [...$('modeBox').children].forEach(x=>x.classList.toggle('sel',x===b)); $('cpuLvWrap').classList.toggle('on', MODE==='cpu'); };
 $('cpuLvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; CPU=b.dataset.cpu; [...$('cpuLvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); };
-$('lvBox').innerHTML=Object.values(LEVELS).map(l=>`<button data-lv="${l.key}" class="${l.key==='easy'?'sel':''}"><b>${l.name}</b><small>${l.desc}</small><br><span class="ways">${totalWays(l)}가지</span></button>`).join('');
+$('lvBox').innerHTML=Object.values(LEVELS).map(l=>`<button data-lv="${l.key}" class="${l.key==='easy'?'sel':''}"><b>${l.name}</b><small>${l.desc}<span class="dot"> · </span><span class="ways">${totalWays(l)}가지</span></small></button>`).join('');
 $('lvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; LV=LEVELS[b.dataset.lv]; [...$('lvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); renderLegend(); };
 function renderLegend(){
   $('legend').innerHTML=legendHTML(LV);
@@ -373,7 +393,7 @@ function renderMemo(){
   const box=$('memo'); if(!G||G.over){ box.innerHTML=''; return; }
   const p=memoOwner(), st=G.memo[p], ds=digitsOf(G.lv);
   box.innerHTML=`<div class="memo-t">🗒️ ${G.mode==='pvp'?`<span class="pname p${p}">${G.names[p]}</span>의 `:''}숫자 메모 · 누를 때마다 <b>✕ 없음</b> → <b>○ 있음</b> → 원래대로</div>
-    <div class="memo-keys" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d=>`<button data-d="${d}" class="${['','x','o'][st[d]||0]}">${d}</button>`).join('')}</div>`;
+    <div class="memo-keys${ds.length>6?' many':''}" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d=>`<button data-d="${d}" class="${['','x','o'][st[d]||0]}">${d}</button>`).join('')}</div>`;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; st[d]=((st[d]||0)+1)%3; b.className=['','x','o'][st[d]]; if(pad) pad.refresh(); });
 }
 
