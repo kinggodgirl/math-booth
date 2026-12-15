@@ -224,7 +224,7 @@ window.BOOTH = (function(){
       clearTimeout(t1); clearTimeout(t2); ov.classList.remove('on');
       t1 = setTimeout(()=>{ ov.classList.add('on'); t2 = setTimeout(()=>{ BOOTH.reset(); location.href = home; }, 10000); }, IDLE_MIN*60000);   // 손님이 떠났으면 도장도 지움
     }
-    ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e, arm, {passive:true, capture:true}));
+    ['pointerdown','keydown','wheel','touchstart','booth-active'].forEach(e=>addEventListener(e, arm, {passive:true, capture:true}));   // booth-active: 친구와 대결(room.js)에서 상대가 움직일 때
     ov.querySelector('button').addEventListener('click', arm);
     arm();
   }
