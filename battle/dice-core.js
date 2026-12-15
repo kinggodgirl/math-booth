@@ -255,7 +255,8 @@ DC.fitRows = (c,R,st) => { c=c.slice(); const o=DC.outs(st), mid=o.indexOf(st===
   const order=o.map((v,i)=>i).filter(i=>st!==2||o[i]>=2).sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid));
   for(let k=0;extra>0&&k<1000;k++){ const i=order[k%order.length]; if(c[i]<R){ c[i]++; extra--; } }
   return c; };
-DC.stratPics = (st,n,sel,onclick) => `<div class="spics">${DC.STRATS.map(x=>{ const c=DC.stratChips(x.id,st,n);
+DC.stratPics = (st,n,sel,onclick) => `<div class="spics">${DC.STRATS.filter(x=>!(st===1&&x.id==='flat2')).map(x=>{   // 1단계에서 '평평 응용'은 '중앙 몰림'과 모양이 같아서 뺌
+ const c=DC.stratChips(x.id,st,n);
   return `<div class="spic ${sel===x.id?'sel':''}" ${onclick?`onclick="${onclick}('${x.id}')"`:''} title="${x.d}"><b>${x.name}</b><div class="board-mini">${DC.boardHTML(st,c,null,{max:Math.max(...c,1),step:1})}</div></div>`; }).join('')}</div>`;
 DC.css += `
 .spics{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
