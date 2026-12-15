@@ -26,7 +26,20 @@
   .eyebrow{font-weight:700;letter-spacing:.08em;color:var(--muted);font-size:18px;margin:0 0 8px}
   h1{font-size:clamp(40px,6vw,64px);font-weight:900;margin:0 0 12px;line-height:1.15}
   .lead{font-size:22px;color:var(--muted);margin:0 0 40px}
-  .doors{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1;max-height:560px}
+  #home{justify-content:flex-start}
+  .door{box-shadow:0 6px 0 rgba(0,0,0,.15)}
+  .door .go{display:inline-flex;align-items:center;min-height:52px;padding:0 22px!important;margin-top:auto;border-radius:999px;background:rgba(255,255,255,.22)}
+  /* 대기 화면: 아무도 만지지 않으면 지나가는 손님을 부름 */
+  .attract{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
+    background:linear-gradient(135deg,var(--battle),#b8432a 45%,var(--hands));overflow:hidden;cursor:pointer}
+  .attract.on{display:flex}
+  .attract h2{font-size:clamp(44px,8vw,88px);font-weight:900;margin:0 0 12px;position:relative;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+  .attract p{font-size:clamp(20px,3vw,30px);margin:0 0 36px;position:relative;opacity:.95}
+  .attract .tap{position:relative;font-size:clamp(24px,3.4vw,34px);font-weight:900;background:#ffd23f;color:#1d1d1f;padding:18px 40px;border-radius:999px;animation:pulse 1.4s infinite}
+  .attract .fl{position:absolute;font-size:clamp(36px,6vw,70px);opacity:.28;animation:float 9s linear infinite}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  @keyframes float{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
   .door{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:36px 32px;border-radius:28px;min-height:300px;transition:transform .12s}
   .door:active{transform:scale(.98)}
   .door .emoji{font-size:64px;line-height:1;margin-bottom:20px}
@@ -37,8 +50,10 @@
   .door.hands{background:var(--hands);color:#fff}
 
   /* 목록 화면 */
-  .top{display:flex;align-items:center;gap:16px;margin-bottom:28px}
-  .back{font-size:20px;font-weight:700;padding:14px 22px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+  .top{display:flex;align-items:center;gap:16px;margin-bottom:24px;position:sticky;top:8px;z-index:5;padding:12px 16px;border-radius:22px;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+  #battle .top{background:var(--battle)} #hands .top{background:var(--hands)}
+  .top .sub{color:#fff!important;opacity:.92}
+  .back{font-size:18px;font-weight:800;padding:0 20px;min-height:48px;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;flex:none}
   .top h2{font-size:36px;font-weight:900;margin:0}
   .top .sub{font-size:19px;color:var(--muted);margin:4px 0 0}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
@@ -60,6 +75,7 @@
   .newguest{font-size:16px;color:var(--muted);padding:0 14px;min-height:48px;border:1.5px solid var(--line);border-radius:999px;background:#faf9f6}
   .stampbar .slots{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
   .stampbar .slot{width:52px;height:52px;border-radius:50%;border:3px dashed #d6d1c4;display:grid;place-items:center;font-size:26px;color:#c8c2b3}
+  .stampbar .slot:not(.on){filter:grayscale(1);opacity:.35}
   .stampbar .slot.on{border:3px solid #e0a800;background:#fff6d6;animation:pop .5s}
   @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
   .stampbar .goal{font-size:17px;color:#55555a}
@@ -83,7 +99,7 @@
     .door .go{padding-top:14px;font-size:18px}
     .top{flex-wrap:wrap;gap:10px;margin-bottom:16px}
     .top .back{padding:0 16px;min-height:48px;font-size:17px}
-    .top h2{font-size:26px}
+    .top h2{font-size:22px} .top{padding:8px 10px;gap:10px;border-radius:18px} .back{font-size:15px;padding:0 14px;min-height:44px}
     .top .sub{font-size:16px}
     .grid{grid-template-columns:1fr;gap:12px}
     .app{padding:16px;min-height:0;border-radius:18px;gap:8px}
@@ -128,6 +144,12 @@
     </button>
   </div>
 </section>
+
+<div class="attract" id="attract" aria-hidden="true">
+  <h2>손으로 해 보는 수학</h2>
+  <p>대결하고, 움직이고, 굴려 보며 수학을 찾아요!</p>
+  <div class="tap">👆 화면을 눌러 시작!</div>
+</div>
 
 <!-- 대결 체험 -->
 <section id="battle" class="page">
@@ -196,7 +218,7 @@ function renderStamps(){
   const all = [...APPS.battle, ...APPS.hands], n = all.filter(a => stamps[a.id]).length;
   document.querySelectorAll('.stampbar').forEach(box => {
     box.innerHTML = `<div class="sb-top"><b>🏅 내 체험 도장 ${n} / ${all.length}</b><button class="newguest" type="button">🔄 새 손님</button></div>
-      <div class="slots">${all.map(a => `<span class="slot ${stamps[a.id] ? 'on' : ''}" title="${a.title}">${stamps[a.id] ? a.icon : '·'}</span>`).join('')}</div>
+      <div class="slots">${all.map(a => `<span class="slot ${stamps[a.id] ? 'on' : ''}" title="${a.title}">${a.icon}</span>`).join('')}</div>
       <div class="goal">${n >= GOAL ? `🎉 도장 ${GOAL}개 달성! 부스 선생님께 이 화면을 보여 주세요.` : `체험을 끝내면 도장을 받아요. <b>${GOAL}개</b>를 모아 보세요!`}</div>`;
     box.querySelector('.newguest').onclick = () => { if (confirm('도장판을 비우고 새 손님으로 시작할까요?')) { localStorage.removeItem('mathBoothStamps'); loadStamps(); render(); } };
   });
@@ -234,6 +256,20 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) show(g.dataset.go);
 });
+
+/* 대기 화면: 처음 화면에서 45초 동안 아무도 안 만지면 */
+const ATTRACT_SEC = 45;
+(function(){
+  const ov = document.getElementById('attract');
+  const sym = ['⚾','🎲','📐','🍕','🧊','⚖️','🚪','🪙','＋','×','÷','π','x²','∠','%','√'];
+  sym.forEach((c,i)=>{ const s=document.createElement('span'); s.className='fl'; s.textContent=c;
+    s.style.left=(i*6.3+2)+'%'; s.style.animationDelay=(-i*0.57)+'s'; s.style.animationDuration=(7+(i%5))+'s'; ov.appendChild(s); });
+  let t;
+  const arm = () => { clearTimeout(t); t = setTimeout(()=>{ if (current === 'home') ov.classList.add('on'); }, ATTRACT_SEC*1000); };
+  ov.addEventListener('click', e => { e.stopPropagation(); ov.classList.remove('on'); arm(); });
+  ['pointerdown','keydown','touchstart'].forEach(ev => addEventListener(ev, arm, {passive:true, capture:true}));
+  arm();
+})();
 
 render();
 const h = location.hash.slice(1);
