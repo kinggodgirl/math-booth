@@ -439,6 +439,59 @@
       .modal-card { max-height: 86vh; overflow-y: auto; }
     }
 
+    /* ── 부스 공통 단추 크기 규칙 ──
+       누르는 것: 패드 48px·16px 이상 / 폰 44px·15px 이상, 일반 단추 56/48px·19/17px, 주 행동 64/56px·22/19px, 단추 사이 8px 이상
+       부스 단계(simple)에서는 저울 위 추·상자는 누르는 단추가 아니라 그림이다 (조작은 아래 단추로) */
+    .main-workspace.simple .scale-area .item { pointer-events: none; cursor: default; }
+    @media (min-width: 601px) {
+      .icon-btn { min-height: 48px; font-size: 16px; padding: 0 14px; }
+      .header-stats { gap: 8px; }
+      .stat-chip { font-size: 16px; }
+      .dock-btn, .dock-btn.tray-btn, .dock-btn.tray-btn.opt { min-height: 56px; font-size: 19px; padding: 8px 18px; }
+      .world-card { font-size: 16px; }
+      .floating-dock, .dock-section { gap: 8px; }
+      .num-chip { min-width: 56px; height: 56px; font-size: 19px; }
+      .clear-banner .dock-btn.d-green, .modal-actions .dock-btn.d-pos { min-height: 64px; font-size: 22px; padding: 10px 24px; }
+      .hint-btn { min-height: 48px; font-size: 16px; padding: 6px 14px; }
+      .hint-btn + .hint-btn { margin-left: 8px; }
+      .lv-strip { gap: 8px; }
+      .lv { width: 48px; height: 48px; font-size: 18px; }
+      .lv.chk { width: auto; padding: 2px 10px 0; font-size: 16px; }
+      .course-strip { gap: 8px; }
+      .course-strip span { font-size: 16px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; }
+      .world-card { min-height: 64px; }
+      .world-card .ws, .world-card .wgo { font-size: 16px; }
+      .menu-list { gap: 10px; }
+      .menu-small button { min-height: 48px; font-size: 16px; padding: 0 6px; }
+      .stage-pill { min-height: 48px; font-size: 17px; }
+      .badge-toast { font-size: 17px; padding: 12px 18px; }
+    }
+    @media (max-width: 600px) {
+      .icon-btn { min-height: 44px; font-size: 15px; padding: 0 10px; }
+      .stat-chip { font-size: 15px; }
+      .dock-btn, .dock-btn.tray-btn { min-height: 48px; font-size: 17px; padding: 8px 12px; }
+      .world-card { font-size: 15px; }
+      .floating-dock { gap: 8px; }
+      .dock-section { gap: 8px; }
+      .dock-label { font-size: 15px; }
+      .num-chip { min-width: 48px; height: 48px; font-size: 17px; }
+      .dock-section.opt-list { gap: 8px; }
+      .opt-list .dock-btn.opt { font-size: 17px; min-height: 52px; }
+      .clear-banner .dock-btn.d-green, .modal-actions .dock-btn.d-pos { min-height: 56px; font-size: 19px; padding: 8px 20px; }
+      .hint-btn { min-height: 44px; font-size: 15px; padding: 6px 12px; }
+      .hint-btn + .hint-btn { margin-left: 8px; }
+      .lv-strip { gap: 8px; }
+      .lv-strip .lv { min-width: 44px; height: 44px; font-size: 17px; }
+      .lv-strip .lv.chk { font-size: 15px; padding: 2px 8px 0; }
+      .course-strip { gap: 8px; }
+      .course-strip span.on { font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; }
+      .course-strip span:not(.on) { width: 32px; height: 32px; }
+      .course-strip span:not(.on)::before { font-size: 15px; }
+      .world-card .ws, .world-card .wgo { font-size: 15px; }
+      .menu-small button { min-height: 44px; font-size: 15px; padding: 0 6px; }
+      .badge-toast { font-size: 16px; }
+    }
+
     @keyframes itemDrop { 0% { transform: translateY(-22px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
     @keyframes floatBalloon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     @keyframes poofAnim { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
@@ -1852,8 +1905,8 @@
                 <button class="world-card course-card here" onClick=${() => startCourse(course != null ? course : 0)}>
                   <span class="wn">🎯</span>
                   <span class="wbody">
-                    <span class="wt">부스 코스 (5문제 · 3분)</span>
-                    <span class="ws">저울로 시작해서 마지막엔 저울 없이 식만으로!</span>
+                    <span class="wt">부스 코스</span>
+                    <span class="ws">5문제 · 3분. 마지막엔 저울 없이!</span>
                   </span>
                   <span class="wgo">${course != null ? `이어하기 ${course + 1}/${COURSE.length} ▶` : (store.badges.course ? '다시 하기' : '시작 ▶')}</span>
                 </button>
