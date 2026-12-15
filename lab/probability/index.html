@@ -6,29 +6,25 @@
 <title>확률 체험</title>
 <script src="chart.umd.js"></script>
 <style>
-  :root{--ink:#1d1d1f;--sub:#666;--bg:#f4f6fb;--card:#fff;--blue:#3a86ff;--red:#e4572e;--green:#2e8b57;--yellow:#ffd23f;--line:#e3e6ee}
+  :root{--ink:#1d1d1f;--sub:#4f4f55;--bg:#f4f6fb;--card:#fff;--blue:#3a86ff;--red:#e4572e;--green:#2e8b57;--yellow:#ffd23f;--line:#e3e6ee}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Noto Sans KR",system-ui,-apple-system,sans-serif;word-break:keep-all}
-  header{background:var(--ink);color:#fff;text-align:center;padding:14px 60px}
-  header h1{margin:0;font-size:24px;font-weight:900}
-  header p{margin:2px 0 0;opacity:.8;font-size:15px}
-  nav{display:flex;justify-content:center;gap:8px;margin:14px auto 0;max-width:900px;padding:0 60px}
+  nav{display:flex;justify-content:center;gap:8px;margin:14px auto 0;max-width:900px;padding:0 16px}
   nav button{flex:1;max-width:320px;font-weight:800;font-size:18px;font-family:inherit;padding:14px 10px;border-radius:16px 16px 0 0;border:0;background:#dfe3ec;color:#555;cursor:pointer}
   nav button.on{background:var(--card);color:var(--ink);box-shadow:0 -2px 8px rgba(0,0,0,.06)}
-  main{max-width:900px;margin:0 auto;padding:0 60px 40px}
+  main{max-width:900px;margin:0 auto;padding:0 16px 40px}
   .panel{display:none;background:var(--card);border-radius:0 0 20px 20px;padding:20px 22px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
   .panel.on{display:block}
   .card{background:#fafbfe;border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
   .card h3{margin:0 0 8px;font-size:19px;font-weight:900}
-  button.big{font-weight:800;font-size:19px;font-family:inherit;min-height:56px;padding:10px 18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-  /* 주 행동 단추: 가로 꽉 차게 */
-  button.big.primary{display:block;width:100%;min-height:64px;font-size:22px}
-  button.big:disabled{background:#c9ced8;box-shadow:none;cursor:not-allowed}
-  button.ghost{background:#fff;color:var(--ink);border:2px solid #cfd4de;box-shadow:none}
+  /* 단추 모양은 booth.js 공통(.booth-btn) — 여기서는 배치만 */
+  .booth-btn.throw{background:var(--booth-accent);border-color:var(--booth-accent);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .booth-btn.throw:disabled{background:#e9e7e1;border-color:#d6d2c7;color:#4f4f55;box-shadow:none;opacity:1}
+  #lockHint{text-align:center;font-weight:800;color:var(--booth-accent);margin-top:8px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .row.top{justify-content:space-between;flex-wrap:nowrap}
   .seg{display:inline-flex;gap:8px;background:#e8ebf2;border-radius:14px;padding:4px}
-  .seg button{font-weight:800;font-size:17px;font-family:inherit;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;color:#555;min-height:46px}
+  .seg button{font-weight:800;font-size:17px;font-family:inherit;border:0;background:none;padding:10px 16px;border-radius:11px;cursor:pointer;color:#4f4f55;min-height:48px}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
   .hint{color:var(--sub);font-size:15px}
 
@@ -103,7 +99,6 @@
   .grid36 .c{background:#eef0f5}
 
   @media (max-width:820px){
-    header,nav,main{padding-left:48px;padding-right:48px}
     .stats{grid-template-columns:repeat(2,1fr)}
     .chip{width:22px}
     .board{gap:3px}
@@ -112,21 +107,18 @@
   /* ===== 폰 (세로 600px 이하) ===== */
   @media (max-width:600px){
     body{font-size:16px}
-    header{padding:10px 12px}
-    header h1{font-size:21px} header p{font-size:14px}
     nav,main{padding-left:10px;padding-right:10px}
     nav{margin-top:10px;gap:6px}
     nav button{font-size:17px;padding:12px 6px}
     nav .lg{display:none}
     .panel{padding:14px 12px 18px}
-    .seg button{padding:8px 12px;font-size:16px;min-height:44px}
-    button.big{font-size:17px;min-height:48px;padding:8px 12px}
-    button.big.primary{min-height:56px;font-size:19px}
+    .seg button{padding:8px 10px;font-size:16px;min-height:44px;white-space:nowrap}
+    .row.top .booth-btn{padding:0 12px;white-space:nowrap}
     .card{padding:12px}
     .card h3{font-size:18px}
     #predVal{font-size:30px;min-width:56px}
     .throws{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .throws button.big{padding:6px 4px;font-size:17px;line-height:1.2}
+    .throws .booth-btn{flex-direction:column;gap:0;padding:4px;line-height:1.2}
     .throws .w{display:block;font-size:15px}
     #strip{gap:4px;min-height:34px;flex-wrap:nowrap}
     #strip .hint{display:none}
@@ -145,7 +137,7 @@
     .who .pl{font-size:15px;padding:5px 10px}
     .score{font-size:19px}
     #msg{font-size:17px}
-    .board{grid-template-columns:1fr;gap:5px;padding-right:44px}  /* 오른쪽 아래 🎯 단추와 +단추가 겹치지 않게 */
+    .board{grid-template-columns:1fr;gap:5px}
     .col{flex-direction:row;padding:4px 6px;gap:8px;min-height:52px}
     .col .num{order:-2;width:30px;text-align:center;font-size:20px;flex:none}
     .ways{order:-1;width:34px;flex:none;font-size:12px;margin:0;display:none}
@@ -163,10 +155,7 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>🪙 확률 체험</h1>
-  <p>많이 던질수록 결과는 어떻게 될까요?</p>
-</header>
+<header class="booth-head"><span class="ico">🪙</span><h1>확률 체험<small>많이 던질수록 결과는 어떻게 될까요?</small></h1></header>
 <nav>
   <button class="on" data-tab="toss">🪙 <span class="lg">동전·주사위 </span>던지기</button>
   <button data-tab="sum">🎲 <span class="lg">주사위 </span>합 게임</button>
@@ -179,7 +168,7 @@
       <button class="on" data-m="coin">🪙 동전</button>
       <button data-m="dice">🎲 주사위</button>
     </div>
-    <button class="big ghost" id="reset">↺ 처음부터</button>
+    <button class="booth-btn ghost" id="reset">↺ 처음부터</button>
   </div>
 
   <div class="card" id="predict">
@@ -190,17 +179,18 @@
       <span id="predVal">50</span><span>번</span>
     </div>
     <div class="row" style="margin-top:6px">
-      <button class="big primary" id="predOk">이렇게 예측!</button>
-      <span class="hint">예측하면 던지기 단추가 켜져요.</span>
+      <button class="booth-btn primary" id="predOk">이렇게 예측!</button>
+      
     </div>
   </div>
   <div class="banner" id="predShow" style="display:none"></div>
 
   <div class="row throws" style="justify-content:center;margin-top:14px">
-    <button class="big" data-n="10" disabled>10번<span class="w"> 던지기</span></button>
-    <button class="big" data-n="100" disabled>100번<span class="w"> 던지기</span></button>
-    <button class="big" data-n="1000" disabled>1000번<span class="w"> 던지기</span></button>
+    <button class="booth-btn throw" data-n="10" disabled>10번<span class="w"> 던지기</span></button>
+    <button class="booth-btn throw" data-n="100" disabled>100번<span class="w"> 던지기</span></button>
+    <button class="booth-btn throw" data-n="1000" disabled>1000번<span class="w"> 던지기</span></button>
   </div>
+  <div id="lockHint">👆 먼저 위에서 예측해 보세요. 그러면 던지기 단추가 켜져요.</div>
   <div id="strip"></div>
   <div class="hint" id="stripNote" style="text-align:center"></div>
 
@@ -246,7 +236,7 @@
       <button class="on" data-mode="2p">👥 친구와</button>
       <button data-mode="cpu">🤖 컴퓨터와</button>
     </div>
-    <button class="big ghost" id="gNew">🔄 새 게임</button>
+    <button class="booth-btn ghost" id="gNew">🔄 새 게임</button>
   </div>
   <p class="hint" style="margin:10px 0 0">주사위 2개를 <b>6번</b> 굴려요. 나올 것 같은 합(2~12)에 <b>칩 6개</b>를 놓으세요. 같은 수에 여러 개 놓아도 돼요. 나온 합에 칩이 있으면 칩 1개당 1점!</p>
   <div class="who" style="justify-content:center;margin-top:10px">
@@ -256,8 +246,8 @@
   <div id="msg"></div>
   <div class="board" id="board"></div>
   <div class="row" style="justify-content:center;margin-top:12px">
-    <button class="big primary" id="gOk" disabled>선택 완료 (0/6)</button>
-    <button class="big primary" id="gRoll" style="display:none">🎲 주사위 굴리기</button>
+    <button class="booth-btn primary" id="gOk" disabled>선택 완료 (0/6)</button>
+    <button class="booth-btn primary" id="gRoll" style="display:none">🎲 주사위 굴리기</button>
   </div>
   <div class="dicebox"><img id="d1" alt="" style="display:none"><img id="d2" alt="" style="display:none"></div>
   <div id="hist"></div>
@@ -271,6 +261,8 @@
 </main>
 
 <script>
+const snd = n => { try { window.BOOTH && BOOTH.sound(n); } catch (e) {} };
+Chart.defaults.color = '#4f4f55';
 /* ===================== 1. 던지기 ===================== */
 (() => {
   const $ = s => document.querySelector(s);
@@ -342,15 +334,17 @@
     if (S.k100 !== null && S.pred !== null && !S.predDone) {
       S.predDone = true;
       const d = Math.abs(S.k100 - S.pred);
+      snd(d <= (S.model === 'coin' ? 5 : 4) ? 'ok' : 'tap');
       $('#predShow').innerHTML = `<b class="big">🎯 예측 ${S.pred}번 → 실제 처음 100번 중 ${S.k100}번</b> (차이 ${d}번)<br>${m.range}`;
       Mission.done(0);
     }
     if (n >= 1000) Mission.done(1);
     document.querySelectorAll('[data-n]').forEach(b => b.disabled = S.pred === null || n >= MAXN);
+    $('#lockHint').style.display = S.pred === null ? '' : 'none';
   }
   let busy = false;
   async function toss(k) {
-    if (busy) return; busy = true;
+    if (busy) return; busy = true; snd('tap');
     document.querySelectorAll('[data-n],#reset,#model button').forEach(b => b.disabled = true);
     const res = [];
     for (let i = 0; i < k && S.n < MAXN; i++) res.push(one());
@@ -388,6 +382,7 @@
   document.querySelectorAll('#quiz .q').forEach((q, i) => {
     q.querySelectorAll('.ox button').forEach(b => b.onclick = () => {
       const ok = b.textContent === q.dataset.a, fb = q.querySelector('.fb');
+      snd(ok ? 'ok' : 'no');
       fb.className = 'fb ' + (ok ? 'ok' : 'no'); fb.innerHTML = FB[i][ok ? 'ok' : 'no'];
       q.dataset.done = 1;
       if (document.querySelectorAll('#quiz .q[data-done]').length === 2) Mission.done(2);
@@ -450,8 +445,8 @@
     if (G.phase === 'pick') {
       $('#gOk').disabled = total(p) !== CH;
       $('#gOk').textContent = `선택 완료 (${total(p)}/${CH})`;
-      $('#gOk').className = 'big primary';
-      $('#gOk').style.background = p ? 'var(--blue)' : 'var(--red)';
+      $('#gOk').className = 'booth-btn primary';
+      $('#gOk').style.background = $('#gOk').style.borderColor = p ? 'var(--blue)' : 'var(--red)';
       $('#msg').innerHTML = `${p ? '🔵' : '🔴'} ${name(p)}, 칩 ${CH}개를 놓으세요.` + (p === 1 ? ' <span class="hint">(상대 칩은 회색으로 가려져 있어요)</span>' : '');
     }
   }
@@ -479,6 +474,7 @@
   }
   $('#gRoll').onclick = () => {
     if (G.phase !== 'roll') return;
+    snd('tap');
     const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), s = a + b;
     G.rolls.push(s);
     for (const [img, v] of [[$('#d1'), a], [$('#d2'), b]]) {
@@ -501,7 +497,9 @@
     $('#msg').innerHTML = `게임 끝! ${w} (${x} : ${y}) <span class="hint">아래에서 이유를 확인해요 👇</span>`;
     board.classList.add('showexp');
     $('#gLearn').style.display = '';
-    if (x !== y && !(mode === 'cpu' && y > x) && window.BOOTH) BOOTH.confetti(120);
+    const human = !(mode === 'cpu' && y > x);
+    if (x !== y && human && window.BOOTH) BOOTH.confetti(120);
+    snd(x !== y && human ? 'win' : 'tap');
     Mission.done(3);
   }
   $('#gNew').onclick = init;

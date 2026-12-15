@@ -11,18 +11,23 @@
   --p0:#ff6b4a;--p1:#4ea1ff}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
-body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:18px;background:var(--field);color:var(--chalk);word-break:keep-all;
-  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 60px,transparent 60px 120px);-webkit-user-select:none;user-select:none}
-.wrap{max-width:1100px;margin:0 auto;padding:64px 20px 40px}
-h1{font-family:"Black Han Sans";font-weight:400;font-size:52px;text-align:center;margin:6px 0}
-h1 span{color:var(--yellow)}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:18px;background:var(--booth-bg,#f6f4ee);color:var(--booth-ink,#1d1d1f);word-break:keep-all;-webkit-user-select:none;user-select:none}
+/* 초록 칠판은 게임판(.wrap) 안에만 */
+.wrap{max-width:1100px;margin:16px auto 32px;padding:24px 20px 28px;border-radius:24px;color:var(--chalk);background:var(--field);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 60px,transparent 60px 120px);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+@media (max-width:1140px){ .wrap{margin:12px 12px 28px} }
+.overlay{color:var(--chalk)}
+.wrap h1{font-family:"Black Han Sans";font-weight:400;font-size:44px;text-align:center;margin:6px 0}
+.wrap h1 span{color:var(--yellow)}
 h2{font-family:"Black Han Sans";font-weight:400;font-size:28px;margin:0 0 12px}
 .sub{text-align:center;opacity:.85;margin-bottom:22px;font-size:20px}
 .card{background:var(--board);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
 .narrow{max-width:600px;margin:0 auto}
 .screen{display:none}.screen.on{display:block}
-button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700;font-size:20px;padding:16px;color:var(--board);background:var(--chalk)}
-button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;transform:none}
+:where(.wrap,.overlay) :where(button:not(.booth-btn)){font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700;font-size:20px;padding:16px;color:var(--board);background:var(--chalk)}
+:where(.wrap,.overlay) :where(button:not(.booth-btn)):active{transform:scale(.97)} :where(.wrap,.overlay) :where(button:not(.booth-btn)):disabled{opacity:.3;cursor:default;transform:none}
+.booth-btn.ghost{color:var(--booth-ink,#1d1d1f)}
+.kp-actions .booth-btn{min-height:56px;width:auto}
 .btn-y{background:var(--yellow)} .btn-ghost{background:transparent;color:var(--chalk);border:2px solid var(--line)}
 .btn-full{width:100%;margin-top:12px}
 .row{display:flex;gap:12px}.row>*{flex:1}
@@ -52,7 +57,7 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .tile{position:relative;width:46px;height:54px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-size:32px;background:#0b1f14;border:2px solid var(--line);color:var(--chalk)}
 .tile.O{background:var(--yellow);border-color:var(--yellow);color:var(--board)}
 .tile.A{background:var(--blue);border-color:var(--blue);color:#fff}
-.tile.X{background:#26332c;border-color:#26332c;color:#6f7f76}
+.tile.X{background:#26332c;border-color:#26332c;color:#a3b0a8}
 .tile .ic{position:absolute;top:3px;right:3px;width:12px;height:12px}.tile .ic svg{width:100%;height:100%;display:block}
 .tiles.lg .tile{width:76px;height:88px;font-size:54px;border-radius:14px}.tiles.lg .tile .ic{width:20px;height:20px}
 .rr{display:inline-flex;align-items:center;gap:10px}
@@ -84,7 +89,7 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .cand .hd{background:transparent;opacity:.7}
 .cand .no{background:repeating-linear-gradient(45deg,#18241e 0 5px,#0f2a1c 5px 10px)}
 .cand button{background:#0b1f14;color:var(--chalk);border:2px solid var(--line);font-weight:400}
-.cand button.x{background:#18241e;color:#4f5d55;text-decoration:line-through}
+.cand button.x{background:#18241e;color:#93a29a;text-decoration:line-through}
 .cand button.o{border-color:var(--yellow);color:var(--yellow)}
 .choice.three{grid-template-columns:1fr}
 .choice.three button > span:last-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -103,7 +108,7 @@ button:active{transform:scale(.97)} button:disabled{opacity:.3;cursor:default;tr
 .memo-t{font-size:15px;opacity:.85;margin-bottom:8px;text-align:center}
 .memo-keys{display:grid;gap:8px}
 .memo-keys button{font-family:"Black Han Sans";font-weight:400;font-size:22px;padding:8px 0;background:#0b1f14;color:var(--chalk);border:2px solid var(--line);border-radius:10px;position:relative}
-.memo-keys button.x{background:#18241e;color:#4f5d55;text-decoration:line-through}
+.memo-keys button.x{background:#18241e;color:#93a29a;text-decoration:line-through}
 .memo-keys button.o{border-color:var(--yellow);color:var(--yellow);background:#1c3a28}
 .memo-keys button.o::after{content:"있음";position:absolute;bottom:1px;left:0;right:0;font:700 9px "Noto Sans KR";color:var(--yellow)}
 .key.memo-x{opacity:.45;text-decoration:line-through}
@@ -120,12 +125,13 @@ button{touch-action:manipulation}
 /* ---------- 폰 (세로 600px 이하) ---------- */
 @media (max-width:600px){
   body{font-size:16px}
-  .wrap{padding:50px 12px 24px}
-  h1{font-size:34px;line-height:1.2}
+  .wrap{margin:8px 8px 20px;padding:12px 10px 18px;border-radius:18px}
+  .wrap h1{font-size:30px;line-height:1.2}
   h2{font-size:21px;margin-bottom:10px}
   .sub{font-size:15px;margin-bottom:14px}
   .card{padding:14px;border-radius:14px;margin-bottom:12px}
-  button{font-size:17px;padding:13px}
+  :where(.wrap,.overlay) :where(button:not(.booth-btn)){font-size:17px;padding:13px}
+  .kp-actions .booth-btn{min-height:52px;font-size:18px;padding:0 10px}
   .choice{gap:8px}
   .choice button{padding:12px}
   .choice button b{font-size:21px}
@@ -141,10 +147,7 @@ button{touch-action:manipulation}
   .choice.three button small{font-size:15px}
   .choice small{font-size:15px}
   .cpu-lv .choice button{min-height:48px}
-  #sSetup .btn-y.btn-full{min-height:56px;font-size:21px!important}
-  .kp-actions button{min-height:52px}
-  .kp-actions .btn-y{font-size:19px}
-  .cpu-lv .choice button{padding:9px 10px}.cpu-lv .choice button b{font-size:17px}
+  .cpu-lv .choice button{padding:8px 10px}.cpu-lv .choice button b{font-size:16px;white-space:nowrap}
   .legend{font-size:14px;gap:8px 12px}
   .legend .h{width:22px;height:22px}
   /* 키패드 */
@@ -192,12 +195,11 @@ button{touch-action:manipulation}
 </style>
 </head>
 <body>
+<header class="booth-head"><span class="ico">⚾</span><h1>숫자 야구 대전<small>힌트로 상대의 비밀 숫자를 추리해요</small></h1></header>
 <div class="wrap">
 
 <!-- 1. 준비 -->
 <section id="sSetup" class="screen on">
-  <h1>⚾ 숫자 야구 <span>대전</span></h1>
-  <p class="sub">상대의 비밀 숫자를 힌트로 추리해서 먼저 맞혀 보세요!</p>
   <div class="narrow">
     <div class="card">
       <h2>누구와 할까요?</h2>
@@ -224,7 +226,7 @@ button{touch-action:manipulation}
       <p class="center muted" style="font-size:16px;margin-top:6px">예) 비밀 숫자 <b>352</b> · 추측 <b>325</b></p>
       <div class="center" id="example" style="margin-top:8px"></div>
     </div>
-    <button class="btn-y btn-full" style="font-size:24px" onclick="startSecrets()">시작하기 ▶</button>
+    <button class="booth-btn primary btn-full" onclick="BOOTH_SND('tap');startSecrets()">시작하기 ▶</button>
   </div>
 </section>
 
@@ -246,8 +248,8 @@ button{touch-action:manipulation}
       <div class="round" id="roundInfo"></div>
       <div class="card" id="padCard"><div id="guessPad"></div><div class="memo" id="memo"></div></div>
       <div class="card" id="lastCard" style="display:none"></div>
-      <button class="btn-ghost btn-full" id="candBtn" onclick="openCand()" style="display:none">🔢 후보 표 열기</button>
-      <button class="btn-ghost btn-full" onclick="confirmQuit()">그만하기</button>
+      <button class="booth-btn ghost btn-full" id="candBtn" onclick="openCand()" style="display:none">🔢 후보 표 열기</button>
+      <button class="booth-btn ghost btn-full" onclick="confirmQuit()">그만하기</button>
     </div>
     <div class="card side p1" id="side1"><h2><span class="pname p1" id="nm1"></span><span id="sec1" class="muted" style="font-size:18px"></span></h2><ul class="log" id="log1"></ul></div>
   </div>
@@ -268,6 +270,7 @@ const CPU_AVG = {easy:3.3, mid:4.3, mh:3.7, hard:5.2};
 const CPU_MISTAKE = 0.6;   // 연습 컴퓨터가 힌트를 무시하고 아무 숫자나 고를 확률
 const HANDOFF_MS = 700;
 const $ = id => document.getElementById(id);
+const BOOTH_SND = n => { if(window.BOOTH && BOOTH.sound) BOOTH.sound(n); };
 const SYM = {
   O:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="3.4"/></svg>',
   A:'<svg viewBox="0 0 24 24"><path d="M12 4.2 20.6 19.2H3.4z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg>',
@@ -312,8 +315,8 @@ function makeKeypad(container, lv, opts){
   const slots=document.createElement('div'); slots.className='slots';
   const keys=document.createElement('div'); keys.className='keys';
   const acts=document.createElement('div'); acts.className='kp-actions';
-  const back=document.createElement('button'); back.className='btn-ghost'; back.textContent='⌫ 지우기';
-  const ok=document.createElement('button'); ok.className='btn-y'; ok.textContent=opts.okText||'확인';
+  const back=document.createElement('button'); back.className='booth-btn ghost'; back.textContent='⌫ 지우기';
+  const ok=document.createElement('button'); ok.className='booth-btn primary'; ok.textContent=opts.okText||'확인';
   acts.append(back, ok); container.append(slots, keys, acts);
   const keyBtns={};
   digitsOf(lv).forEach(d=>{
@@ -347,10 +350,10 @@ function waysExpr(lv){ const n=lv.max-lv.min+1; return Array.from({length:lv.len
 
 /* ---------- 준비 ---------- */
 let MODE='cpu', CPU='weak', LV=LEVELS.easy;
-$('modeBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; MODE=b.dataset.mode; [...$('modeBox').children].forEach(x=>x.classList.toggle('sel',x===b)); $('cpuLvWrap').classList.toggle('on', MODE==='cpu'); };
-$('cpuLvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; CPU=b.dataset.cpu; [...$('cpuLvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); };
+$('modeBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; MODE=b.dataset.mode; BOOTH_SND('tap'); [...$('modeBox').children].forEach(x=>x.classList.toggle('sel',x===b)); $('cpuLvWrap').classList.toggle('on', MODE==='cpu'); };
+$('cpuLvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; CPU=b.dataset.cpu; BOOTH_SND('tap'); [...$('cpuLvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); };
 $('lvBox').innerHTML=Object.values(LEVELS).map(l=>`<button data-lv="${l.key}" class="${l.key==='easy'?'sel':''}"><b>${l.name}</b><small>${l.desc}<span class="dot"> · </span><span class="ways">${totalWays(l)}가지</span></small></button>`).join('');
-$('lvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; LV=LEVELS[b.dataset.lv]; [...$('lvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); renderLegend(); };
+$('lvBox').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; LV=LEVELS[b.dataset.lv]; BOOTH_SND('tap'); [...$('lvBox').children].forEach(x=>x.classList.toggle('sel',x===b)); renderLegend(); };
 function renderLegend(){
   $('legend').innerHTML=legendHTML(LV);
   const s=[3,5,2], g=[3,2,5];
@@ -384,7 +387,7 @@ function askSecret(p){
   }});
 }
 function handoff(p, next, what){
-  overlay(`<div class="handoff">🔄</div><h2>패드를 <span class="pname p${p}">${G.names[p]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${what}</p><button class="btn-y btn-full" id="hoBtn">${G.names[p]} 준비 완료</button>`);
+  overlay(`<div class="handoff">🔄</div><h2>패드를 <span class="pname p${p}">${G.names[p]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${what}</p><button class="booth-btn primary btn-full" id="hoBtn">${G.names[p]} 준비 완료</button>`);
   $('hoBtn').onclick=()=>{ hideOv(); next(); };
 }
 
@@ -392,7 +395,7 @@ function handoff(p, next, what){
 function renderMemo(){
   const box=$('memo'); if(!G||G.over){ box.innerHTML=''; return; }
   const p=memoOwner(), st=G.memo[p], ds=digitsOf(G.lv);
-  box.innerHTML=`<div class="memo-t">🗒️ ${G.mode==='pvp'?`<span class="pname p${p}">${G.names[p]}</span>의 `:''}숫자 메모 · 누를 때마다 <b>✕ 없음</b> → <b>○ 있음</b> → 원래대로</div>
+  box.innerHTML=`<div class="memo-t">🗒️ ${G.mode==='pvp'?`<span class="pname p${p}">${G.names[p]}</span>의 `:''}숫자 메모 · 누르면 <b>✕ 없음</b> → <b>○ 있음</b> → 지움</div>
     <div class="memo-keys${ds.length>6?' many':''}" style="grid-template-columns:repeat(${ds.length},1fr)">${ds.map(d=>`<button data-d="${d}" class="${['','x','o'][st[d]||0]}">${d}</button>`).join('')}</div>`;
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const d=b.dataset.d; st[d]=((st[d]||0)+1)%3; b.className=['','x','o'][st[d]]; if(pad) pad.refresh(); });
 }
@@ -452,6 +455,7 @@ function doGuess(p, v){
       note=`<div class="good">👍 앞의 힌트를 모두 만족하는 좋은 추측이었어요</div>`;
     }
   }
+  if(human(p) && !entry.win) BOOTH_SND(entry.ok && !note.includes('이미 추측') ? 'ok' : 'no');
   const last=$('lastCard'); last.style.display='block';
   last.innerHTML=`<p class="center muted">${G.names[p]}의 ${L.length}회 추측</p><div class="center" style="margin:10px 0">${tilesHTML(v,h,lv,'lg')}</div><p class="center" style="font-weight:700">${hintWords(h,lv)}</p><p class="center muted" style="font-size:16px;margin-top:4px">가능한 숫자 <b>${before}가지</b> → <b style="color:var(--yellow)">${entry.left}가지</b></p>${note}`;
   afterGuess();
@@ -526,23 +530,24 @@ function endGame(w){
   }
   $('turnbar').textContent=title;
   const humanWon = G.mode==='solo' ? w===0 : (w!=='draw' && !(G.mode==='cpu' && w===1));
+  BOOTH_SND(humanWon ? 'win' : 'no');
   if(window.BOOTH){ if(humanWon) BOOTH.confetti(); setTimeout(()=>BOOTH.stamp('baseball','숫자 야구 대전'),2600); }
   const secrets = G.mode==='solo' ? `<div style="margin:14px 0"><div class="pname p1" style="font-weight:700">컴퓨터의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[1],null,lv)}</div></div>`
     : `<div class="row" style="margin:16px 0">${[0,1].map(p=>`<div><div class="pname p${p}" style="font-weight:700">${G.names[p]}의 비밀</div><div style="margin-top:6px">${tilesHTML(G.secret[p],null,lv)}</div></div>`).join('')}</div>`;
   setTimeout(()=>{
     overlay(`<div class="big">${title}</div><p>${why}</p>${secrets}${learnHTML()}
-      <div class="ov-actions"><div class="row"><button class="btn-ghost" onclick="hideOv()">기록 보기</button><button class="btn-y" onclick="hideOv();startSecrets()">한 판 더</button></div>
-      <button class="btn-ghost btn-full" style="margin-top:8px" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
+      <div class="ov-actions"><div class="row"><button class="booth-btn ghost" onclick="hideOv()">기록 보기</button><button class="booth-btn primary" onclick="hideOv();startSecrets()">한 판 더</button></div>
+      <button class="booth-btn ghost btn-full" style="margin-top:8px" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
   }, 700);
   $('padCard').style.display='none';
   $('candBtn').style.display='none';
-  const again=document.createElement('button'); again.className='btn-y btn-full'; again.textContent='한 판 더'; again.id='againBtn'; again.onclick=()=>{ again.remove(); startSecrets(); };
+  const again=document.createElement('button'); again.className='booth-btn primary btn-full'; again.textContent='한 판 더'; again.id='againBtn'; again.onclick=()=>{ again.remove(); startSecrets(); };
   if(!$('againBtn')) $('lastCard').after(again);
 }
 const _startPlay=startPlay;
 startPlay=function(){ $('padCard').style.display=''; $('lastCard').style.display='none'; $('turnbar').removeAttribute('style'); const a=$('againBtn'); if(a) a.remove(); _startPlay(); };
 function confirmQuit(){
-  overlay(`<h2>그만할까요?</h2><p class="muted">이번 판 기록이 지워져요.</p><div class="row" style="margin-top:14px"><button class="btn-ghost" onclick="hideOv()">계속하기</button><button class="btn-y" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
+  overlay(`<h2>그만할까요?</h2><p class="muted">이번 판 기록이 지워져요.</p><div class="row" style="margin-top:14px"><button class="booth-btn ghost" onclick="hideOv()">계속하기</button><button class="booth-btn primary" onclick="hideOv();show('sSetup')">처음으로</button></div>`);
 }
 
 /* ---------- 후보 표 (하 단계, 차례인 사람용) ---------- */
@@ -550,7 +555,7 @@ function openCand(){
   const lv=G.lv, ds=digitsOf(lv), n=ds.length, p=memoOwner(), st=G.cand[p];
   let html=`<h2><span class="pname p${p}">${G.names[p]}</span>의 후보 표</h2><p class="muted" style="font-size:15px">누를 때마다 지움 → 동그라미 → 원래대로</p><div class="cand" style="grid-template-columns:repeat(${n+1},1fr)"><div class="hd" style="font-size:12px">십＼일</div>${ds.map(d=>`<div class="hd">${d}</div>`).join('')}`;
   for(const a of ds){ html+=`<div class="hd">${a}</div>`; for(const b of ds){ html+= a===b?'<div class="no"></div>':`<button data-c="${a}${b}" class="${['','x','o'][st[''+a+b]||0]}">${a}${b}</button>`; } }
-  html+=`</div><p style="margin-top:10px">남은 후보 <b id="candLeft"></b>개</p><button class="btn-y btn-full" onclick="hideOv()">닫기</button>`;
+  html+=`</div><p style="margin-top:10px">남은 후보 <b id="candLeft"></b>개</p><button class="booth-btn primary btn-full" onclick="hideOv()">닫기</button>`;
   overlay(html);
   const upd=()=>{ $('candLeft').textContent=n*(n-1)-Object.values(st).filter(x=>x===1).length; };
   $('ovCard').querySelectorAll('.cand button').forEach(b=>b.onclick=()=>{ const k=b.dataset.c; st[k]=((st[k]||0)+1)%3; b.className=['','x','o'][st[k]]; upd(); });
