@@ -171,3 +171,34 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--primary-dark)
     .blank { min-width: 44px; padding: 1px 8px; }
     .steps .lg { display: none; }
 }
+
+/* ---------- 버튼 크기 공통 규칙 (패드 / 폰 600px 이하) ----------
+   누르는 것 최소 48px(폰 44px), 일반 버튼 56/48px, 주 행동 버튼은 가로 꽉 차게 64/56px, 사이 8px 이상 */
+.steps { gap: 8px; }
+.steps button { min-height: 48px; font-size: 16px; }
+.choices { gap: 10px; }
+.choices button, .q3 .choices button { min-height: 56px; font-size: 19px; }
+.next { display: block; width: 100%; min-height: 64px; font-size: 22px; }
+.quick { gap: 8px; }
+.quick button { min-height: 48px; font-size: 17px; padding: 8px 14px; }
+.card li .opts { gap: 8px; }
+.card li .opts button { min-height: 48px; font-size: 17px; }
+.card li .blank { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+/* 슬라이더 손잡이: 손가락으로 잡기 쉽게 32px */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 48px; background: transparent; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3d7fbf, #6fa8dc); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid #3d7fbf; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #3d7fbf, #6fa8dc); }
+input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #3d7fbf; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+@media (max-width: 600px) {
+    .steps { gap: 8px; }
+    .steps button { min-height: 52px; font-size: 15px; padding: 4px 2px; }
+    .steps button b { width: 20px; height: 20px; font-size: 13px; }
+    .choices { gap: 8px; }
+    .choices button, .q3 .choices button { min-height: 48px; font-size: 17px; }
+    .next { min-height: 56px; font-size: 19px; }
+    .quick button { min-height: 44px; font-size: 15px; padding: 6px 0; }
+    .card li .opts button { min-height: 44px; font-size: 16px; }
+    .card li .blank { min-height: 44px; }
+}

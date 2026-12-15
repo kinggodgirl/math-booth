@@ -11,10 +11,13 @@
 :root{--ink:#1d2433;--paper:#f4f1ea;--card:#fff;--line:#ddd6c8;--muted:#6b6f78;--acc:#2f5d9e;--o:#2e8b57;--x:#cf3f54;--p0:#e4572e;--p1:#2f7de1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:"Noto Sans KR",system-ui,sans-serif;font-size:18px;color:var(--ink);background:var(--paper);line-height:1.55;word-break:keep-all;-webkit-user-select:none;user-select:none}
-button{font-family:inherit;font-size:18px;font-weight:700;cursor:pointer;border:none;border-radius:14px;padding:14px 18px;background:var(--ink);color:#fff;touch-action:manipulation}
+button{font-family:inherit;font-size:19px;font-weight:700;cursor:pointer;border:none;border-radius:14px;padding:0 20px;min-height:56px;line-height:1.25;background:var(--ink);color:#fff;touch-action:manipulation}
 button:active{transform:scale(.97)} button:disabled{opacity:.35;transform:none}
 button.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
 button.acc{background:var(--acc)}
+/* 주 행동 버튼: 가로 꽉 차게 (공통 버튼 규칙) */
+button.main{display:block;width:100%;min-height:64px;font-size:22px;font-weight:900}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .wrap{max-width:1100px;margin:0 auto;padding:64px 18px 40px}
 .narrow{max-width:680px;margin:0 auto}
 h1{font-size:44px;font-weight:900;text-align:center}
@@ -22,9 +25,10 @@ h1{font-size:44px;font-weight:900;text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .card h2{font-size:22px;margin-bottom:10px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opts button{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400}
+.opts button{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left;font-weight:400;display:flex;align-items:center;gap:12px;min-height:84px;max-height:100px;padding:10px 14px}
+.opts button i{font-style:normal;font-size:32px;line-height:1;flex:none}
 .opts button b{display:block;font-size:20px;font-weight:900}
-.opts button small{color:var(--muted);font-size:15px}
+.opts button small{display:block;color:var(--muted);font-size:16px;line-height:1.35}
 .opts button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#fffaf0}
 .full{width:100%}
 .scr{display:none}.scr.on{display:block}
@@ -32,12 +36,16 @@ h1{font-size:44px;font-weight:900;text-align:center}
 .left{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
 .left .big{font-size:20px;font-weight:900;color:#b8730a}.left .big.full{color:var(--o)}
 .left .sp{flex:1}
+.left button.main{flex:1 1 100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .two h3{font-size:19px;margin-bottom:6px}
 .rollbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 14px;flex-wrap:wrap}
 .rollbar .dice{display:flex;gap:8px;min-width:150px;justify-content:center}
 .rollbar .sum{font-size:34px;font-weight:900;font-family:"Times New Roman",serif}
 .cnt{font-size:17px;color:var(--muted);text-align:center}
+.rollsub{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap;margin-top:6px}
+.autol{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 6px;font-size:17px;cursor:pointer}
+.autol input{width:24px;height:24px}
 .score{font-size:26px;font-weight:900;text-align:center;margin:4px 0 10px}
 .think{background:#eef3fa;border-radius:14px;padding:12px 14px;margin-top:12px}
 .result{font-size:38px;font-weight:900;text-align:center;margin:6px 0 12px}
@@ -47,29 +55,35 @@ h1{font-size:44px;font-weight:900;text-align:center}
 .die.spin{animation:spin .45s ease-out}
 @keyframes spin{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
 .rollsum{margin-top:14px}
-.stab{display:grid;grid-template-columns:repeat(7,40px);gap:3px}
-.stab div{height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:"Times New Roman",serif;font-weight:700;font-size:19px}
+.stab{display:grid;grid-template-columns:32px repeat(6,48px);gap:4px}
+.stab div{height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:"Times New Roman",serif;font-weight:700;font-size:19px}
 .stab .sh{color:var(--muted)}
 .stab .sc{background:#fff;border:1px solid var(--line);cursor:pointer}
 .stab .sc.on{background:#f0c94a;border-color:#b8730a}
 .result .rs{color:var(--muted);font-size:26px;white-space:nowrap}
-.manyb{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.manyb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;max-width:480px}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
 /* 폰 (세로 화면) */
 @media (max-width:600px){
   body{font-size:16px}
-  button{font-size:16px;padding:12px 14px}
+  button{font-size:17px;padding:0 14px;min-height:48px}
+  button.main{min-height:56px;font-size:19px}
+  .opts{grid-template-columns:1fr;gap:8px}
+  .opts button{min-height:64px;max-height:88px;padding:8px 14px}
+  .opts button i{font-size:28px}
+  .opts button span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .opts button b{font-size:19px}
+  .autol{min-height:44px;font-size:15px}
   .wrap{padding:50px 10px 24px}
   h1{font-size:34px} .lead{font-size:16px;margin-bottom:14px}
   .card{padding:14px 12px;border-radius:16px;margin-bottom:10px}
   .card h2{font-size:19px}
-  .opts button{padding:12px}.opts button b{font-size:18px}.opts button small{font-size:13px}
+  .opts button small{font-size:15px}
   .spics{grid-template-columns:repeat(3,1fr)!important}
   /* 칩 놓기: 남은 칩·놓기 끝을 화면 아래에 붙여 둠 */
   #placeCard .left{position:sticky;bottom:0;background:#fff;margin:10px -12px -14px;padding:10px 12px;border-top:1px solid var(--line);border-radius:0 0 16px 16px;z-index:5}
   #placeCard .left .big{font-size:17px;width:100%}
   #placeCard .left .sp{display:none}
-  #placeCard .left button{flex:1}
   .dtab,.dtab .dcol{gap:2px}
   .dtab .dcol{padding:0}
   .dcell{max-width:30px;max-height:30px}
@@ -82,18 +96,16 @@ h1{font-size:44px;font-weight:900;text-align:center}
   .rollbar .dice{min-width:0}
   .rollbar .die{width:52px;height:52px}
   .rollbar .sum{font-size:26px}
-  #rollBtn{font-size:19px!important;padding:12px 22px!important}
-  .cnt{font-size:14px}
+  .cnt{font-size:15px}
   .two{gap:10px}
   .two h3{font-size:17px}
   .two .card{padding:10px 8px}
   .result{font-size:28px;line-height:1.3}
   .result .rs{display:block;font-size:22px}
-  .manyb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .manyb button{padding:10px 4px;font-size:14px}
+  .manyb button{padding:0 4px}
   .think,.booth-learn{font-size:15px}
-  .stab{grid-template-columns:repeat(7,36px)}
-  .stab div{height:36px;font-size:17px}
+  .stab{grid-template-columns:22px repeat(6,44px);gap:3px}
+  .stab div{height:44px;font-size:17px}
 }
 </style>
 </head>
@@ -104,15 +116,15 @@ h1{font-size:44px;font-weight:900;text-align:center}
   <h1>🎲 주사위 대결</h1>
   <p class="lead">주사위를 여러 번 굴리면 무엇이 많이 나올까? 칩을 놓고 겨뤄 보세요!</p>
   <div class="card"><h2>누구와 할까요?</h2>
-    <div class="opts" data-k="who"><button data-v="pvp" class="sel"><b>👥 두 사람</b><small>패드 하나로 번갈아</small></button><button data-v="cpu"><b>🤖 컴퓨터와</b><small>혼자 왔을 때</small></button></div></div>
+    <div class="opts" data-k="who"><button data-v="pvp" class="sel"><i>👥</i><span><b>두 사람</b><small>패드 하나로 번갈아</small></span></button><button data-v="cpu"><i>🤖</i><span><b>컴퓨터와</b><small>혼자 왔을 때</small></span></button></div></div>
   <div class="card"><h2>어떤 대결?</h2>
-    <div class="opts" data-k="st"><button data-v="2" class="sel"><b>합 대결 ⭐</b><small>두 주사위 눈의 합 (1~12) · 33번</small></button><button data-v="1"><b>눈 대결</b><small>주사위 한 개의 눈 (1~6) · 12번</small></button></div></div>
+    <div class="opts" data-k="st"><button data-v="2" class="sel"><i>🎲</i><span><b>합 대결 ⭐</b><small>두 주사위 눈의 합 · 33번</small></span></button><button data-v="1"><i>⚀</i><span><b>눈 대결</b><small>주사위 한 개의 눈 · 12번</small></span></button></div></div>
   <div class="card"><h2>방법</h2>
     <p>① 굴리는 횟수만큼 칩을 받아, 어떤 수가 몇 번 나올지 생각해서 칸에 놓아요. (상대에게는 끝날 때까지 안 보여요)</p>
     <p>② 주사위를 굴려서 나온 수 칸에 내 칩이 남아 있으면 ✔ 하나!</p>
     <p>③ 다 굴렸을 때 <b>✔가 더 많은 사람</b>이 이겨요.</p>
   </div>
-  <button class="full" style="font-size:22px;padding:18px" onclick="startGame()">시작하기 ▶</button>
+  <button class="main" onclick="startGame()">시작하기 ▶</button>
 </div></section>
 
 <section id="sPlace" class="scr"><div class="narrow">
@@ -122,9 +134,9 @@ h1{font-size:44px;font-weight:900;text-align:center}
 <section id="sRoll" class="scr">
   <div class="card">
     <div class="rollbar"><div class="dice" id="diceBox"></div><div class="sum" id="sumBox"></div>
-      <button class="acc" id="rollBtn" style="font-size:22px;padding:16px 30px">🎲 굴리기</button>
-      <label style="font-size:16px"><input type="checkbox" id="auto"> ⚡ 저절로 굴리기</label></div>
-    <div class="cnt" id="cntBox"></div>
+      </div>
+    <button class="acc main" id="rollBtn">🎲 굴리기</button>
+    <div class="rollsub"><label class="autol"><input type="checkbox" id="auto"> ⚡ 저절로 굴리기</label><span class="cnt" id="cntBox"></span></div>
   </div>
   <div class="two" id="tables"></div>
   <div id="endBox"></div>
@@ -164,7 +176,7 @@ function renderPlace(){
     <div id="tabw" style="margin-top:12px">${DC.tableHTML(st,G.R,DRAFT,null,{edit:true})}</div>
     <div class="left"><span class="big ${left?'':'full'}">${left?`남은 칩 ${left}개`:'✔ 다 놓았어요'}</span><span class="sp"></span>
       <button class="ghost" onclick="DRAFT=DRAFT.map(()=>0);G.sp=null;renderPlace()">모두 지우기</button>
-      <button class="acc" ${left?'disabled':''} onclick="placeDone()">놓기 끝 ▶</button></div>`;
+      <button class="acc main" ${left?'disabled':''} onclick="placeDone()">놓기 끝 ▶</button></div>`;
   $('tabw').querySelectorAll('.dcell').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i, r=+el.dataset.r;
     let t = r+1===DRAFT[i] ? r : r+1;                     // 누른 높이까지 채우기 (맨 위를 다시 누르면 하나 빼기)
@@ -176,7 +188,7 @@ function pickStrat(id){ G.sp=id; DRAFT=DC.fitRows(DC.stratChips(id,G.st,G.n),G.R
 function placeDone(){
   G.c[G.placing]=DRAFT.slice();
   if(G.who==='pvp' && G.placing===0){
-    overlay(`<div style="font-size:72px">🔄</div><h2>패드를 <span class="who p1">${G.names[1]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${G.names[0]}의 칩은 끝날 때까지 가려져요.</p><button class="full" onclick="hideOv();place(1)">${G.names[1]} 준비 완료</button>`);
+    overlay(`<div style="font-size:72px">🔄</div><h2>패드를 <span class="who p1">${G.names[1]}</span>에게 넘겨 주세요</h2><p class="muted" style="margin:6px 0 14px">${G.names[0]}의 칩은 끝날 때까지 가려져요.</p><button class="main" onclick="hideOv();place(1)">${G.names[1]} 준비 완료</button>`);
     return;
   }
   if(G.who==='cpu') G.c[1]=(G.bot=botDiff(G.st,G.n,G.c[0])).c;
@@ -266,12 +278,12 @@ function endGame(){
     <div class="booth-learn"><b class="t">💡 오늘의 수학 · 확률</b>${st===2
       ? '두 주사위의 합이 7이 되는 경우는 (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1)의 <b>6가지</b>로 가장 많아요. 그래서 확률이 6/36로 가장 커요. 합 2와 12는 1가지뿐이고, 합 1은 일어나지 않아요.'
       : '주사위의 각 눈이 나올 확률은 모두 <b>1/6</b>로 같아요. 그래서 칩을 고르게 놓는 것이 유리해요. 하지만 12번은 적은 횟수라 운도 크게 작용해요.'}${st===2?sumTable():''}</div>
-    <div class="card" style="margin-top:12px;background:#f7f9fc"><b>🔬 아주 많이 굴리면?</b> <span class="muted">한 판은 운이지만, 많이 굴리면 확률이 보여요.</span>
-      <div class="manyb">${[100,1000,10000].map(k=>`<button class="ghost" onclick="manyRolls(${k})">${k.toLocaleString()}번 굴리기</button>`).join('')}</div>
+    <div class="card" style="margin-top:12px;background:#f7f9fc"><b>🔬 아주 많이 굴려 보기</b> <span class="muted">한 판은 운이지만, 많이 굴리면 확률이 보여요.</span>
+      <div class="manyb">${[100,1000,10000].map(k=>`<button class="ghost" onclick="manyRolls(${k})">${k.toLocaleString()}번</button>`).join('')}</div>
       <div id="manyBox"></div>
       <p class="muted" style="margin-top:6px">🎰 이번 판에 ${st===2?'합 7':'6'}이 적게 나왔다고 다음 판에 더 나오지는 않아요. 주사위는 지난 결과를 기억하지 못하거든요!</p></div>
     <div class="think">🤔 ${st===2?'많이 나온 합은 무엇인가요? 왜 그 합이 많이 나올까요? (합이 7이 되는 경우를 세어 보세요)':'두 사람의 칩 모양을 비교해 보세요. 한 칸에 많이 몰아 놓으면 어떻게 될까요?'}</div>
-    <div style="display:flex;gap:10px;margin-top:14px"><button class="ghost full" onclick="PLAYED=0;show('sSetup')">처음으로</button><button class="acc full" onclick="startGame()">🔁 한 판 더</button></div></div>`;
+    <div class="btns"><button class="acc main" onclick="startGame()">🔁 한 판 더</button><button class="ghost full" onclick="PLAYED=0;show('sSetup')">처음으로</button></div></div>`;
   $('endBox').scrollIntoView({behavior:'smooth'});
 }
 </script>
